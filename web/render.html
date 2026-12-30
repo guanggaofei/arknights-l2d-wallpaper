@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Arknights L2D Deterministic Renderer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+    #c { display: block; width: 100vw; height: 100vh; }
+  </style>
+  <script src="/vendor/spine-3.8/spine-webgl.js"></script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <script type="module">
+    import { L2DEngine } from '/web/src/engine.js';
+
+    const canvas = document.getElementById('c');
+    const engine = new L2DEngine(canvas);
+    window.__RENDER_ENGINE__ = engine;
+
+    window.__INIT_MODEL__ = async function (slug, opts = {}) {
+      const info = await engine.loadModel(`/assets/${slug}`);
+      if (opts.bg) {
+        engine.setBackground(opts.bg);
+      } else {
+        engine.setBackground([0.04, 0.06, 0.10, 1.0]);
+      }
+
+      // Compute clean 16:9 wallpaper framing unless overridden
+      const aspect = (opts.width || window.innerWidth) / (opts.height || window.innerHeight);
+      const lb = engine.layersData?.bounds || engine.modelMeta?.bounds;
+      const eb = engine.layersData?.effectBounds || lb;
+      const mb = engine.modelMeta?.bounds || lb;
+
+      if (opts.camera) {
+        if (opts.camera.x != null) engine.camera.x = opts.camera.x;
+        if (opts.camera.y != null) engine.camera.y = opts.camera.y;
+        if (opts.camera.baseHeight != null) engine.camera.baseHeight = opts.camera.baseHeight;
+        engine.camera.zoom = opts.camera.zoom ?? 1.0;
+      } else if (opts.fit === 'cover' && lb) {
+        engine.camera.x = lb.x + lb.width * 0.5;
+        engine.camera.y = lb.y + lb.height * 0.5;
+        engine.camera.baseHeight = Math.min(lb.height, lb.width / aspect);
+        engine.camera.zoom = 1.0;
+      } else if (eb) {
+        engine.camera.x = mb.x + mb.width * 0.5;
+        engine.camera.y = mb.y + mb.height * 0.5;
+        engine.camera.baseHeight = Math.max(mb.height * 1.15, Math.min(eb.height, eb.width / aspect));
+        engine.camera.zoom = 1.0;
+      }
+
+      if (opts.width && opts.height) {
+        canvas.style.width = `${opts.width}px`;
+        canvas.style.height = `${opts.height}px`;
+        canvas.width = opts.width;
+        canvas.height = opts.height;
+      }
+
+      engine.setAnimation(opts.anim || 'Idle', true, true);
+      engine.render();
+      return {
+        ...info,
+        camera: { ...engine.camera },
+        modelBounds: mb,
+        layerBounds: lb,
+        effectBounds: eb,
+      };
+    };
+
+    window.__WARMUP__ = function (seconds, fps = 60) {
+      const steps = Math.round(seconds * fps);
+      const dt = 1 / fps;
+      for (let i = 0; i < steps; i++) {
+        engine.step(dt);
+      }
+      engine.render();
+    };
+
+    window.__STEP_AND_RENDER__ = function (dt) {
+      if (dt > 0) engine.step(dt);
+      engine.render();
+    };
+  </script>
+</body>
+</html>

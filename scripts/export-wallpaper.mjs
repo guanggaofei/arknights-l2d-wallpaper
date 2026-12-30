@@ -1,0 +1,825 @@
+#!/usr/bin/env node
+/**
+ * Export an Arknights dynamic illustration as a standalone Wallpaper Engine Web Wallpaper project.
+ *
+ * Output folder: wallpaper-engine/<slug>/
+ *   - project.json        (Wallpaper Engine manifest + user properties)
+ *   - preview.gif         (animated thumbnail)
+ *   - index.html          (frameless WebGL wallpaper, classic scripts — 100% file:// safe)
+ *   - spine-webgl.js      (Spine 3.8 WebGL runtime)
+ *   - model-pack.js       (embedded model JSON, atlas, skeleton binary & lossless WebP textures)
+ *   - wallpaper-app.js    (self-contained WebGL L2D engine + Wallpaper Engine interaction state machine)
+ *
+ * Start plays once at launch, after any separate entrance scene.
+ * Interaction rules for models with matching clips:
+ *   1. Clicking desktop triggers `Interact`
+ *   2. Idle loops `Idle`
+ *   3. Staying idle for ~60s (randomized ±15s, configurable in Wallpaper Engine) triggers `Special`
+ *   4. While `Interact` or `Special` is playing, further clicks are ignored until it completes
+ *
+ * Usage:
+ *   node scripts/export-wallpaper.mjs char_249_mlyss_2 char_2015_dusk_nian_7 char_2015_dusk_nian_12
+ *   node scripts/export-wallpaper.mjs --all
+ */
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const ASSETS_DIR = path.join(ROOT, 'assets');
+const OUT_ROOT = path.join(ROOT, 'wallpaper-engine');
+
+// Frame the character and held items in Idle. Only the separate entrance scene uses its own camera.
+export const WALLPAPER_PRESETS = {
+  char_1001_amiya2_sale_16: {
+    title: '明日方舟｜阿米娅 · 于万千宇宙之中（骑乘）',
+    bg: [0.04, 0.07, 0.14, 1.0],
+    // Center Amiya in Idle. The horse may extend beyond the viewport.
+    camera: { x: 65, y: 1095, baseHeight: 925, zoom: 1.0 },
+    description: '启动时播放一次入场动画，随后循环待机。无点击互动和定时动作。',
+  },
+  'char_1001_amiya2_sale_16^sp_dyn': {
+    title: '明日方舟｜阿米娅 · 于万千宇宙之中（站姿）',
+    bg: [0.09, 0.12, 0.19, 1.0],
+    camera: { x: 0, y: 830, baseHeight: 1780, zoom: 1.0 },
+    description: '点击桌面依次播放 8 段互动动作，静置约 60 秒后播放 Special。',
+    actions: { Interact: ['Interact_1', 'Interact_2', 'Interact_2a', 'Interact_3', 'Interact_4', 'Interact_5', 'Interact_6', 'Interact_7'] },
+  },
+  char_1037_amiya3_sale_13: {
+    title: '明日方舟｜阿米娅 · 寰宇独奏',
+    bg: [0.09, 0.07, 0.14, 1.0],
+    camera: { x: 135, y: 940, baseHeight: 1160, zoom: 1.0 },
+  },
+  char_4202_haruka_iteration_6: {
+    title: "明日方舟｜遥 · 常世之幻",
+    bg: [0.15, 0.09, 0.07, 1.0],
+    camera: { x: -20, y: 755, baseHeight: 965, zoom: 1.0 },
+  },
+  char_2015_dusk_nian_12: {
+    title: '明日方舟｜夕 · 花间设色',
+    bg: [0.06, 0.08, 0.11, 1.0],
+    camera: { x: 15, y: 943, baseHeight: 965, zoom: 1.0 },
+  },
+  char_2015_dusk_nian_7: {
+    title: '明日方舟｜夕 · 雨过庭前',
+    bg: [0.04, 0.06, 0.09, 1.0],
+    camera: { x: -75, y: 585, baseHeight: 3000, zoom: 1.0 },
+  },
+  char_249_mlyss_2: {
+    title: '明日方舟｜缪尔赛思 · 水光回环',
+    bg: [0.035, 0.065, 0.115, 1.0],
+    camera: { x: 0, y: 812, baseHeight: 1410, zoom: 1.0 },
+  },
+  char_2025_shu_2: {
+    title: '明日方舟｜黍 · 精英化二',
+    bg: [0.10, 0.09, 0.14, 1.0],
+    camera: { x: 30, y: 841, baseHeight: 1130, zoom: 1.0 },
+  },
+  char_2025_shu_nian_11: {
+    title: '明日方舟｜黍 · 春日宴',
+    bg: [0.13, 0.11, 0.17, 1.0],
+    camera: { x: -15, y: 751, baseHeight: 1260, zoom: 1.0 },
+  },
+  char_2025_shu_nlc_1: {
+    title: '明日方舟｜黍 · 源远流长',
+    bg: [0.09, 0.14, 0.19, 1.0],
+    camera: { x: 0, y: 1110, baseHeight: 1020, zoom: 1.0 },
+  },
+};
+
+function stripModuleSyntax(src) {
+  return src
+    .replace(/^\s*import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
+    .replace(/^\s*export\s+(?=(?:async\s+)?(?:function|class|const|let|var)\b)/gm, '');
+}
+
+async function buildWallpaperAppJS() {
+  const files = [
+    path.join(ROOT, 'web/src/shaderManager.js'),
+    path.join(ROOT, 'web/src/layerRenderer.js'),
+    path.join(ROOT, 'web/src/particleSim.js'),
+    path.join(ROOT, 'web/src/particleRenderer.js'),
+    path.join(ROOT, 'web/src/engine.js'),
+  ];
+
+  const parts = [];
+  for (const f of files) {
+    const raw = await fs.readFile(f, 'utf8');
+    parts.push(`// ===== ${path.basename(f)} =====\n${stripModuleSyntax(raw)}`);
+  }
+
+  const bootstrap = `
+// ===== Embedded Pack Loader & Wallpaper Engine Controller =====
+
+function base64ToUint8Array(b64) {
+  const bin = atob(b64);
+  const len = bin.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+async function decodeEmbeddedWebP(b64) {
+  const bytes = base64ToUint8Array(b64);
+  const blob = new Blob([bytes], { type: 'image/webp' });
+  if (typeof createImageBitmap === 'function') {
+    try {
+      return await createImageBitmap(blob, {
+        premultiplyAlpha: 'none',
+        colorSpaceConversion: 'none',
+      });
+    } catch (_) {}
+  }
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(blob);
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+    img.src = url;
+  });
+}
+
+L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
+  this._unloadModel();
+  const model = pack.model;
+  this.modelMeta = model;
+
+  // 1. Decode Spine atlas pages from embedded base64 WebP
+  const pageBitmaps = new Map();
+  await Promise.all(
+    (model.textures || []).map(async (tex) => {
+      const b64 = pack.textures[tex.file];
+      if (!b64) throw new Error('Missing embedded page texture: ' + tex.file);
+      pageBitmaps.set(tex.file, await decodeEmbeddedWebP(b64));
+    })
+  );
+
+  const spine = window.spine;
+  const gl = this.gl;
+  this.atlasTextures = [];
+  this.atlas = new spine.TextureAtlas(pack.atlasText, (pageName) => {
+    const img = pageBitmaps.get(pageName);
+    if (!img) throw new Error('Missing atlas page: ' + pageName);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    const glTex = new spine.webgl.GLTexture(this.spineCtx, img, false);
+    glTex.setFilters(spine.TextureFilter.Linear, spine.TextureFilter.Linear);
+    glTex.setWraps(spine.TextureWrap.ClampToEdge, spine.TextureWrap.ClampToEdge);
+    this.atlasTextures.push(glTex);
+    return glTex;
+  });
+
+  // 2. Parse Spine 3.8 skeleton
+  const attachmentLoader = new spine.AtlasAttachmentLoader(this.atlas);
+  let skeletonData;
+  if (model.skeleton.format === 'binary') {
+    const bytes = base64ToUint8Array(pack.skeletonBase64);
+    const binary = new spine.SkeletonBinary(attachmentLoader);
+    skeletonData = binary.readSkeletonData(bytes);
+  } else {
+    const jsonLoader = new spine.SkeletonJson(attachmentLoader);
+    skeletonData = jsonLoader.readSkeletonData(pack.skeletonJsonText);
+  }
+
+  this.skeleton = new spine.Skeleton(skeletonData);
+  this.skeleton.setToSetupPose();
+
+  const stateData = new spine.AnimationStateData(skeletonData);
+  stateData.defaultMix = 0.25;
+  for (const mix of model.mixes || []) {
+    if (skeletonData.findAnimation(mix.from) && skeletonData.findAnimation(mix.to)) {
+      stateData.setMix(mix.from, mix.to, mix.duration);
+    }
+  }
+  this.animState = new spine.AnimationState(stateData);
+  this.animState.addListener({
+    complete: (entry) => {
+      if (entry.trackIndex === 0 && !entry.loop) {
+        const finishedName = entry.animation.name;
+        this.setAnimation('Idle', true);
+        if (this.onAnimComplete) this.onAnimComplete(finishedName);
+      }
+    },
+  });
+
+  this.skeletonRenderer.premultipliedAlpha = model.premultipliedAlpha !== false;
+
+  if (model.playback && Array.isArray(model.playback.extraTracks)) {
+    for (const et of model.playback.extraTracks) {
+      if (skeletonData.findAnimation(et.name)) {
+        this.animState.setAnimation(et.track, et.name, true);
+      }
+    }
+  }
+
+  // 3. Layers & Particles
+  this.layersData = pack.layers || null;
+  this.particleWorld = null;
+  this.layerTextures = [];
+
+  if (this.layersData) {
+    const particlesDoc = pack.particles || null;
+    const allTexDefs = [
+      ...(this.layersData.textures || []),
+      ...(this.layersData.effectTextures || []),
+      ...(particlesDoc ? particlesDoc.textures || [] : []),
+    ];
+
+    const texArray = new Array(allTexDefs.length);
+    await Promise.all(
+      allTexDefs.map(async (td, idx) => {
+        const b64 = pack.textures[td.file];
+        if (!b64) return;
+        const img = await decodeEmbeddedWebP(b64);
+        texArray[idx] = createLayerTexture(gl, img, td.wrap || ['repeat', 'repeat']);
+        if (typeof img.close === 'function') img.close();
+      })
+    );
+    this.layerTextures = texArray;
+
+    if (particlesDoc) {
+      this.particleWorld = new ParticleWorld(particlesDoc, 249);
+    }
+  }
+
+  for (const img of pageBitmaps.values()) {
+    if (typeof img.close === 'function') img.close();
+  }
+
+  const b = (this.layersData && (this.layersData.bounds || this.layersData.effectBounds)) || model.bounds || { x: -500, y: 0, width: 1000, height: 1400 };
+  this.bounds = b;
+  this.resetCamera();
+
+  this.globalTime = 0;
+  this.animTime = 0;
+  this.setAnimation(opening ? 'Start' : 'Idle', !opening, true);
+  this.animState.update(0);
+  this.animState.apply(this.skeleton);
+  this.skeleton.updateWorldTransform();
+  if (this.particleWorld) {
+    this.particleWorld.update(0, this._frameCtx(null));
+  }
+};
+
+(function initWallpaper() {
+  let canvas = document.getElementById('wallpaper-canvas');
+  const pack = window.__ARKNIGHTS_MODEL_PACK__;
+  if (!canvas || !pack) return;
+
+  let engine = new L2DEngine(canvas, { wallpaper: true });
+  window.__WALLPAPER_ENGINE_L2D__ = engine;
+
+  // User-configurable settings (synced via Wallpaper Engine project.json properties)
+  const settings = {
+    baseCamera: pack.camera || null,
+    bgColor: pack.bg || [0.04, 0.06, 0.10, 1.0],
+    zoom: 1.0,
+    offsetX: 0,
+    offsetY: 0,
+    speed: 1.0,
+    clickInteract: true,
+    specialEnabled: true,
+    specialInterval: 60, // seconds
+    specialJitter: 15,   // +/- seconds random jitter
+    showEffects: true,
+    showParticles: true,
+    fpsLimit: 0,         // Wallpaper Engine global limit
+    antialias: true,
+    renderScale: 1,
+    paused: false,
+  };
+
+  // Entrance and Start run once before ordinary idle playback.
+  //   - 'Idle': loops Idle, counts idleElapsed, accepts desktop clicks -> 'Interact'
+  //   - 'Interact' / 'Special': locks out ALL clicks until completion -> returns to 'Idle'
+  let ready = false;
+  let entrance = null;
+  let state = pack.entrance ? 'Entrance' : pack.model.animations.Start ? 'Start' : 'Idle';
+  let idleElapsed = 0;
+  let nextSpecialDelay = rollSpecialDelay();
+
+  function rollSpecialDelay() {
+    if (!pack.actions.Special.length) return null;
+    const jitter = (Math.random() * 2 - 1) * settings.specialJitter;
+    return Math.max(5, settings.specialInterval + jitter);
+  }
+
+  function applyCamera() {
+    const frames = entrance?.modelMeta.camera?.frames;
+    if (frames?.length > 1) {
+      const t = entrance.animTime;
+      let i = 1;
+      while (i < frames.length - 1 && frames[i][0] < t) i++;
+      const a = frames[i - 1], b = frames[i];
+      const u = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
+      const sample = k => a[k] + (b[k] - a[k]) * u;
+      Object.assign(entrance.camera, {
+        x: sample(1), y: sample(2), baseHeight: sample(3), zoom: 1,
+      });
+    }
+    if (settings.baseCamera) {
+      engine.camera.x = settings.baseCamera.x + settings.offsetX;
+      engine.camera.y = settings.baseCamera.y + settings.offsetY;
+      engine.camera.baseHeight = settings.baseCamera.baseHeight;
+      engine.camera.zoom = (settings.baseCamera.zoom || 1.0) * settings.zoom;
+    } else {
+      const aspect = Math.max(canvas.clientWidth, 1) / Math.max(canvas.clientHeight, 1);
+      const lb = (engine.layersData && engine.layersData.bounds) || engine.bounds;
+      engine.camera.x = lb.x + lb.width * 0.5 + settings.offsetX;
+      engine.camera.y = lb.y + lb.height * 0.5 + settings.offsetY;
+      engine.camera.baseHeight = Math.min(lb.height, lb.width / aspect);
+      engine.camera.zoom = settings.zoom;
+    }
+  }
+
+  function applyAllSettings() {
+    canvas.style.backgroundColor = 'rgb(' + settings.bgColor.slice(0, 3).map(v => Math.round(v * 255)).join(',') + ')';
+    for (const scene of entrance ? [engine, entrance] : [engine]) {
+      scene.setBackground([0, 0, 0, 0]);
+      scene.renderScale = settings.renderScale;
+      scene.showEffects = settings.showEffects;
+      scene.showParticles = settings.showParticles;
+    }
+    applyCamera();
+  }
+
+  function parseWEColor(str) {
+    if (!str || typeof str !== 'string') return null;
+    const nums = str.trim().split(/\\s+/).map(Number);
+    if (nums.length >= 3 && nums.every(Number.isFinite)) {
+      return [nums[0], nums[1], nums[2], 1.0];
+    }
+    return null;
+  }
+
+  // WebGL fixes MSAA at context creation. Keep the old canvas visible while loading.
+  let activeAA = true;
+  let switching = false;
+  async function syncAntialias() {
+    if (state === 'Entrance' || state === 'Start') return;
+    if (!ready || switching || activeAA === settings.antialias) return;
+    switching = true;
+    const requested = settings.antialias;
+    const nextCanvas = canvas.cloneNode(false);
+    let next;
+    try {
+      next = new L2DEngine(nextCanvas, { wallpaper: true, antialias: requested });
+      await next.loadFromPack(pack);
+      if (settings.antialias !== requested) return;
+      const previous = engine;
+      next.onAnimComplete = previous.onAnimComplete;
+      canvas.replaceWith(nextCanvas);
+      canvas = nextCanvas;
+      engine = window.__WALLPAPER_ENGINE_L2D__ = next;
+      activeAA = requested;
+      state = 'Idle';
+      idleElapsed = 0;
+      nextSpecialDelay = rollSpecialDelay();
+      applyAllSettings();
+      engine.render();
+      previous.dispose();
+      previous.gl.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch (error) {
+      console.error('Antialias switch failed', error);
+    } finally {
+      if (next && next !== engine) next.dispose();
+      switching = false;
+    }
+  }
+
+  // Wallpaper Engine property & pause listener
+  window.wallpaperPropertyListener = {
+    applyUserProperties(props) {
+      if (props.bgcolor) {
+        const c = parseWEColor(props.bgcolor.value);
+        if (c) settings.bgColor = c;
+      }
+      if (props.antialias) settings.antialias = Boolean(props.antialias.value);
+      if (props.renderscale) settings.renderScale = Math.max(0.5, Math.min(1, Number(props.renderscale.value) / 100 || 1));
+      if (props.zoom) settings.zoom = Number(props.zoom.value) || 1.0;
+      if (props.offsetx) settings.offsetX = Number(props.offsetx.value) || 0;
+      if (props.offsety) settings.offsetY = Number(props.offsety.value) || 0;
+      if (props.speed) settings.speed = Number(props.speed.value) || 1.0;
+      if (props.clickinteract) settings.clickInteract = Boolean(props.clickinteract.value);
+      if (props.specialenabled) settings.specialEnabled = Boolean(props.specialenabled.value);
+      if (props.specialinterval) {
+        settings.specialInterval = Math.max(5, Number(props.specialinterval.value) || 60);
+        nextSpecialDelay = rollSpecialDelay();
+      }
+      if (props.specialjitter) {
+        settings.specialJitter = Math.max(0, Number(props.specialjitter.value) || 0);
+        nextSpecialDelay = rollSpecialDelay();
+      }
+      if (props.showeffects) settings.showEffects = Boolean(props.showeffects.value);
+      if (props.showparticles) settings.showParticles = Boolean(props.showparticles.value);
+      applyAllSettings();
+      syncAntialias();
+    },
+    applyGeneralProperties(props) {
+      if (props.fps != null) {
+        settings.fpsLimit = Math.max(0, Number(props.fps) || 0);
+      }
+    },
+    setPaused(isPaused) {
+      settings.paused = Boolean(isPaused);
+    },
+  };
+
+  engine.onAnimComplete = function () {
+    const finishedStart = state === 'Start';
+    state = 'Idle';
+    idleElapsed = 0;
+    nextSpecialDelay = rollSpecialDelay();
+    if (finishedStart) syncAntialias();
+  };
+
+  // Keep the interaction lock independent of each costume's clip names.
+  const actionIndex = { Interact: 0, Special: 0 };
+  function triggerAction(kind) {
+    if (!ready || settings.paused || state !== 'Idle') return;
+    const clips = pack.actions[kind];
+    if (!clips.length) return;
+    const clip = clips[actionIndex[kind]];
+    if (!engine.skeleton || !engine.skeleton.data.findAnimation(clip)) return;
+    actionIndex[kind] = (actionIndex[kind] + 1) % clips.length;
+    state = kind;
+    idleElapsed = 0;
+    engine.setAnimation(clip, false);
+  }
+
+  if (pack.actions.Interact.length) {
+    window.addEventListener('pointerdown', (e) => {
+      if (e.button === 0 && settings.clickInteract) triggerAction('Interact');
+    });
+  }
+
+  window.addEventListener('resize', () => {
+    applyCamera();
+  });
+
+  // Expose state for verification/debugging
+  window.__WALLPAPER_STATE__ = () => ({
+    state,
+    currentAnim: (entrance || engine).currentAnim,
+    idleElapsed,
+    nextSpecialDelay,
+    particles: (entrance || engine).particleWorld?.getTotalAlive() || 0,
+  });
+
+  // Load pack and run custom frame loop with idle->Special timer & FPS limiter
+  async function loadScenes() {
+    await engine.loadFromPack(pack, Boolean(pack.model.animations.Start));
+    if (pack.entrance) {
+      // Preload both skeletons on the same WebGL context for a gapless cut.
+      entrance = new L2DEngine(canvas, { wallpaper: true });
+      await entrance.loadFromPack(pack.entrance, true);
+      delete pack.entrance;
+    }
+  }
+
+  loadScenes().then(() => {
+    applyAllSettings();
+    // Pre-warm particles smoothly across 1 Idle cycle so wallpaper starts lush immediately
+    const idleDur = (pack.model.animations && pack.model.animations.Idle) || 4;
+    const warmSec = Math.min(Math.max(idleDur, 4), 10);
+    const warmSteps = Math.round(warmSec * 30);
+    if (state === 'Idle') {
+      for (let i = 0; i < warmSteps; i++) engine.step(1 / 30);
+    }
+    (entrance || engine).render();
+
+    ready = true;
+    syncAntialias();
+    let lastTs = performance.now();
+    let deadline = lastTs;
+    let previousFps = 0;
+
+    function tick(ts) {
+      requestAnimationFrame(tick);
+      if (settings.paused || document.hidden) {
+        deadline = lastTs = ts;
+        return;
+      }
+
+      const fps = settings.fpsLimit || 30;
+      const interval = 1000 / fps;
+      if (fps !== previousFps) {
+        deadline = lastTs + interval;
+        previousFps = fps;
+      }
+      if (ts + 0.5 < deadline) return;
+      // Carry fractional frame time across refreshes without replaying missed frames.
+      deadline += interval;
+      if (deadline <= ts + 0.5) deadline = ts + interval;
+      const elapsed = Math.max(0, (ts - lastTs) / 1000);
+      lastTs = ts;
+      advanceFrame(Math.min(elapsed, Math.max(0.1, 1 / fps)));
+    }
+
+    function advanceFrame(dt) {
+      let step = dt * settings.speed;
+      if (entrance) {
+        // Cut at the authored white transition, before the entrance clip's tail.
+        const cut = entrance.modelMeta.end ?? entrance.modelMeta.animations.Start;
+        const remaining = cut - entrance.animTime;
+        if (step < remaining) {
+          entrance.step(step);
+          applyCamera();
+          entrance.render();
+          return;
+        }
+        step -= remaining;
+        entrance.dispose();
+        entrance.spineBatcher.dispose();
+        entrance.spineShader.dispose();
+        entrance = null;
+        state = pack.model.animations.Start ? 'Start' : 'Idle';
+        if (state === 'Idle') syncAntialias();
+      }
+      if (state === 'Idle' && pack.actions.Special.length && settings.specialEnabled) {
+        idleElapsed += dt;
+        if (idleElapsed >= nextSpecialDelay) {
+          triggerAction('Special');
+        }
+      }
+      engine.step(step);
+      engine.render();
+    }
+
+    requestAnimationFrame(tick);
+  }).catch((err) => {
+    console.error('Failed to load Wallpaper Engine L2D pack:', err);
+  });
+})();
+`;
+
+  return `(function () {\n'use strict';\n\n${parts.join('\n\n')}\n\n${bootstrap}\n})();\n`;
+}
+
+async function readScene(srcDir, model) {
+  const atlasText = await fs.readFile(path.join(srcDir, model.atlas.file), 'utf8');
+
+  let skeletonBase64 = null;
+  let skeletonJsonText = null;
+  if (model.skeleton.format === 'binary') {
+    const buf = await fs.readFile(path.join(srcDir, model.skeleton.file));
+    skeletonBase64 = buf.toString('base64');
+  } else {
+    skeletonJsonText = await fs.readFile(path.join(srcDir, model.skeleton.file), 'utf8');
+  }
+
+  const layerDir = path.join(srcDir, path.dirname(model.layers?.file || '.'));
+  let layers = null;
+  let particles = null;
+  if (model.layers?.file) {
+    layers = JSON.parse(await fs.readFile(path.join(srcDir, model.layers.file), 'utf8'));
+    if (layers.particles?.file) {
+      particles = JSON.parse(await fs.readFile(path.join(layerDir, layers.particles.file), 'utf8'));
+    }
+  }
+
+  // Atlas pages are relative to the model, effect textures to layers.json.
+  const textures = {};
+  async function embed(dir, defs = []) {
+    for (const { file } of defs) {
+      textures[file] = (await fs.readFile(path.join(dir, file))).toString('base64');
+    }
+  }
+  await embed(srcDir, model.textures);
+  await embed(layerDir, layers?.textures);
+  await embed(layerDir, layers?.effectTextures);
+  await embed(layerDir, particles?.textures);
+  return { model, atlasText, skeletonBase64, skeletonJsonText, layers, particles, textures };
+}
+
+function availableActions(model, preset) {
+  return {
+    Interact: preset.actions?.Interact || (model.animations.Interact ? ['Interact'] : []),
+    Special: model.animations.Special ? ['Special'] : [],
+  };
+}
+
+async function buildModelPackJS(slug, srcDir, model) {
+  const preset = WALLPAPER_PRESETS[slug] || {};
+  const pack = {
+    slug,
+    ...await readScene(srcDir, model),
+    entrance: model.entrance?.animations?.Start ? await readScene(srcDir, model.entrance) : undefined,
+    actions: availableActions(model, preset),
+    camera: preset.camera || null,
+    bg: preset.bg || [0.04, 0.06, 0.10, 1.0],
+  };
+
+  return `window.__ARKNIGHTS_MODEL_PACK__ = ${JSON.stringify(pack)};\n`;
+}
+
+function buildProjectJson(slug, model) {
+  const preset = WALLPAPER_PRESETS[slug] || {};
+  const bg = preset.bg || [0.04, 0.06, 0.10, 1.0];
+  const bgStr = `${bg[0].toFixed(3)} ${bg[1].toFixed(3)} ${bg[2].toFixed(3)}`;
+
+  const actions = availableActions(model, preset);
+  const project = {
+    contentrating: 'Everyone',
+    description: preset.description || `Arknights Dynamic Illustration (${model.skinId}) — Spine 3.8 + Unity Effects & Particles. Click desktop for Interact; auto-plays Special after ~60s idle.`,
+    file: 'index.html',
+    general: {
+      properties: {
+        antialias: {
+          order: 12, text: '抗锯齿（切换后返回待机） / MSAA',
+          type: 'bool', value: true,
+        },
+        renderscale: {
+          order: 13, text: '内部渲染比例（%） / Render scale',
+          type: 'slider', min: 50, max: 100, step: 5, value: 100,
+        },
+        schemecolor: {
+          order: 0,
+          text: 'ui_browse_properties_scheme_color',
+          type: 'color',
+          value: bgStr,
+        },
+        bgcolor: {
+          order: 1,
+          text: '背景颜色 / Background Color',
+          type: 'color',
+          value: bgStr,
+        },
+        zoom: {
+          order: 2,
+          text: '画面缩放 / Camera Zoom',
+          type: 'slider',
+          min: 0.4,
+          max: 2.5,
+          step: 0.05,
+          value: 1.0,
+          fraction: true,
+          precision: 2,
+        },
+        offsetx: {
+          order: 3,
+          text: '水平偏移 / Offset X',
+          type: 'slider',
+          min: -600,
+          max: 600,
+          step: 10,
+          value: 0,
+        },
+        offsety: {
+          order: 4,
+          text: '垂直偏移 / Offset Y',
+          type: 'slider',
+          min: -600,
+          max: 600,
+          step: 10,
+          value: 0,
+        },
+        speed: {
+          order: 5,
+          text: '播放速度 / Animation Speed',
+          type: 'slider',
+          min: 0.2,
+          max: 2.0,
+          step: 0.05,
+          value: 1.0,
+          fraction: true,
+          precision: 2,
+        },
+        clickinteract: {
+          order: 6,
+          text: '点击桌面触发 Interact',
+          type: 'bool',
+          value: true,
+        },
+        specialenabled: {
+          order: 7,
+          text: '静置自动触发 Special',
+          type: 'bool',
+          value: true,
+        },
+        specialinterval: {
+          order: 8,
+          text: '静置触发间隔(秒) / Special Delay',
+          type: 'slider',
+          min: 15,
+          max: 180,
+          step: 5,
+          value: 60,
+        },
+        specialjitter: {
+          order: 9,
+          text: '随机浮动范围(±秒) / Random Jitter',
+          type: 'slider',
+          min: 0,
+          max: 30,
+          step: 5,
+          value: 15,
+        },
+        showeffects: {
+          order: 10,
+          text: '启用着色器特效 / Effect Shaders',
+          type: 'bool',
+          value: true,
+        },
+        showparticles: {
+          order: 11,
+          text: '启用粒子系统 / Particle Systems',
+          type: 'bool',
+          value: true,
+        },
+      },
+    },
+
+    tags: ['Anime', 'Game'],
+    title: preset.title || `Arknights L2D - ${slug}`,
+    type: 'web',
+    version: 1,
+  };
+  const properties = project.general.properties;
+  if (!actions.Interact.length) delete properties.clickinteract;
+  if (!actions.Special.length) {
+    delete properties.specialenabled;
+    delete properties.specialinterval;
+    delete properties.specialjitter;
+  }
+  return project;
+}
+
+function buildIndexHtml(title, hasBackdrop) {
+  return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; user-select: none; }
+    #wallpaper-canvas { display: block; width: 100vw; height: 100vh; ${hasBackdrop ? 'background: url("backdrop.webp") center / cover no-repeat;' : ''} }
+  </style>
+</head>
+<body>
+  <canvas id="wallpaper-canvas"></canvas>
+  <script src="spine-webgl.js"></script>
+  <script src="model-pack.js"></script>
+  <script src="wallpaper-app.js"></script>
+</body>
+</html>
+`;
+}
+
+export async function exportWallpaperProject(slug, appJS = null) {
+  if (slug === 'char_2015_dusk_2') {
+    console.warn('跳过 char_2015_dusk_2（墨龙出卷）：素材有问题，暂不导出壁纸。');
+    return null;
+  }
+  const srcDir = path.join(ASSETS_DIR, slug);
+  const model = JSON.parse(await fs.readFile(path.join(srcDir, 'model.json'), 'utf8'));
+  const outDir = path.join(OUT_ROOT, slug);
+  await fs.mkdir(outDir, { recursive: true });
+
+  const bundledApp = appJS || (await buildWallpaperAppJS());
+  const modelPackJS = await buildModelPackJS(slug, srcDir, model);
+  const projectJson = buildProjectJson(slug, model);
+  // Only curated models include camera-matched previews and blurred backgrounds.
+  const mediaDir = path.join(srcDir, 'wallpaper');
+  const media = new Set(await fs.readdir(mediaDir).catch(err => {
+    if (err.code === 'ENOENT') return [];
+    throw err;
+  }));
+  for (const file of ['preview.gif', 'backdrop.webp']) {
+    if (media.has(file)) {
+      await fs.copyFile(path.join(mediaDir, file), path.join(outDir, file));
+    }
+  }
+  if (media.has('preview.gif')) projectJson.preview = 'preview.gif';
+  const spineSrc = await fs.readFile(path.join(ROOT, 'vendor/spine-3.8/spine-webgl.js'));
+
+  await Promise.all([
+    fs.writeFile(path.join(outDir, 'project.json'), JSON.stringify(projectJson, null, 2) + '\n', 'utf8'),
+    fs.writeFile(path.join(outDir, 'index.html'), buildIndexHtml(projectJson.title, media.has('backdrop.webp')), 'utf8'),
+    fs.writeFile(path.join(outDir, 'spine-webgl.js'), spineSrc),
+    fs.writeFile(path.join(outDir, 'model-pack.js'), modelPackJS, 'utf8'),
+    fs.writeFile(path.join(outDir, 'wallpaper-app.js'), bundledApp, 'utf8'),
+  ]);
+
+  const packSizeMB = (Buffer.byteLength(modelPackJS, 'utf8') / (1024 * 1024)).toFixed(2);
+  console.log(`Exported Wallpaper Engine project -> ${outDir} (model-pack.js: ${packSizeMB} MB)`);
+  return outDir;
+}
+
+// CLI entry
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2);
+  let slugs = args;
+  if (args.length === 0 || args[0] === '--all') {
+    const cat = JSON.parse(await fs.readFile(path.join(ASSETS_DIR, 'catalog.json'), 'utf8'));
+    slugs = cat.models.map((m) => m.slug);
+  }
+  const appJS = await buildWallpaperAppJS();
+  for (const slug of slugs) {
+    await exportWallpaperProject(slug, appJS);
+  }
+}

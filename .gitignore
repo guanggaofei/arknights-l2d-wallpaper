@@ -1,0 +1,25 @@
+# Only track the source and documentation needed to reproduce the workflow.
+/*
+!/.gitignore
+!/README.md
+!/package.json
+!/package-lock.json
+!/scripts/
+/scripts/*
+!/scripts/export-model.mjs
+!/scripts/export-video.mjs
+!/scripts/export-wallpaper.mjs
+!/scripts/serve.mjs
+!/web/
+/web/*
+!/web/index.html
+!/web/render.html
+!/web/style.css
+!/web/src/
+/web/src/*
+!/web/src/engine.js
+!/web/src/layerRenderer.js
+!/web/src/main.js
+!/web/src/particleRenderer.js
+!/web/src/particleSim.js
+!/web/src/shaderManager.js
