@@ -212,8 +212,8 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
     has_entrance = bool(model.get("entrance"))
     categories = dict(VOICE_CATEGORIES)
     if has_entrance:
-        # Skins with a dedicated entrance animation play CN_001 (任命助理) at entrance.voiceAt over entrance.mp3 SFX
-        categories["entrance"] = ["CN_001"]
+        # Skins with a dedicated entrance animation play CN_011 (干员报到) at entrance.voiceAt over entrance.mp3 SFX
+        categories["entrance"] = ["CN_011"]
     wanted_voice_ids = {vid for vids in categories.values() for vid in vids}
 
     # Index charWords by (wordKey, voiceId)

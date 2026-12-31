@@ -3917,6 +3917,29 @@ function ensureSubtitleStyles() {
   0%, 100% { opacity: 0.95; transform: translateY(0); }
   50% { opacity: 0.35; transform: translateY(2px); }
 }
+.ak-audio-hint {
+  position: fixed;
+  left: clamp(24px, 3.2vw, 56px);
+  top: clamp(20px, 3.2vh, 40px);
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: rgba(0, 0, 0, 0.72);
+  border-left: 3px solid #ecc454;
+  color: #f6f7f9;
+  font-family: "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+.ak-audio-hint.is-visible {
+  opacity: 1;
+}
 `;
   document.head.appendChild(style);
 }
@@ -3954,6 +3977,9 @@ class VoiceManager {
     // Entrance & special-date state
     this._entranceSfxTriggered = false;
     this._entranceTriggered = false;
+    this._blockedSfx = null;
+    this._blockedEntranceVoice = null;
+    this._hintEl = null;
     this._specialDateGreeted = {}; // { 'YYYY-MM-DD:birthday': true }
     this._pendingSpecialDate = null;
     this._startupGreetTimer = 1.2; // seconds after entering Idle to try special-date greeting
@@ -3991,6 +4017,17 @@ class VoiceManager {
       title: root.querySelector('.ak-sub-title'),
       text: root.querySelector('.ak-sub-text'),
     };
+    const hint = document.createElement('div');
+    hint.className = 'ak-audio-hint';
+    hint.textContent = '浏览器限制了自动播放音频 — 点击画面任意位置开启入场音效与语音';
+    document.body.appendChild(hint);
+    this._hintEl = hint;
+  }
+
+  _setAudioHint(visible) {
+    if (this._hintEl) {
+      this._hintEl.classList.toggle('is-visible', Boolean(visible));
+    }
   }
 
   _rollIdleDelay() {
@@ -4178,22 +4215,67 @@ class VoiceManager {
       this._playSfx(sfxFile);
     }
 
-    // 2. Start operator's entrance voice line (CN_001) + subtitle at voiceAt offset
+    // 2. Start operator's entrance voice line (CN_011 干员报到) + subtitle at voiceAt offset
     if (!this._entranceTriggered && entranceTime >= (ent.voiceAt || 0)) {
       this._entranceTriggered = true;
       const entLines = this._getLines('entrance');
       if (entLines.length) {
-        this.playLine(entLines[0], 'entrance');
+        const line = entLines[0];
+        this.playLine(line, 'entrance', (blocked) => {
+          if (blocked) {
+            this._blockedEntranceVoice = { line, startedAt: performance.now() };
+            this._setAudioHint(true);
+            // Keep subtitle visible during browser preview even if autoplay was blocked
+            if (this.settings.showSubtitle && line.text) {
+              this._showSubtitle(line, 'entrance');
+              if (this._subtitleEl) this._subtitleEl.root.classList.remove('is-playing');
+            }
+          }
+        });
       }
     }
   }
 
-  _playSfx(file) {
+  unlockBlockedAudio() {
+    const hasBlocked = Boolean(this._blockedSfx || this._blockedEntranceVoice);
+    if (!hasBlocked || this.paused || this.settings.lang === 'off') return false;
+    this._setAudioHint(false);
+
+    if (this._blockedSfx) {
+      const { file, startedAt } = this._blockedSfx;
+      this._blockedSfx = null;
+      const elapsed = Math.max(0, (performance.now() - startedAt) / 1000);
+      const maxDur = (this.doc?.entrance?.duration || 20) - 0.5;
+      if (elapsed < maxDur) {
+        this._playSfx(file, elapsed);
+      }
+    }
+
+    if (this._blockedEntranceVoice) {
+      const { line } = this._blockedEntranceVoice;
+      this._blockedEntranceVoice = null;
+      this.playLine(line, 'entrance');
+    }
+    return true;
+  }
+
+  _playSfx(file, seekSeconds = 0) {
     this._stopSfx();
     const src = this.baseUrl ? `${this.baseUrl}/${file}` : file;
     const sfx = new Audio(src);
     sfx.volume = this.settings.volume * 0.72;
     sfx.preload = 'auto';
+    if (seekSeconds > 0.15) {
+      const applySeek = () => {
+        try {
+          if (!Number.isFinite(sfx.duration) || seekSeconds < sfx.duration - 0.2) {
+            sfx.currentTime = seekSeconds;
+          }
+        } catch (_) {}
+      };
+      if (sfx.readyState >= 1) applySeek();
+      else sfx.addEventListener('loadedmetadata', applySeek, { once: true });
+    }
     this.sfxAudio = sfx;
     sfx.addEventListener('ended', () => {
       if (this.sfxAudio === sfx) this.sfxAudio = null;
@@ -4202,7 +4284,20 @@ class VoiceManager {
       if (this.sfxAudio === sfx) this.sfxAudio = null;
     });
     const p = sfx.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
+    if (p && typeof p.then === 'function') {
+      p.then(
+        () => {
+          this._blockedSfx = null;
+        },
+        () => {
+          if (this.sfxAudio === sfx) this.sfxAudio = null;
+          if (seekSeconds === 0) {
+            this._blockedSfx = { file, startedAt: performance.now() };
+            this._setAudioHint(true);
+          }
+        }
+      );
+    }
   }
 
   _stopSfx() {
@@ -4217,6 +4312,11 @@ class VoiceManager {
 
   tickIdle(dt, isIdleState) {
     if (!this.doc || this.paused || this.settings.lang === 'off') return;
+    if (isIdleState && (this._blockedSfx || this._blockedEntranceVoice)) {
+      this._blockedSfx = null;
+      this._blockedEntranceVoice = null;
+      this._setAudioHint(false);
+    }
 
     // Wait brief startup grace period, then automatically greet once on Birthday / Anniversary (including across midnight)
     if (isIdleState) {
@@ -5313,6 +5413,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
   if (pack.actions.Interact.length || voiceMgr) {
     window.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !ready || settings.paused) return;
+      if (voiceMgr && voiceMgr.unlockBlockedAudio()) return;
       if (pack.actions.Interact.length) {
         if (state !== 'Idle') return;
         if (settings.clickInteract) {
@@ -5321,10 +5422,15 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
         } else if (voiceMgr && !voiceMgr.isPlaying) {
           voiceMgr.onClickInteract();
         }
-      } else if (voiceMgr && state === 'Idle' && (!voiceMgr.isPlaying || voiceMgr.currentCategory === 'idle')) {
+      } else if (voiceMgr && state !== 'Entrance' && (!voiceMgr.isPlaying || voiceMgr.currentCategory === 'idle')) {
         voiceMgr.onClickInteract();
       }
     });
+    if (voiceMgr) {
+      window.addEventListener('keydown', () => {
+        if (ready && !settings.paused) voiceMgr.unlockBlockedAudio();
+      });
+    }
   }
 
   window.addEventListener('resize', () => {

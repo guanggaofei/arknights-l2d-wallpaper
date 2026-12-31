@@ -1,4 +1,5 @@
 import { L2DEngine } from './engine.js';
+import { VoiceManager } from './voiceManager.js';
 
 const canvas = document.getElementById('l2d-canvas');
 const stageWrap = document.getElementById('stage-wrap');
@@ -30,6 +31,15 @@ const btnZoomOut = document.getElementById('btn-zoom-out');
 const btnResetCam = document.getElementById('btn-reset-cam');
 const panel = document.getElementById('panel');
 const btnTogglePanel = document.getElementById('btn-toggle-panel');
+
+const voiceSection = document.getElementById('voice-section');
+const voiceLangSelect = document.getElementById('voice-lang-select');
+const chkSubtitle = document.getElementById('chk-subtitle');
+const btnVoiceTalk = document.getElementById('btn-voice-talk');
+const btnVoiceEntrance = document.getElementById('btn-voice-entrance');
+
+let voiceMgr = null;
+let entranceVoiceTimer = null;
 
 const BG_PRESETS = {
   midnight: [0, 0, 0, 0], // lets CSS radial gradient show through cleanly
@@ -97,11 +107,76 @@ async function loadSelectedModel(slug) {
       animButtonsEl.appendChild(btn);
     }
     highlightAnimButton(engine.currentAnim);
+    await loadVoicesForModel(slug);
     setLoading(false, 'Ready', 100);
   } catch (err) {
     console.error(err);
     loadingMsg.textContent = `加载失败: ${err.message}`;
   }
+}
+
+function disposeVoiceManager() {
+  if (entranceVoiceTimer) {
+    clearTimeout(entranceVoiceTimer);
+    entranceVoiceTimer = null;
+  }
+  if (voiceMgr) {
+    voiceMgr.stop();
+    voiceMgr._stopSfx?.();
+    if (voiceMgr._subtitleEl?.root) voiceMgr._subtitleEl.root.remove();
+    if (voiceMgr._hintEl) voiceMgr._hintEl.remove();
+    voiceMgr = null;
+  }
+  voiceSection.style.display = 'none';
+  btnVoiceEntrance.style.display = 'none';
+}
+
+async function loadVoicesForModel(slug) {
+  disposeVoiceManager();
+  try {
+    const res = await fetch(`/assets/${slug}/voices/voices.json`);
+    if (!res.ok) return;
+    const doc = await res.json();
+    voiceMgr = new VoiceManager(doc, { baseUrl: `/assets/${slug}` });
+    voiceMgr.updateSettings({ showSubtitle: chkSubtitle.checked });
+    window.__PREVIEW_VOICE__ = voiceMgr;
+
+    voiceLangSelect.innerHTML = '';
+    for (const lang of doc.languages || []) {
+      const opt = document.createElement('option');
+      opt.value = lang.code;
+      opt.textContent = lang.cv ? `${lang.label} (CV: ${lang.cv})` : lang.label;
+      voiceLangSelect.appendChild(opt);
+    }
+    const offOpt = document.createElement('option');
+    offOpt.value = 'off';
+    offOpt.textContent = '关闭语音';
+    voiceLangSelect.appendChild(offOpt);
+    voiceLangSelect.value = doc.defaultLang || 'cn';
+
+    voiceSection.style.display = '';
+    btnVoiceEntrance.style.display = doc.entrance ? '' : 'none';
+  } catch {
+    // Model has no extracted voices
+  }
+}
+
+function triggerPreviewEntranceVoice() {
+  if (!voiceMgr || !voiceMgr.doc?.entrance) return;
+  if (entranceVoiceTimer) {
+    clearTimeout(entranceVoiceTimer);
+    entranceVoiceTimer = null;
+  }
+  voiceMgr.stop();
+  voiceMgr._stopSfx();
+  voiceMgr._entranceSfxTriggered = false;
+  voiceMgr._entranceTriggered = false;
+  voiceMgr.tickEntrance(0);
+  const voiceAtMs = Math.max(0, (voiceMgr.doc.entrance.voiceAt || 0) * 1000);
+  entranceVoiceTimer = setTimeout(() => {
+    entranceVoiceTimer = null;
+    if (voiceMgr) voiceMgr.tickEntrance((voiceMgr.doc.entrance.voiceAt || 0) + 0.01);
+  }, voiceAtMs);
 }
 
 // Camera pointer interactions (pan, zoom, click-to-interact, double-click reset)
@@ -133,10 +208,28 @@ canvas.addEventListener('pointerup', (e) => {
   if (!dragging) return;
   dragging = false;
   canvas.releasePointerCapture(e.pointerId);
-  if (!dragMoved && engine.skeleton?.data?.findAnimation('Interact')) {
-    engine.setAnimation('Interact', chkLoop.checked);
-    highlightAnimButton('Interact');
+  if (!dragMoved) {
+    if (engine.skeleton?.data?.findAnimation('Interact')) {
+      engine.setAnimation('Interact', chkLoop.checked);
+      highlightAnimButton('Interact');
+    }
+    if (voiceMgr) {
+      voiceMgr.onClickInteract();
+    }
   }
+});
+
+voiceLangSelect.addEventListener('change', () => {
+  if (voiceMgr) voiceMgr.updateSettings({ lang: voiceLangSelect.value });
+});
+chkSubtitle.addEventListener('change', () => {
+  if (voiceMgr) voiceMgr.updateSettings({ showSubtitle: chkSubtitle.checked });
+});
+btnVoiceTalk.addEventListener('click', () => {
+  if (voiceMgr) voiceMgr.onClickInteract();
+});
+btnVoiceEntrance.addEventListener('click', () => {
+  triggerPreviewEntranceVoice();
 });
 
 canvas.addEventListener('dblclick', () => {

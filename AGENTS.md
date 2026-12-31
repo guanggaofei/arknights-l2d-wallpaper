@@ -52,7 +52,7 @@
   - 语音语种自动检测并提取 **中文普通话（`cn`）**、**中文方言（`topolect`，若角色具备）**、**日语（`jp`）**。
   - **交谈语音**：仅提取全部 8 条交谈语音（`CN_002`–`CN_009`）。
   - **闲置语音**：提取 `CN_010`。
-  - **入场语音**：当 `model.json` 包含独立入场场景（如 `char_1001_amiya2_sale_16`）时，自动额外提取 `CN_001`（任命助理）并在入场 `t = 0` 播放 `entrance.mp3` 音效轨、`t = voiceAt` 同步叠加播放干员入场语音与字幕；无独立入场动画的时装不强行绑定。
+  - **入场语音**：当 `model.json` 包含独立入场场景（如 `char_1001_amiya2_sale_16`）时，自动额外提取 `CN_011`（干员报到）并在入场 `t = 0` 播放 `entrance.mp3` 音效轨、`t = voiceAt` 同步叠加播放干员入场语音与字幕；无独立入场动画的时装不强行绑定。
   - **特定日期语音**：提取生日（`CN_043`）与周年庆典（`CN_044`）。
   - **音频与文本来源**：常规语音（`CN_002`–`CN_010`）从官方 CDN `audio/sound_beta_2/voice*/*.ab` 经 `UnityPy` + `LZ4AK` 解包后用 `.venv` `ffmpeg` 转码；节日扩展语音（`CN_043`/`CN_044`）及回退源使用 `torappu.prts.wiki`；台词文本来自 `Kengxxiao/ArknightsGameData` 的 `charword_table.json` 与 `character_table.json`，自动将 `{@nickname}` 替换为 `博士`。
 

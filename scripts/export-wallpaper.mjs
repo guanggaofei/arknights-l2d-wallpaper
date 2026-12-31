@@ -485,6 +485,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
   if (pack.actions.Interact.length || voiceMgr) {
     window.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !ready || settings.paused) return;
+      if (voiceMgr && voiceMgr.unlockBlockedAudio()) return;
       if (pack.actions.Interact.length) {
         if (state !== 'Idle') return;
         if (settings.clickInteract) {
@@ -493,10 +494,15 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
         } else if (voiceMgr && !voiceMgr.isPlaying) {
           voiceMgr.onClickInteract();
         }
-      } else if (voiceMgr && state === 'Idle' && (!voiceMgr.isPlaying || voiceMgr.currentCategory === 'idle')) {
+      } else if (voiceMgr && state !== 'Entrance' && (!voiceMgr.isPlaying || voiceMgr.currentCategory === 'idle')) {
         voiceMgr.onClickInteract();
       }
     });
+    if (voiceMgr) {
+      window.addEventListener('keydown', () => {
+        if (ready && !settings.paused) voiceMgr.unlockBlockedAudio();
+      });
+    }
   }
 
   window.addEventListener('resize', () => {
