@@ -141,7 +141,8 @@ node scripts/export-video.mjs char_2025_shu_nlc_1 --width 2560 --height 1440 --f
 
 ```text
 ├── README.md                              # 项目说明（本文件）
-├── AGENTS.md                              # 详细制作规范与官方 CDN 解包技术手册
+├── AGENTS.md                              # 仓库通用规则与工作入口
+├── docs/                                  # 专题规范（壁纸制作、CDN 解包、验收指南）
 ├── package.json / requirements.txt        # Node.js 与 Python 依赖声明
 ├── data/
 │   └── operator-index.json                # 离线干员编号、升变/异格与动态立绘索引
@@ -168,4 +169,4 @@ node scripts/export-video.mjs char_2025_shu_nlc_1 --width 2560 --height 1440 --f
 - 《明日方舟》角色美术、骨骼、特效与语音素材版权均归 **上海鹰角网络科技有限公司（Hypergryph）** 所有，本项目仅用于学习交流与个人桌面美化，请勿用于商业用途。
 - 动态立绘基础数据格式参考 [`arkpedia/arkpedia-l2d-assets`](https://github.com/arkpedia/arkpedia-l2d-assets)（MIT）；干员台词表来自 [`Kengxxiao/ArknightsGameData`](https://github.com/Kengxxiao/ArknightsGameData)。
 - Spine 3.8 WebGL 运行时受 [Spine Runtimes License](https://esotericsoftware.com/spine-runtimes-license) 约束。
-- 面向开发与自动化的详细制作流程、CDN 解包细节及验收标准请参阅 [AGENTS.md](AGENTS.md)。
+- 面向开发与自动化的仓库规则请参阅 [AGENTS.md](AGENTS.md)，详细壁纸规范、CDN 解包手册与验收方法见 `docs/` 目录。

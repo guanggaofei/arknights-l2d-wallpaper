@@ -3,6 +3,11 @@
 !/.gitignore
 !/README.md
 !/AGENTS.md
+!/docs/
+/docs/*
+!/docs/wallpaper-spec.md
+!/docs/cdn-unpacking.md
+!/docs/verification.md
 !/package.json
 !/package-lock.json
 !/requirements.txt
