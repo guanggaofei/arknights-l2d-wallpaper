@@ -36,8 +36,7 @@ export const WALLPAPER_PRESETS = {
   char_1001_amiya2_sale_16: {
     title: '明日方舟｜阿米娅 · 于万千宇宙之中（骑乘）',
     bg: [0.04, 0.07, 0.14, 1.0],
-    // Center Amiya in Idle. The horse may extend beyond the viewport.
-    camera: { x: 65, y: 1095, baseHeight: 925, zoom: 1.0 },
+    camera: { x: 110, y: 1070, baseHeight: 980, zoom: 1.0 },
     description: '启动时播放一次入场动画、入场音效与入场语音，随后循环待机；点击桌面可触发交谈语音，静置时随机播放闲置语音。',
   },
   'char_1001_amiya2_sale_16^sp_dyn': {
@@ -50,27 +49,27 @@ export const WALLPAPER_PRESETS = {
   char_1037_amiya3_sale_13: {
     title: '明日方舟｜阿米娅 · 寰宇独奏',
     bg: [0.09, 0.07, 0.14, 1.0],
-    camera: { x: 135, y: 940, baseHeight: 1160, zoom: 1.0 },
+    camera: { x: 140, y: 940, baseHeight: 1045, zoom: 1.0 },
   },
   char_4202_haruka_iteration_6: {
     title: "明日方舟｜遥 · 常世之幻",
     bg: [0.15, 0.09, 0.07, 1.0],
-    camera: { x: -20, y: 755, baseHeight: 965, zoom: 1.0 },
+    camera: { x: -25, y: 785, baseHeight: 1020, zoom: 1.0 },
   },
   char_2015_dusk_nian_12: {
     title: '明日方舟｜夕 · 花间设色',
     bg: [0.06, 0.08, 0.11, 1.0],
-    camera: { x: 15, y: 943, baseHeight: 965, zoom: 1.0 },
+    camera: { x: 15, y: 960, baseHeight: 950, zoom: 1.0 },
   },
   char_2015_dusk_nian_7: {
     title: '明日方舟｜夕 · 雨过庭前',
     bg: [0.04, 0.06, 0.09, 1.0],
-    camera: { x: -75, y: 585, baseHeight: 3000, zoom: 1.0 },
+    camera: { x: -65, y: 640, baseHeight: 2590, zoom: 1.0 },
   },
   char_249_mlyss_2: {
     title: '明日方舟｜缪尔赛思 · 水光回环',
     bg: [0.035, 0.065, 0.115, 1.0],
-    camera: { x: 0, y: 812, baseHeight: 1410, zoom: 1.0 },
+    camera: { x: -56, y: 828, baseHeight: 1250, zoom: 1.0 },
   },
   char_2025_shu_2: {
     title: '明日方舟｜黍 · 精英化二',
@@ -80,27 +79,27 @@ export const WALLPAPER_PRESETS = {
   char_2025_shu_nian_11: {
     title: '明日方舟｜黍 · 春日宴',
     bg: [0.13, 0.11, 0.17, 1.0],
-    camera: { x: -15, y: 751, baseHeight: 1260, zoom: 1.0 },
+    camera: { x: -23, y: 743, baseHeight: 1210, zoom: 1.0 },
   },
   char_2025_shu_nlc_1: {
     title: '明日方舟｜黍 · 源远流长',
     bg: [0.09, 0.14, 0.19, 1.0],
-    camera: { x: 0, y: 1110, baseHeight: 1020, zoom: 1.0 },
+    camera: { x: -25, y: 1010, baseHeight: 1100, zoom: 1.0 },
   },
   char_1052_kalts2_2: {
     title: '明日方舟｜凯尔希·思衡托 · 精英化二',
     bg: [0.06, 0.08, 0.11, 1.0],
-    camera: { x: 25, y: 695, baseHeight: 1460, zoom: 1.0 },
+    camera: { x: 40, y: 520, baseHeight: 1100, zoom: 1.0 },
   },
   char_1023_ghost2_2: {
     title: '明日方舟｜归溟幽灵鲨 · 精英化二',
     bg: [0.04, 0.07, 0.12, 1.0],
-    camera: { x: -15, y: 830, baseHeight: 1480, zoom: 1.0 },
+    camera: { x: 35, y: 735, baseHeight: 1110, zoom: 1.0 },
   },
   char_1023_ghost2_boc_6: {
     title: '明日方舟｜归溟幽灵鲨 · 生而为一',
     bg: [0.06, 0.07, 0.13, 1.0],
-    camera: { x: -35, y: 905, baseHeight: 1640, zoom: 1.0 },
+    camera: { x: -25, y: 940, baseHeight: 1120, zoom: 1.0 },
   },
 };
 

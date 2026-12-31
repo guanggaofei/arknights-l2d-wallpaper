@@ -5,6 +5,7 @@ Extract selected Arknights operator voice lines & subtitles for a dynamic L2D mo
 Included voice categories:
   - talk:        CN_002 .. CN_009 (all 8 talk lines, triggered on screen click)
   - idle:        CN_010 (idle line, triggered on an independent random timer)
+  - greeting:    CN_042 (triggered on initial load if no special entrance, and on resume from paused)
   - birthday:    CN_043 (triggered on configured birthday MM-DD)
   - anniversary: CN_044 (triggered on configured anniversary MM-DD)
   - entrance:    linked automatically if model.json has entrance.audio (e.g. char_1001_amiya2_sale_16)
@@ -26,6 +27,7 @@ import os
 import re
 import subprocess
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -52,6 +54,7 @@ USER_AGENT = "UnityPlayer/2021.3"
 VOICE_CATEGORIES = {
     "talk": ["CN_002", "CN_003", "CN_004", "CN_005", "CN_006", "CN_007", "CN_008", "CN_009"],
     "idle": ["CN_010"],
+    "greeting": ["CN_042"],
     "birthday": ["CN_043"],
     "anniversary": ["CN_044"],
 }
@@ -59,8 +62,10 @@ ALL_VOICE_IDS = [vid for vids in VOICE_CATEGORIES.values() for vid in vids]
 
 LANG_CONFIG = [
     ("cn", "CN_MANDARIN", "中文（普通话）", "voice_cn"),
-    ("topolect", "CN_TOPOLECT", "中文（方言）", "voice_custom"),
     ("jp", "JP", "日语", "voice"),
+    ("en", "EN", "英语", "voice_en"),
+    ("kr", "KR", "韩语", "voice_kr"),
+    ("topolect", "CN_TOPOLECT", "中文（方言）", "voice_custom"),
 ]
 
 
@@ -100,14 +105,28 @@ CompressionHelper.DECOMPRESSION_MAP[CompressionFlags.LZHAM] = decompress_lz4ak
 
 
 def fetch_cached(url: str, cache_path: Path, ua: str = USER_AGENT) -> bytes:
-    if cache_path.exists():
+    if cache_path.exists() and cache_path.stat().st_size > 0:
         return cache_path.read_bytes()
     cache_path.parent.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": ua})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = resp.read()
-    cache_path.write_bytes(data)
-    return data
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": ua})
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                data = resp.read()
+            cache_path.write_bytes(data)
+            return data
+        except Exception as e:
+            if attempt == 2:
+                res = subprocess.run(
+                    ["curl", "-fsSL", "--retry", "3", "--max-time", "180", "-A", ua, "-o", str(cache_path), url],
+                    capture_output=True,
+                )
+                if res.returncode == 0 and cache_path.exists() and cache_path.stat().st_size > 0:
+                    return cache_path.read_bytes()
+                if cache_path.exists() and cache_path.stat().st_size == 0:
+                    cache_path.unlink()
+                raise e
+    raise RuntimeError(f"Failed to fetch {url}")
 
 
 def ab_to_dat(ab_name: str) -> str:
@@ -168,19 +187,36 @@ def download_and_unpack_voice_ab(res_ver: str, ab_name: str, wanted_ids: set[str
 def fetch_prts_mp3(audio_dir: str, word_key_lower: str, voice_id: str, out_mp3: Path) -> bool:
     prts_key = word_key_lower.replace("#", "__")
     url = f"{PRTS_AUDIO_BASE}/{audio_dir}/{prts_key}/{voice_id.lower()}.mp3"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            data = resp.read()
-        out_mp3.parent.mkdir(parents=True, exist_ok=True)
-        out_mp3.write_bytes(data)
-        return True
-    except Exception as e:
-        print(f"  [warn] PRTS fetch failed for {url}: {e}")
-        return False
+    out_mp3.parent.mkdir(parents=True, exist_ok=True)
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = resp.read()
+            out_mp3.write_bytes(data)
+            return True
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                print(f"  [warn] PRTS 404 for {url}")
+                return False
+            if attempt == 2:
+                print(f"  [warn] PRTS fetch failed for {url}: {e}")
+        except Exception as e:
+            if attempt == 2:
+                # Fallback to curl in case urllib hits TLS/HTTP2 EOF through a proxy
+                res = subprocess.run(
+                    ["curl", "-fsSL", "--max-time", "30", "-A", "Mozilla/5.0", "-o", str(out_mp3), url],
+                    capture_output=True,
+                )
+                if res.returncode == 0 and out_mp3.exists() and out_mp3.stat().st_size > 0:
+                    return True
+                if out_mp3.exists() and out_mp3.stat().st_size == 0:
+                    out_mp3.unlink()
+                print(f"  [warn] PRTS fetch failed for {url}: {e}")
+    return False
 
 
-def extract_voices(slug: str, langs_filter: list[str] | None = None):
+def extract_voices(slug: str, langs_filter: list[str] | None = None, force: bool = False):
     asset_dir = ASSETS_DIR / slug
     model_path = asset_dir / "model.json"
     if not model_path.exists():
@@ -188,7 +224,7 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
     model = json.loads(model_path.read_text("utf-8"))
     skin_id = model["skinId"]  # e.g. char_2025_shu@nlc#1
     char_id = skin_id.split("@")[0].split("#")[0]  # e.g. char_2025_shu
-    skin_word_key = skin_id.replace("@", "_")  # e.g. char_1001_amiya2_sale#16
+    skin_word_key = skin_id.split("^")[0].replace("@", "_")  # e.g. char_1001_amiya2_sale#16
 
     ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
 
@@ -249,13 +285,11 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
 
         print(f"\nExtracting language [{lang_code}] {lang_label} (wordKey={word_key}, CV={cv_name}) ...")
 
-        # Find matching CDN voice bundle
+        # Find matching CDN voice bundle (lazy download only if some base clip is missing or force=True)
         bundle_prefix = f"audio/sound_beta_2/{cdn_dir}/{word_key_lower}."
         ab_match = next((n for n in ab_names if n.startswith(bundle_prefix)), None)
         unpacked_wavs = {}
-        if ab_match:
-            unpacked_wavs = download_and_unpack_voice_ab(res_ver, ab_match, wanted_voice_ids)
-            print(f"  Unpacked {len(unpacked_wavs)} base clips from official CDN ({ab_match})")
+        ab_loaded = False
 
         lang_lines = {}
         for cat, vids in categories.items():
@@ -267,12 +301,19 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
                 rel_file = f"voices/{lang_code}/{vid}.mp3"
                 out_mp3 = asset_dir / rel_file
                 ok = False
-                if vid in unpacked_wavs:
-                    wav_bytes_to_mp3(ffmpeg_exe, unpacked_wavs[vid], out_mp3)
+                if not force and out_mp3.exists() and out_mp3.stat().st_size > 0:
                     ok = True
                 else:
-                    # Festival/extra voices (CN_043, CN_044) or fallback
-                    ok = fetch_prts_mp3(cdn_dir, word_key_lower, vid, out_mp3)
+                    if not ab_loaded and ab_match:
+                        ab_loaded = True
+                        unpacked_wavs = download_and_unpack_voice_ab(res_ver, ab_match, wanted_voice_ids)
+                        print(f"  Unpacked {len(unpacked_wavs)} base clips from official CDN ({ab_match})")
+                    if vid in unpacked_wavs:
+                        wav_bytes_to_mp3(ffmpeg_exe, unpacked_wavs[vid], out_mp3)
+                        ok = True
+                    else:
+                        # Festival/extra voices (CN_042, CN_043, CN_044) or fallback
+                        ok = fetch_prts_mp3(cdn_dir, word_key_lower, vid, out_mp3)
                 if not ok:
                     continue
                 written_mp3s.add(out_mp3.resolve())
@@ -341,9 +382,10 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
 def main():
     parser = argparse.ArgumentParser(description="Extract Arknights operator voices & subtitles")
     parser.add_argument("slug", help="Model slug in assets/, e.g. char_2025_shu_nlc_1")
-    parser.add_argument("--langs", nargs="+", default=None, help="Language codes to extract (default: cn topolect jp)")
+    parser.add_argument("--langs", nargs="+", default=None, help="Language codes to extract (default: cn jp en kr topolect)")
+    parser.add_argument("--force", action="store_true", help="Re-extract and overwrite existing MP3 files")
     args = parser.parse_args()
-    extract_voices(args.slug, args.langs)
+    extract_voices(args.slug, args.langs, force=args.force)
     os._exit(0)
 
 

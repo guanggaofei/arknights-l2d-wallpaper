@@ -3974,7 +3974,7 @@ class VoiceManager {
     this.idleElapsed = 0;
     this.nextIdleDelay = this._rollInitialIdleDelay(opts.specialDelay || 60);
 
-    // Entrance & special-date state
+    // Entrance, greeting & special-date state
     this._entranceSfxTriggered = false;
     this._entranceTriggered = false;
     this._blockedSfx = null;
@@ -3982,8 +3982,12 @@ class VoiceManager {
     this._hintEl = null;
     this._specialDateGreeted = {}; // { 'YYYY-MM-DD:birthday': true }
     this._pendingSpecialDate = null;
-    this._startupGreetTimer = 1.2; // seconds after entering Idle to try special-date greeting
+    this._startupGreetTimer = 1.2; // seconds after entering Idle to try greeting / special-date greeting
     this._startupGreetChecked = false;
+    this._startupGreetingDone = Boolean(voicesDoc && voicesDoc.entrance);
+    this._pendingGreeting = false;
+    this._pendingGreetingBlocked = false;
+    this._pausedAt = 0;
 
     // Subtitle hide timer & monotonic playback token
     this._hideTimer = null;
@@ -4084,6 +4088,8 @@ class VoiceManager {
       if (this.settings.lang === 'off') {
         this._stopSfx();
         this._pendingSpecialDate = null;
+        this._pendingGreeting = false;
+        this._pendingGreetingBlocked = false;
       }
       this._talkBag = [];
     }
@@ -4172,14 +4178,25 @@ class VoiceManager {
   onClickInteract() {
     if (!this.doc || this.paused || this.settings.lang === 'off') return false;
 
-    // 1. If a special-date greeting was deferred by autoplay policy, play it on first click
+    // 1. If a special-date greeting or load/resume greeting was deferred by autoplay policy, play it on first click
     if (this._pendingSpecialDate) {
       const cat = this._pendingSpecialDate;
       this._pendingSpecialDate = null;
+      this._pendingGreeting = false;
       const lines = this._getLines(cat);
       if (lines.length) {
         this._specialDateGreeted[`${this._todayKey()}:${cat}`] = true;
         this.playLine(lines[0], cat);
+        this.idleElapsed = 0;
+        return true;
+      }
+    }
+    if (this._pendingGreeting) {
+      this._pendingGreeting = false;
+      this._pendingGreetingBlocked = false;
+      const greetLines = this._getLines('greeting');
+      if (greetLines.length) {
+        this.playLine(greetLines[0], 'greeting');
         this.idleElapsed = 0;
         return true;
       }
@@ -4341,7 +4358,21 @@ class VoiceManager {
           this._pendingSpecialDate !== specialCat &&
           !this._specialDateGreeted[`${this._todayKey()}:${specialCat}`]
         ) {
+          this._startupGreetingDone = true;
+          this._pendingGreeting = false;
           this._trySpecialDateGreeting(specialCat, false);
+          return;
+        }
+        // Trigger greeting (CN_042) once on initial load (skipped when model has a dedicated entrance scene)
+        if (!this._startupGreetingDone) {
+          this._startupGreetingDone = true;
+          this._tryGreeting();
+          return;
+        }
+        // Trigger greeting when resuming from paused (e.g. returning from fullscreen window)
+        if (this._pendingGreeting && !this._pendingGreetingBlocked) {
+          this._pendingGreeting = false;
+          this._tryGreeting();
           return;
         }
       }
@@ -4447,20 +4478,69 @@ class VoiceManager {
     }
   }
 
+  _tryGreeting() {
+    if (this.settings.lang === 'off' || this.paused) return false;
+    const lines = this._getLines('greeting');
+    if (!lines.length) return false;
+    this.idleElapsed = 0;
+    this.playLine(lines[0], 'greeting', (blocked) => {
+      if (blocked) {
+        this._pendingGreeting = true;
+        this._pendingGreetingBlocked = true;
+      } else {
+        this._pendingGreeting = false;
+        this._pendingGreetingBlocked = false;
+      }
+    });
+    return true;
+  }
+
   setPaused(isPaused) {
-    this.paused = Boolean(isPaused);
+    const nextPaused = Boolean(isPaused);
+    const wasPaused = this.paused;
+    this.paused = nextPaused;
+
+    if (nextPaused && !wasPaused) {
+      this._pausedAt = performance.now();
+    }
+
     if (this.sfxAudio) {
       if (this.paused) this.sfxAudio.pause();
       else this.sfxAudio.play().catch(() => {});
     }
-    if (!this.audio) return;
-    if (this.paused) {
+
+    if (!wasPaused && nextPaused) {
+      if (!this.audio) return;
       this.audio.pause();
       if (this._subtitleEl) this._subtitleEl.root.classList.remove('is-playing');
-    } else if (this.isPlaying) {
-      this.audio.play().catch(() => {});
-      if (this._subtitleEl && this.settings.showSubtitle) {
-        this._subtitleEl.root.classList.add('is-playing');
+      return;
+    }
+
+    if (wasPaused && !nextPaused) {
+      const pauseDurationMs = this._pausedAt ? performance.now() - this._pausedAt : 0;
+      this._pausedAt = 0;
+      const canGreet =
+        this.settings.lang !== 'off' &&
+        this._getLines('greeting').length > 0 &&
+        pauseDurationMs >= 300 &&
+        (!this.doc?.entrance || this._entranceTriggered);
+
+      if (canGreet) {
+        // Stop any stale line paused before going fullscreen and play greeting (CN_042)
+        this.stop();
+        this._pendingGreeting = true;
+        this._pendingGreetingBlocked = false;
+        this._startupGreetingDone = true;
+        this._startupGreetChecked = true;
+        return;
+      }
+
+      if (!this.audio) return;
+      if (this.isPlaying) {
+        this.audio.play().catch(() => {});
+        if (this._subtitleEl && this.settings.showSubtitle) {
+          this._subtitleEl.root.classList.add('is-playing');
+        }
       }
     }
   }
@@ -4479,21 +4559,6 @@ class VoiceManager {
     this.isPlaying = false;
     this._hideSubtitleImmediate();
   }
-
-  getState() {
-    return {
-      lang: this.settings.lang,
-      volume: this.settings.volume,
-      showSubtitle: this.settings.showSubtitle,
-      isPlaying: this.isPlaying,
-      currentId: this.currentLine ? this.currentLine.id : null,
-      currentTitle: this.currentLine ? this.currentLine.title : null,
-      currentCategory: this.currentCategory,
-      idleElapsed: this.idleElapsed,
-      nextIdleDelay: this.nextIdleDelay,
-      specialDateToday: this.getActiveSpecialDateCategory(),
-    };
-  }
 }
 
 
@@ -4506,6 +4571,8 @@ class VoiceManager {
 
 
 
+
+const WALLPAPER_REFERENCE_ASPECT = 16 / 10;
 
 /**
  * Decode an image URL with premultiplyAlpha: 'none' so premultiplied Spine atlas pages
@@ -4555,6 +4622,7 @@ function createOrthoMatrix(left, right, bottom, top) {
 class L2DEngine {
   constructor(canvas, { wallpaper = false, antialias = true } = {}) {
     this.canvas = canvas;
+    this.wallpaper = wallpaper;
     const opts = { alpha: true, premultipliedAlpha: true, antialias, preserveDrawingBuffer: !wallpaper, depth: true };
     const gl = canvas.getContext('webgl2', opts) || canvas.getContext('webgl', opts);
     if (!gl) throw new Error('WebGL is not supported in this browser.');
@@ -4916,8 +4984,9 @@ class L2DEngine {
 
   _computeMVP(w, h) {
     const aspect = w / Math.max(h, 1);
-    const visH = this.camera.baseHeight / this.camera.zoom;
-    const visW = visH * aspect;
+    const frameAspect = this.wallpaper ? Math.min(aspect, WALLPAPER_REFERENCE_ASPECT) : aspect;
+    const visW = (this.camera.baseHeight / this.camera.zoom) * frameAspect;
+    const visH = visW / aspect;
     const left = this.camera.x - visW * 0.5;
     const right = this.camera.x + visW * 0.5;
     const bottom = this.camera.y - visH * 0.5;
@@ -5227,7 +5296,6 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
   if (!canvas || !pack) return;
 
   let engine = new L2DEngine(canvas, { wallpaper: true });
-  window.__WALLPAPER_ENGINE_L2D__ = engine;
 
   // User-configurable settings (synced via Wallpaper Engine project.json properties)
   const settings = {
@@ -5258,7 +5326,6 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
   let idleElapsed = 0;
   let nextSpecialDelay = rollSpecialDelay();
   const voiceMgr = pack.voices ? new VoiceManager(pack.voices, { specialDelay: nextSpecialDelay }) : null;
-  window.__WALLPAPER_VOICE__ = voiceMgr;
 
   function rollSpecialDelay() {
     if (!pack.actions.Special.length) return null;
@@ -5289,7 +5356,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
       const lb = (engine.layersData && engine.layersData.bounds) || engine.bounds;
       engine.camera.x = lb.x + lb.width * 0.5 + settings.offsetX;
       engine.camera.y = lb.y + lb.height * 0.5 + settings.offsetY;
-      engine.camera.baseHeight = Math.min(lb.height, lb.width / aspect);
+      engine.camera.baseHeight = Math.min(lb.height, lb.width / Math.min(aspect, WALLPAPER_REFERENCE_ASPECT));
       engine.camera.zoom = settings.zoom;
     }
   }
@@ -5332,7 +5399,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
       next.onAnimComplete = previous.onAnimComplete;
       canvas.replaceWith(nextCanvas);
       canvas = nextCanvas;
-      engine = window.__WALLPAPER_ENGINE_L2D__ = next;
+      engine = next;
       activeAA = requested;
       state = 'Idle';
       idleElapsed = 0;
@@ -5447,16 +5514,6 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
 
   window.addEventListener('resize', () => {
     applyCamera();
-  });
-
-  // Expose state for verification/debugging
-  window.__WALLPAPER_STATE__ = () => ({
-    state,
-    currentAnim: (entrance || engine).currentAnim,
-    idleElapsed,
-    nextSpecialDelay,
-    particles: (entrance || engine).particleWorld?.getTotalAlive() || 0,
-    voice: voiceMgr ? voiceMgr.getState() : null,
   });
 
   // Load pack and run custom frame loop with idle->Special timer & FPS limiter

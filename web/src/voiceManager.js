@@ -209,7 +209,7 @@ export class VoiceManager {
     this.idleElapsed = 0;
     this.nextIdleDelay = this._rollInitialIdleDelay(opts.specialDelay || 60);
 
-    // Entrance & special-date state
+    // Entrance, greeting & special-date state
     this._entranceSfxTriggered = false;
     this._entranceTriggered = false;
     this._blockedSfx = null;
@@ -217,8 +217,12 @@ export class VoiceManager {
     this._hintEl = null;
     this._specialDateGreeted = {}; // { 'YYYY-MM-DD:birthday': true }
     this._pendingSpecialDate = null;
-    this._startupGreetTimer = 1.2; // seconds after entering Idle to try special-date greeting
+    this._startupGreetTimer = 1.2; // seconds after entering Idle to try greeting / special-date greeting
     this._startupGreetChecked = false;
+    this._startupGreetingDone = Boolean(voicesDoc && voicesDoc.entrance);
+    this._pendingGreeting = false;
+    this._pendingGreetingBlocked = false;
+    this._pausedAt = 0;
 
     // Subtitle hide timer & monotonic playback token
     this._hideTimer = null;
@@ -319,6 +323,8 @@ export class VoiceManager {
       if (this.settings.lang === 'off') {
         this._stopSfx();
         this._pendingSpecialDate = null;
+        this._pendingGreeting = false;
+        this._pendingGreetingBlocked = false;
       }
       this._talkBag = [];
     }
@@ -407,14 +413,25 @@ export class VoiceManager {
   onClickInteract() {
     if (!this.doc || this.paused || this.settings.lang === 'off') return false;
 
-    // 1. If a special-date greeting was deferred by autoplay policy, play it on first click
+    // 1. If a special-date greeting or load/resume greeting was deferred by autoplay policy, play it on first click
     if (this._pendingSpecialDate) {
       const cat = this._pendingSpecialDate;
       this._pendingSpecialDate = null;
+      this._pendingGreeting = false;
       const lines = this._getLines(cat);
       if (lines.length) {
         this._specialDateGreeted[`${this._todayKey()}:${cat}`] = true;
         this.playLine(lines[0], cat);
+        this.idleElapsed = 0;
+        return true;
+      }
+    }
+    if (this._pendingGreeting) {
+      this._pendingGreeting = false;
+      this._pendingGreetingBlocked = false;
+      const greetLines = this._getLines('greeting');
+      if (greetLines.length) {
+        this.playLine(greetLines[0], 'greeting');
         this.idleElapsed = 0;
         return true;
       }
@@ -576,7 +593,21 @@ export class VoiceManager {
           this._pendingSpecialDate !== specialCat &&
           !this._specialDateGreeted[`${this._todayKey()}:${specialCat}`]
         ) {
+          this._startupGreetingDone = true;
+          this._pendingGreeting = false;
           this._trySpecialDateGreeting(specialCat, false);
+          return;
+        }
+        // Trigger greeting (CN_042) once on initial load (skipped when model has a dedicated entrance scene)
+        if (!this._startupGreetingDone) {
+          this._startupGreetingDone = true;
+          this._tryGreeting();
+          return;
+        }
+        // Trigger greeting when resuming from paused (e.g. returning from fullscreen window)
+        if (this._pendingGreeting && !this._pendingGreetingBlocked) {
+          this._pendingGreeting = false;
+          this._tryGreeting();
           return;
         }
       }
@@ -682,20 +713,69 @@ export class VoiceManager {
     }
   }
 
+  _tryGreeting() {
+    if (this.settings.lang === 'off' || this.paused) return false;
+    const lines = this._getLines('greeting');
+    if (!lines.length) return false;
+    this.idleElapsed = 0;
+    this.playLine(lines[0], 'greeting', (blocked) => {
+      if (blocked) {
+        this._pendingGreeting = true;
+        this._pendingGreetingBlocked = true;
+      } else {
+        this._pendingGreeting = false;
+        this._pendingGreetingBlocked = false;
+      }
+    });
+    return true;
+  }
+
   setPaused(isPaused) {
-    this.paused = Boolean(isPaused);
+    const nextPaused = Boolean(isPaused);
+    const wasPaused = this.paused;
+    this.paused = nextPaused;
+
+    if (nextPaused && !wasPaused) {
+      this._pausedAt = performance.now();
+    }
+
     if (this.sfxAudio) {
       if (this.paused) this.sfxAudio.pause();
       else this.sfxAudio.play().catch(() => {});
     }
-    if (!this.audio) return;
-    if (this.paused) {
+
+    if (!wasPaused && nextPaused) {
+      if (!this.audio) return;
       this.audio.pause();
       if (this._subtitleEl) this._subtitleEl.root.classList.remove('is-playing');
-    } else if (this.isPlaying) {
-      this.audio.play().catch(() => {});
-      if (this._subtitleEl && this.settings.showSubtitle) {
-        this._subtitleEl.root.classList.add('is-playing');
+      return;
+    }
+
+    if (wasPaused && !nextPaused) {
+      const pauseDurationMs = this._pausedAt ? performance.now() - this._pausedAt : 0;
+      this._pausedAt = 0;
+      const canGreet =
+        this.settings.lang !== 'off' &&
+        this._getLines('greeting').length > 0 &&
+        pauseDurationMs >= 300 &&
+        (!this.doc?.entrance || this._entranceTriggered);
+
+      if (canGreet) {
+        // Stop any stale line paused before going fullscreen and play greeting (CN_042)
+        this.stop();
+        this._pendingGreeting = true;
+        this._pendingGreetingBlocked = false;
+        this._startupGreetingDone = true;
+        this._startupGreetChecked = true;
+        return;
+      }
+
+      if (!this.audio) return;
+      if (this.isPlaying) {
+        this.audio.play().catch(() => {});
+        if (this._subtitleEl && this.settings.showSubtitle) {
+          this._subtitleEl.root.classList.add('is-playing');
+        }
       }
     }
   }

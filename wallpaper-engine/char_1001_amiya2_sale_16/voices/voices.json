@@ -97,6 +97,16 @@
           "bytes": 221039
         }
       ],
+      "greeting": [
+        {
+          "id": "CN_042",
+          "title": "问候",
+          "text": "我会找到我们的家，博士。",
+          "file": "voices/cn/CN_042.mp3",
+          "duration": 2.54,
+          "bytes": 31390
+        }
+      ],
       "birthday": [
         {
           "id": "CN_043",
@@ -203,6 +213,16 @@
           "file": "voices/jp/CN_010.mp3",
           "duration": 26.73,
           "bytes": 321663
+        }
+      ],
+      "greeting": [
+        {
+          "id": "CN_042",
+          "title": "问候",
+          "text": "我会找到我们的家，博士。",
+          "file": "voices/jp/CN_042.mp3",
+          "duration": 3.62,
+          "bytes": 44243
         }
       ],
       "birthday": [
