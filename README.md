@@ -4,20 +4,23 @@
 
 不止渲染 Spine 3.8 骨骼，还独立实现了 Unity 网格/着色器特效层（流光、溶解、边缘光、色彩映射、3D 倾斜）、Unity 粒子系统、Unity 3D 蒙皮网格（如《黍 · 源远流长》身后的旋转水车），以及干员三语语音与《明日方舟》原生大厅风格左下角字幕。
 
-> 仓库内置了一套可直接使用的完整成品示例：**《黍 · 源远流长》**（位于 `wallpaper-engine/char_2025_shu_nlc_1/`），包含 3D 旋转水车、中文普通话 / 方言 / 日语配音及大厅字幕。
+> 仓库内置了 **2 套可直接使用的完整成品示例**：
+> - **《黍 · 源远流长》**（`wallpaper-engine/char_2025_shu_nlc_1/`）：3D 旋转水车 + 标准点击互动/静置特殊动作 + 中文普通话/方言/日语配音与大厅字幕。
+> - **《阿米娅 · 于万千宇宙之中（骑乘）》**（`wallpaper-engine/char_1001_amiya2_sale_16/`）：独立入场演出动画 + 入场音效（`entrance.mp3`）与入场语音同步 + 中/日双语配音与大厅字幕。
 
 ---
 
 ## 快速体验内置示例
 
-克隆仓库后无需任何构建步骤，即可直接在 Wallpaper Engine 中使用内置的《黍 · 源远流长》壁纸：
+克隆仓库后无需任何构建步骤，即可直接在 Wallpaper Engine 中使用内置示例壁纸：
 
 1. 打开 **Wallpaper Engine**；
-2. 点击左下角「**打开壁纸**」→「**从文件打开**」，选择：
+2. 点击左下角「**打开壁纸**」→「**从文件打开**」，选择任一示例入口：
    ```
    wallpaper-engine/char_2025_shu_nlc_1/index.html
+   wallpaper-engine/char_1001_amiya2_sale_16/index.html
    ```
-   或者将整个 `wallpaper-engine/char_2025_shu_nlc_1/` 文件夹复制到 `Wallpaper Engine/projects/myprojects/` 目录中，即可在已安装列表里看到带动态预览图的完整项目。
+   或者将对应示例文件夹复制到 `Wallpaper Engine/projects/myprojects/` 目录中，即可在已安装列表里看到带动态预览图的完整项目。
 
 ---
 
@@ -136,7 +139,8 @@ node scripts/export-video.mjs char_2025_shu_nlc_1 --width 2560 --height 1440 --f
 ├── web/                                   # WebGL 渲染引擎与本地预览页
 │   └── src/                               # engine / shaderManager / layer / skinned / particle / voice
 └── wallpaper-engine/
-    └── char_2025_shu_nlc_1/               # 开箱即用的《黍 · 源远流长》成品壁纸示例
+    ├── char_2025_shu_nlc_1/               # 示例 1：《黍 · 源远流长》（3D 水车 + 三语语音/字幕）
+    └── char_1001_amiya2_sale_16/          # 示例 2：《阿米娅 · 于万千宇宙之中（骑乘）》（入场演出 + 双轨入场音效/语音）
 ```
 
 ---

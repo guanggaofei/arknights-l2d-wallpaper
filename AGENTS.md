@@ -2,13 +2,13 @@
 
 从 [`arkpedia/arkpedia-l2d-assets`](https://github.com/arkpedia/arkpedia-l2d-assets) 与鹰角官方 CDN 导出、补全《明日方舟》动态立绘（Spine 3.8 骨骼 + Unity 网格/着色器特效层 + Unity 3D 蒙皮网格 + Unity 粒子系统 + 干员语音与大厅字幕），并在本地浏览器或 Wallpaper Engine 中完整还原动态互动效果。
 
-目前已导出 10 套核心壁纸工程（涵盖阿米娅、夕、缪尔赛思、遥、黍），其中《黍 · 源远流长》（`wallpaper-engine/char_2025_shu_nlc_1/`，含 3D 水车与干员语音/大厅字幕）作为完整发布版示例随仓库归档。
+目前已导出 10 套核心壁纸工程（涵盖阿米娅、夕、缪尔赛思、遥、黍），其中《黍 · 源远流长》（`wallpaper-engine/char_2025_shu_nlc_1/`，含 3D 水车与三语语音/大厅字幕）与《阿米娅 · 于万千宇宙之中（骑乘）》（`wallpaper-engine/char_1001_amiya2_sale_16/`，含独立入场动画、双轨入场音效/语音与中日语语音/大厅字幕）作为完整发布版示例随仓库归档。
 
 ---
 
 ## 1. 原则与约束
 
-- **源码归档**：Git 跟踪源码、制作规范及完整发布版示例 `wallpaper-engine/char_2025_shu_nlc_1/`；其余游戏素材（`assets/`）、视频（`videos/`）、本地成品工程与 ZIP 留在本地。克隆源码后按需填充 `assets/`，并按 Spine Runtimes 许可准备 `vendor/spine-3.8/spine-webgl.js`。
+- **源码归档**：Git 跟踪源码、制作规范及发布版示例（`wallpaper-engine/char_2025_shu_nlc_1/`、`wallpaper-engine/char_1001_amiya2_sale_16/`）；其余游戏素材（`assets/`）、视频（`videos/`）、本地成品工程与 ZIP 留在本地。克隆源码后按需填充 `assets/`，并按 Spine Runtimes 许可准备 `vendor/spine-3.8/spine-webgl.js`。
 - **许可边界**：仅参考 `arkpedia/arkpedia-l2d-assets`（MIT）的数据规范与公开设计思路；**严禁复制**无开源许可仓库（如 `arkpedia/arkpedia`）或 GPL 仓库（如 `Halyul/aklive2d`）的源码，所有渲染器与交互代码均须独立实现。
 - **工程保护**：未得到明确要求时，**不要覆盖** `wallpaper-engine/` 下已有成品工程；新特性或试验版应使用 `--out <新目录> --title "<新标题>"` 独立导出。
 - **环境与依赖**：
@@ -52,7 +52,7 @@
   - 语音语种自动检测并提取 **中文普通话（`cn`）**、**中文方言（`topolect`，若角色具备）**、**日语（`jp`）**。
   - **交谈语音**：仅提取全部 8 条交谈语音（`CN_002`–`CN_009`）。
   - **闲置语音**：提取 `CN_010`。
-  - **入场语音**：当 `model.json` 包含独立入场音频（如 `char_1001_amiya2_sale_16` 的 `entrance.mp3` + `voiceAt`）时自动关联；无独立入场动画的时装不强行绑定。
+  - **入场语音**：当 `model.json` 包含独立入场场景（如 `char_1001_amiya2_sale_16`）时，自动额外提取 `CN_001`（任命助理）并在入场 `t = 0` 播放 `entrance.mp3` 音效轨、`t = voiceAt` 同步叠加播放干员入场语音与字幕；无独立入场动画的时装不强行绑定。
   - **特定日期语音**：提取生日（`CN_043`）与周年庆典（`CN_044`）。
   - **音频与文本来源**：常规语音（`CN_002`–`CN_010`）从官方 CDN `audio/sound_beta_2/voice*/*.ab` 经 `UnityPy` + `LZ4AK` 解包后用 `.venv` `ffmpeg` 转码；节日扩展语音（`CN_043`/`CN_044`）及回退源使用 `torappu.prts.wiki`；台词文本来自 `Kengxxiao/ArknightsGameData` 的 `charword_table.json` 与 `character_table.json`，自动将 `{@nickname}` 替换为 `博士`。
 

@@ -38,7 +38,7 @@ export const WALLPAPER_PRESETS = {
     bg: [0.04, 0.07, 0.14, 1.0],
     // Center Amiya in Idle. The horse may extend beyond the viewport.
     camera: { x: 65, y: 1095, baseHeight: 925, zoom: 1.0 },
-    description: '启动时播放一次入场动画，随后循环待机。无点击互动和定时动作。',
+    description: '启动时播放一次入场动画、入场音效与入场语音，随后循环待机；点击桌面可触发交谈语音，静置时随机播放闲置语音。',
   },
   'char_1001_amiya2_sale_16^sp_dyn': {
     title: '明日方舟｜阿米娅 · 于万千宇宙之中（站姿）',
@@ -493,7 +493,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
         } else if (voiceMgr && !voiceMgr.isPlaying) {
           voiceMgr.onClickInteract();
         }
-      } else if (voiceMgr && state === 'Idle' && !voiceMgr.isPlaying) {
+      } else if (voiceMgr && state === 'Idle' && (!voiceMgr.isPlaying || voiceMgr.currentCategory === 'idle')) {
         voiceMgr.onClickInteract();
       }
     });
@@ -671,9 +671,10 @@ async function copyVoicesDir(srcDir, outDir, voicesDoc) {
   const dstVoices = path.join(outDir, 'voices');
   await fs.rm(dstVoices, { recursive: true, force: true });
   await fs.cp(srcVoices, dstVoices, { recursive: true });
-  if (voicesDoc.entrance?.file) {
-    const entSrc = path.join(srcDir, voicesDoc.entrance.file);
-    const entDst = path.join(outDir, voicesDoc.entrance.file);
+  const entSfx = voicesDoc.entrance?.sfx || voicesDoc.entrance?.file;
+  if (entSfx) {
+    const entSrc = path.join(srcDir, entSfx);
+    const entDst = path.join(outDir, entSfx);
     await fs.copyFile(entSrc, entDst).catch(() => {});
   }
 }

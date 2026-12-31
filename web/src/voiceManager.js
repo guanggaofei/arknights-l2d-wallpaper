@@ -173,6 +173,7 @@ export class VoiceManager {
 
     this.paused = false;
     this.audio = null;
+    this.sfxAudio = null;
     this.currentLine = null;
     this.currentCategory = null;
     this.isPlaying = false;
@@ -186,6 +187,7 @@ export class VoiceManager {
     this.nextIdleDelay = this._rollInitialIdleDelay(opts.specialDelay || 60);
 
     // Entrance & special-date state
+    this._entranceSfxTriggered = false;
     this._entranceTriggered = false;
     this._specialDateGreeted = {}; // { 'YYYY-MM-DD:birthday': true }
     this._pendingSpecialDate = null;
@@ -251,6 +253,7 @@ export class VoiceManager {
     if (patch.volume !== undefined) {
       this.settings.volume = Math.max(0, Math.min(1, Number(patch.volume)));
       if (this.audio) this.audio.volume = this.settings.volume;
+      if (this.sfxAudio) this.sfxAudio.volume = this.settings.volume * 0.72;
     }
     if (patch.showSubtitle !== undefined) {
       this.settings.showSubtitle = Boolean(patch.showSubtitle);
@@ -276,6 +279,7 @@ export class VoiceManager {
 
     if (this.settings.lang !== prevLang) {
       this.stop();
+      if (this.settings.lang === 'off') this._stopSfx();
       this._talkBag = [];
     }
 
@@ -398,21 +402,51 @@ export class VoiceManager {
   }
 
   tickEntrance(entranceTime) {
-    if (!this.doc || !this.doc.entrance || this._entranceTriggered) return;
+    if (!this.doc || !this.doc.entrance) return;
     if (this.paused || this.settings.lang === 'off') return;
     const ent = this.doc.entrance;
-    if (entranceTime >= (ent.voiceAt || 0)) {
+
+    // 1. Start ambient entrance soundtrack (entrance.mp3) immediately at t = 0
+    const sfxFile = ent.sfx || ent.file;
+    if (sfxFile && !this._entranceSfxTriggered) {
+      this._entranceSfxTriggered = true;
+      this._playSfx(sfxFile);
+    }
+
+    // 2. Start operator's entrance voice line (CN_001) + subtitle at voiceAt offset
+    if (!this._entranceTriggered && entranceTime >= (ent.voiceAt || 0)) {
       this._entranceTriggered = true;
-      this.playLine(
-        {
-          id: 'ENTRANCE',
-          title: ent.title || '入场',
-          text: ent.text || '',
-          file: ent.file,
-          duration: ent.duration || 0,
-        },
-        'entrance'
-      );
+      const entLines = this._getLines('entrance');
+      if (entLines.length) {
+        this.playLine(entLines[0], 'entrance');
+      }
+    }
+  }
+
+  _playSfx(file) {
+    this._stopSfx();
+    const src = this.baseUrl ? `${this.baseUrl}/${file}` : file;
+    const sfx = new Audio(src);
+    sfx.volume = this.settings.volume * 0.72;
+    sfx.preload = 'auto';
+    this.sfxAudio = sfx;
+    sfx.addEventListener('ended', () => {
+      if (this.sfxAudio === sfx) this.sfxAudio = null;
+    });
+    sfx.addEventListener('error', () => {
+      if (this.sfxAudio === sfx) this.sfxAudio = null;
+    });
+    const p = sfx.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  }
+
+  _stopSfx() {
+    if (this.sfxAudio) {
+      try {
+        this.sfxAudio.pause();
+        this.sfxAudio.src = '';
+      } catch (_) {}
+      this.sfxAudio = null;
     }
   }
 
@@ -538,6 +572,10 @@ export class VoiceManager {
 
   setPaused(isPaused) {
     this.paused = Boolean(isPaused);
+    if (this.sfxAudio) {
+      if (this.paused) this.sfxAudio.pause();
+      else this.sfxAudio.play().catch(() => {});
+    }
     if (!this.audio) return;
     if (this.paused) {
       this.audio.pause();

@@ -166,7 +166,8 @@ def download_and_unpack_voice_ab(res_ver: str, ab_name: str, wanted_ids: set[str
 
 
 def fetch_prts_mp3(audio_dir: str, word_key_lower: str, voice_id: str, out_mp3: Path) -> bool:
-    url = f"{PRTS_AUDIO_BASE}/{audio_dir}/{word_key_lower}/{voice_id.lower()}.mp3"
+    prts_key = word_key_lower.replace("#", "__")
+    url = f"{PRTS_AUDIO_BASE}/{audio_dir}/{prts_key}/{voice_id.lower()}.mp3"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=30) as resp:
@@ -196,15 +197,24 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
     charword = json.loads(fetch_cached(CHARWORD_URL, CACHE_DIR / "charword_table.json", "Mozilla/5.0").decode("utf-8"))
     chartable = json.loads(fetch_cached(CHARTABLE_URL, CACHE_DIR / "character_table.json", "Mozilla/5.0").decode("utf-8"))
 
-    char_info = chartable.get(char_id, {})
-    char_name_cn = char_info.get("name", char_id)
-    char_appellation = char_info.get("appellation", "").upper()
-
     voice_lang_dict = charword.get("voiceLangDict", {})
     # Prefer skin-specific voiceLangDict entry if it exists (e.g. char_1001_amiya2_sale#16), else char_id
     lang_root_key = skin_word_key if skin_word_key in voice_lang_dict else char_id
-    lang_entry = voice_lang_dict.get(lang_root_key, {}).get("dict", {})
+    lang_root_obj = voice_lang_dict.get(lang_root_key, {})
+    lang_entry = lang_root_obj.get("dict", {})
     char_words = charword.get("charWords", {})
+
+    base_char_id = lang_root_obj.get("charId") or char_id
+    char_info = chartable.get(char_id) or chartable.get(base_char_id) or {}
+    char_name_cn = char_info.get("name", base_char_id)
+    char_appellation = char_info.get("appellation", "").upper()
+
+    has_entrance = bool(model.get("entrance"))
+    categories = dict(VOICE_CATEGORIES)
+    if has_entrance:
+        # Skins with a dedicated entrance animation play CN_001 (任命助理) at entrance.voiceAt over entrance.mp3 SFX
+        categories["entrance"] = ["CN_001"]
+    wanted_voice_ids = {vid for vids in categories.values() for vid in vids}
 
     # Index charWords by (wordKey, voiceId)
     words_by_key = {}
@@ -243,11 +253,11 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
         ab_match = next((n for n in ab_names if n.startswith(bundle_prefix)), None)
         unpacked_wavs = {}
         if ab_match:
-            unpacked_wavs = download_and_unpack_voice_ab(res_ver, ab_match, set(ALL_VOICE_IDS))
+            unpacked_wavs = download_and_unpack_voice_ab(res_ver, ab_match, wanted_voice_ids)
             print(f"  Unpacked {len(unpacked_wavs)} base clips from official CDN ({ab_match})")
 
         lang_lines = {}
-        for cat, vids in VOICE_CATEGORIES.items():
+        for cat, vids in categories.items():
             cat_items = []
             for vid in vids:
                 w = words_by_key.get((word_key, vid)) or words_by_key.get((char_id, vid))
@@ -284,18 +294,14 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
         })
         lines_out[lang_code] = lang_lines
 
-    # Check if model has a separate entrance audio (e.g., char_1001_amiya2_sale_16 -> entrance.mp3)
+    # Link entrance soundtrack (e.g. entrance.mp3) & voiceAt offset for models with a separate entrance scene
     entrance_info = None
-    if model.get("entrance") and model["entrance"].get("audio"):
-        ent_audio = model["entrance"]["audio"]
-        # Use CN_042 greeting text if present, or empty subtitle (entrance.mp3 may be BGM+voice)
-        w_ent = words_by_key.get((lang_root_key, "CN_042")) or words_by_key.get((char_id, "CN_042"))
+    if has_entrance:
+        ent_audio = model["entrance"].get("audio")
         entrance_info = {
-            "file": ent_audio["file"],
-            "voiceAt": model["entrance"].get("voiceAt", 0.0),
-            "duration": ent_audio.get("duration", 0.0),
-            "title": "入场",
-            "text": w_ent["voiceText"] if w_ent else "",
+            "sfx": ent_audio["file"] if ent_audio else None,
+            "voiceAt": model["entrance"].get("voiceAt", 0.0) or 0.0,
+            "duration": ent_audio.get("duration", 0.0) if ent_audio else 0.0,
         }
 
     doc = {
