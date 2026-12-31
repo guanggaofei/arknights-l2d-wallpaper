@@ -40,7 +40,14 @@ async function routeRequest(route) {
     return route.continue();
   }
   try {
-    const { stdout } = await run('curl', ['-fsSL', '--max-time', '15', url.href], {
+    const { stdout } = await run('curl', [
+      '-fsSL',
+      '--max-time', '15',
+      '--retry', '2',
+      '--retry-all-errors',
+      '--retry-delay', '1',
+      url.href,
+    ], {
       encoding: 'buffer',
       maxBuffer: 12 * 1024 * 1024,
     });
@@ -51,7 +58,8 @@ async function routeRequest(route) {
     }[request.resourceType()];
     await route.fulfill({ contentType, body: stdout });
   } catch (error) {
-    console.error(`PRTS 资源加载失败 ${url.pathname}（curl 退出状态 ${error.code ?? '未知'}）`);
+    const detail = error.stderr?.toString().trim();
+    console.error(`PRTS 资源加载失败 ${url.pathname}（curl 退出状态 ${error.code ?? '未知'}${detail ? `：${detail}` : ''}）`);
     await route.abort();
   }
 }
@@ -80,9 +88,10 @@ async function captureArt(page, target) {
   await page.waitForFunction((selector) => {
     const art = document.querySelector(selector);
     if (!art?.classList.contains('img-in')) return false;
-    const src = art instanceof HTMLImageElement
-      ? art.currentSrc
-      : getComputedStyle(art).backgroundImage.match(/^url\("(.*)"\)$/)?.[1];
+    if (art instanceof HTMLImageElement) {
+      return art.complete && art.naturalWidth > 0;
+    }
+    const src = getComputedStyle(art).backgroundImage.match(/^url\("(.*)"\)$/)?.[1];
     if (!src) return false;
     window.prtsCaptureImages ??= new Map();
     if (!window.prtsCaptureImages.has(src)) {
@@ -95,7 +104,27 @@ async function captureArt(page, target) {
   await page.locator('.watchimg-btn').click();
   await page.locator('.back-btn').waitFor({ state: 'visible' });
   await page.locator('.message-notice, .message-notice-hidden').waitFor({ state: 'detached' });
-  const screenshot = await page.locator('#charinfo-wrapper').screenshot({ animations: 'disabled' });
+  await page.evaluate(async (selector) => {
+    const art = document.querySelector(selector);
+    if (art instanceof HTMLImageElement && typeof art.decode === 'function') {
+      await art.decode().catch(() => {});
+    }
+    const wrapper = document.querySelector('#charinfo-wrapper');
+    const animations = wrapper
+      ? wrapper.getAnimations({ subtree: true }).filter((anim) => {
+          const timing = anim.effect?.getComputedTiming?.();
+          return timing && Number.isFinite(timing.endTime);
+        })
+      : [];
+    if (animations.length) {
+      await Promise.race([
+        Promise.allSettled(animations.map((anim) => anim.finished)),
+        new Promise((resolve) => setTimeout(resolve, 3000)),
+      ]);
+    }
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, selector);
+  const screenshot = await page.locator('#charinfo-wrapper').screenshot();
   await page.locator('.back-btn').click();
   await page.locator('.back-btn').waitFor({ state: 'hidden' });
   return screenshot;
@@ -149,7 +178,10 @@ async function main() {
 
   await mkdir(out, { recursive: true });
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
-  const browser = await chromium.launch(proxy ? { proxy: { server: proxy } } : {});
+  const bypass = process.env.NO_PROXY || process.env.no_proxy;
+  const browser = await chromium.launch(
+    proxy ? { proxy: { server: proxy, ...(bypass ? { bypass } : {}) } } : {},
+  );
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     page.setDefaultTimeout(timeout);
