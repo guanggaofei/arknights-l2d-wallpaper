@@ -20,6 +20,7 @@
 /scripts/lib/*
 !/scripts/lib/operator-index.mjs
 !/scripts/lookup-operator.mjs
+!/scripts/capture-prts.mjs
 !/scripts/export-model.mjs
 !/scripts/export-video.mjs
 !/scripts/export-wallpaper.mjs

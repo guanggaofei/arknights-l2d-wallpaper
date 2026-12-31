@@ -96,6 +96,8 @@ node scripts/export-model.mjs --char 阿米娅
 
 ### 4. 本地网页预览与调参
 
+可用 `npm run capture-prts -- <干员名或时装 slug> [...]` 批量获取 PRTS 看图模式截图，并按壁纸规范确定缩放。详见[取景规范与批量截图](docs/wallpaper-spec.md#3-画面取景与背景覆盖)。
+
 ```bash
 npm run serve
 ```

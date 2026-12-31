@@ -15,13 +15,6 @@ node scripts/lookup-operator.mjs "<干员名|英文名|时装名|ID>"
 node scripts/lookup-operator.mjs --json "<名称>"
 ```
 
-- **4 级匹配优先级**：
-  1. 精确 `skinId` / `slug` / `dynIllustId`
-  2. 精确 `charId` / 干员中文名 / 英文名（忽略重音与撇号，如 `wisadel` → `Wiš'adel`、`mlynar` → `Młynar`）及「干员名+职业」升变查询（如 `阿米娅 近卫`）
-  3. 精确动态时装名（如 `源远流长`）
-  4. 模糊子串匹配
-- **升变形态自动聚合**：查基础干员（如 `阿米娅` / `char_002_amiya`）时，自动归集 `char_1001_amiya2`（近卫）、`char_1037_amiya3`（医疗）的动态时装；仅查单一形态时使用 `阿米娅 近卫` 或对应 `tmplId`。
-- **异格干员联动提示**：查本体干员（如 `W`、`斯卡蒂`、`陈`）时自动提示关联异格（如 `维什戴尔`、`浊心斯卡蒂`、`假日威龙陈`）及其动态立绘数量；若仅本体无动态立绘而异格有，向用户确认或明确区分。
 - **新实装回退**：本地索引未命中或怀疑上游新增了动态时装时，先执行 `node scripts/lookup-operator.mjs --refresh`（从 `Kengxxiao/ArknightsGameData` 与 `arkpedia-l2d-assets` 重建 `data/operator-index.json`）后再查。
 - **收录状态判别**：`[arkpedia]` 表示可直接用 `export-model.mjs` 导出；`[仅官方CDN]` 表示游戏内已有动态立绘但尚未收录进当前 `arkpedia-l2d-assets` commit。
 
@@ -36,7 +29,6 @@ node scripts/export-model.mjs 源远流长
 node scripts/export-model.mjs --char 黍
 node scripts/export-model.mjs --char char_2025_shu
 ```
-- 跳过已知素材存在上游缺陷的皮肤（如 `char_2015_dusk_2`《墨龙出卷》）。
 
 ---
 
@@ -56,22 +48,46 @@ node scripts/export-model.mjs --char char_2025_shu
   - **闲置语音**：提取 `CN_010`。
   - **入场语音**：当 `model.json` 包含独立入场场景（如 `char_1001_amiya2_sale_16`）时，自动额外提取 `CN_011`（干员报到），并在入场 `t = 0` 播放 `entrance.mp3` 音效轨、`t = voiceAt` 同步叠加播放干员入场语音与字幕；无独立入场动画的时装不强行绑定。
   - **特定日期语音**：提取生日（`CN_043`）与周年庆典（`CN_044`）。
-- **音频与文本来源**：
-  - 常规语音（`CN_002`–`CN_010`）从官方 CDN `audio/sound_beta_2/voice*/*.ab` 经 `UnityPy` + `LZ4AK` 解包后用 `.venv` `ffmpeg` 转码；
-  - 节日扩展语音（`CN_043`/`CN_044`）及回退源使用 `torappu.prts.wiki`；
-  - 台词文本来自 `Kengxxiao/ArknightsGameData` 的 `charword_table.json` 与 `character_table.json`，自动将 `{@nickname}` 替换为 `博士`。
 
 ---
 
 ## 3. 画面、取景与背景覆盖
 
-1. 在 [`scripts/export-wallpaper.mjs`](../scripts/export-wallpaper.mjs) 的 `WALLPAPER_PRESETS` 中为目标 `<slug>` 配置 `title`、`bg`、`camera`（`x`、`y`、`baseHeight`、`zoom`）及可选 `actions`。
-2. 必要时启动本地预览服务调参，验收结束后**及时关闭预览进程**：
+1. **优先参考 PRTS**。按 [PRTS 参考截图操作](#31-prts-参考截图操作) 获取对应精英阶段或时装的「看图模式」默认截图。若参考图能突出脸部和身体主干，并保留帮助辨认人物的手持物与关键场景结构，优先参照其相对画幅的缩放尺度。在 **16:10** 画幅内重置镜头，让人物视觉重心位于画面中央附近。双人构图以两人的视觉重心为准。
+2. **回退取景**。若 PRTS 无可用参考，或参考图未能突出人物，按原立绘取景。高而窄的立绘优先让原背景接近、贴住或略超出画面左右边缘，同时保证头部及角完整。若两者无法兼顾，保留头部及角并尽量缩小两侧空缺。尾尖或鞋尖允许少量出画，尽量至少保留一只脚。需要补边时，在 `assets/<slug>/wallpaper/backdrop.webp` 准备低对比度模糊背景。
+3. **配置镜头**。在 [`scripts/export-wallpaper.mjs`](../scripts/export-wallpaper.mjs) 的 `WALLPAPER_PRESETS` 中为目标 `<slug>` 配置 `title`、`bg`、`camera`（`x`、`y`、`baseHeight`、`zoom`）及可选 `actions`。
+4. **预览调参**。必要时启动本地预览服务，验收结束后及时关闭预览进程。
    ```bash
    npm run serve   # http://127.0.0.1:4173/
    ```
-3. **取景原则**：按完整的 `Idle` 循环在 **16:10** 视口下检查人物构图、背景边缘、3D 遮挡与粒子效果。主体包括人物和手持物，通常接近居中；主体原本偏在一侧或旁边有重要场景元素时可偏置镜头。
-4. **背景覆盖原则**：高而窄的立绘优先让原背景接近、贴住或略超出两侧边缘，同时尽量完整保留人物。头部和角必须完整，尾尖或鞋尖允许少量出画，尽量保留每只脚。无法兼顾时优先保证人物完整，再减少两侧空缺；剩余空缺在 `assets/<slug>/wallpaper/backdrop.webp` 准备低对比度模糊背景补齐。《源远流长》正式版采用方案 C。
+5. **待机验收**。在 **16:10** 视口下检查完整的 `Idle` 循环，确认视觉重心、头部、关键道具、背景边缘、3D 遮挡与粒子表现。按采用的取景方案判断裁切，保持镜头固定。
+6. **宽屏显示**。Wallpaper Engine 以 **16:10** 为默认取景。切到 **16:9** 或更宽的屏幕时，保持基准画面的左右边界和镜头中心，通过对称裁剪上下适配宽屏。补边图按 16:10 制作，并随画面居中裁剪。
+
+### 3.1 PRTS 参考截图操作
+
+**批量导出**
+
+首次使用时安装项目依赖、`curl` 和 Playwright Chromium（`npx playwright-core install chromium`）。在项目根目录一次传入多个干员名、精确时装名或 slug。
+
+```bash
+npm run capture-prts -- 归溟幽灵鲨 char_1052_kalts2_2
+npm run capture-prts -- --refresh char_1023_ghost2_boc_6
+```
+
+- 命令通过离线索引确定干员和时装。输入干员名时处理其动态立绘，同一干员的多个目标共用一次页面打开。
+- 默认截图保存在本地 `assets/.prts-reference/<slug>.png`，下次直接复用。需要重拍时加 `--refresh`，需要指定存放位置时加 `--out <目录>`。
+- 打开生成的 PNG，确认人物、精英阶段或时装匹配，立绘与背景已经加载完整。目标截图失败时，命令会报告对应名称并继续处理其他目标。
+
+**手动补拍**
+
+批量导出失败，或遇到需要单独确认的升变和独立形态时，按以下步骤操作。
+
+1. 打开 PRTS 对应干员页，找到「干员信息」下的立绘预览。
+2. 选择对应的精英阶段，或从「时装」选择目标装扮。同一时装有多个版本时，通过「立绘切换」选到目标形态。
+3. 进入「看图模式」，保持默认缩放和位置。等立绘、背景和切换动画加载完成，截取预览面板的完整画幅。
+4. 将 PNG 保存为 `assets/.prts-reference/<slug>.png`，供后续复用。缺少可用参考时，按本节的回退规则取景。
+
+参考截图只用于构图判断，留在本地。
 
 ---
 
@@ -81,7 +97,6 @@ node scripts/export-model.mjs --char char_2025_shu
 - **入场与特例**：
   - 有入场动画时，`Start` 在启动后播放一次再进 `Idle`，独立入场可使用专门镜头。
   - 阿米娅《于万千宇宙之中》骑乘版从胸部近景拉远到腰部再切入骑乘 `Start`，待机只按骑手取景，骑乘版只播入场与待机；站姿版依次循环播放 8 段点击动作。
-  - 《寰宇独奏》使用标准互动动作；`char_2015_dusk_2` 跳过导出。
 
 ---
 
@@ -93,8 +108,6 @@ node scripts/export-model.mjs --char char_2025_shu
   - **入场语音**：仅对含独立入场场景及音频的时装在 `voiceAt` 时刻自动触发。
   - **特定日期语音**（生日 `CN_043` / 周年庆典 `CN_044`）：按 `MM-DD` 匹配本地系统日期（兼容 `M-D`、`M/D`、`YYYY-MM-DD` 及逗号多日），当天进入待机后自动问候一次（若受自动播放策略拦截则于首次点击优先补播），跨午夜自动检测，且当天点击桌面时按概率穿插播放。
 - **左下角大厅字幕 UI**：
-  - 还原《明日方舟》主界面原生助理对话框：左上叠层灰底黑字语音标题卡（带动态三柱声波）+ `rgba(0,0,0,0.68)` 磨砂深色对话框 + 右下角白色倒三角指示标；生日/周年语音自动切换为金色高亮主题。
-  - **直接展示完整字幕**（禁止逐字打字机跳字效果）；语音播完后停留 **3.5 秒** 再平滑淡出，通过单调递增播放令牌避免旧定时误隐藏新台词。
   - 必须设置 `pointer-events: none`（绝不阻挡点击），使用纯本地系统字体（零外网依赖），支持属性实时开关。
 - **Wallpaper Engine 属性面板**：
   - 音频以独立 MP3 存于工程 `voices/` 目录按需懒加载（禁止打入 `model-pack.js` 拖慢启动）。

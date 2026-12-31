@@ -714,19 +714,4 @@ export class VoiceManager {
     this.isPlaying = false;
     this._hideSubtitleImmediate();
   }
-
-  getState() {
-    return {
-      lang: this.settings.lang,
-      volume: this.settings.volume,
-      showSubtitle: this.settings.showSubtitle,
-      isPlaying: this.isPlaying,
-      currentId: this.currentLine ? this.currentLine.id : null,
-      currentTitle: this.currentLine ? this.currentLine.title : null,
-      currentCategory: this.currentCategory,
-      idleElapsed: this.idleElapsed,
-      nextIdleDelay: this.nextIdleDelay,
-      specialDateToday: this.getActiveSpecialDateCategory(),
-    };
-  }
 }

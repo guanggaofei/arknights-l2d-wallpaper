@@ -87,6 +87,21 @@ export const WALLPAPER_PRESETS = {
     bg: [0.09, 0.14, 0.19, 1.0],
     camera: { x: 0, y: 1110, baseHeight: 1020, zoom: 1.0 },
   },
+  char_1052_kalts2_2: {
+    title: '明日方舟｜凯尔希·思衡托 · 精英化二',
+    bg: [0.06, 0.08, 0.11, 1.0],
+    camera: { x: 25, y: 695, baseHeight: 1460, zoom: 1.0 },
+  },
+  char_1023_ghost2_2: {
+    title: '明日方舟｜归溟幽灵鲨 · 精英化二',
+    bg: [0.04, 0.07, 0.12, 1.0],
+    camera: { x: -15, y: 830, baseHeight: 1480, zoom: 1.0 },
+  },
+  char_1023_ghost2_boc_6: {
+    title: '明日方舟｜归溟幽灵鲨 · 生而为一',
+    bg: [0.06, 0.07, 0.13, 1.0],
+    camera: { x: -35, y: 905, baseHeight: 1640, zoom: 1.0 },
+  },
 };
 
 function stripModuleSyntax(src) {
@@ -287,7 +302,6 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
   if (!canvas || !pack) return;
 
   let engine = new L2DEngine(canvas, { wallpaper: true });
-  window.__WALLPAPER_ENGINE_L2D__ = engine;
 
   // User-configurable settings (synced via Wallpaper Engine project.json properties)
   const settings = {
@@ -318,7 +332,6 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
   let idleElapsed = 0;
   let nextSpecialDelay = rollSpecialDelay();
   const voiceMgr = pack.voices ? new VoiceManager(pack.voices, { specialDelay: nextSpecialDelay }) : null;
-  window.__WALLPAPER_VOICE__ = voiceMgr;
 
   function rollSpecialDelay() {
     if (!pack.actions.Special.length) return null;
@@ -349,7 +362,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
       const lb = (engine.layersData && engine.layersData.bounds) || engine.bounds;
       engine.camera.x = lb.x + lb.width * 0.5 + settings.offsetX;
       engine.camera.y = lb.y + lb.height * 0.5 + settings.offsetY;
-      engine.camera.baseHeight = Math.min(lb.height, lb.width / aspect);
+      engine.camera.baseHeight = Math.min(lb.height, lb.width / Math.min(aspect, WALLPAPER_REFERENCE_ASPECT));
       engine.camera.zoom = settings.zoom;
     }
   }
@@ -392,7 +405,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
       next.onAnimComplete = previous.onAnimComplete;
       canvas.replaceWith(nextCanvas);
       canvas = nextCanvas;
-      engine = window.__WALLPAPER_ENGINE_L2D__ = next;
+      engine = next;
       activeAA = requested;
       state = 'Idle';
       idleElapsed = 0;
@@ -507,16 +520,6 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
 
   window.addEventListener('resize', () => {
     applyCamera();
-  });
-
-  // Expose state for verification/debugging
-  window.__WALLPAPER_STATE__ = () => ({
-    state,
-    currentAnim: (entrance || engine).currentAnim,
-    idleElapsed,
-    nextSpecialDelay,
-    particles: (entrance || engine).particleWorld?.getTotalAlive() || 0,
-    voice: voiceMgr ? voiceMgr.getState() : null,
   });
 
   // Load pack and run custom frame loop with idle->Special timer & FPS limiter
@@ -943,10 +946,6 @@ async function resolveSpineRuntime() {
 }
 
 export async function exportWallpaperProject(slug, appJS = null, opts = {}) {
-  if (slug === 'char_2015_dusk_2') {
-    console.warn('跳过 char_2015_dusk_2（墨龙出卷）：素材有问题，暂不导出壁纸。');
-    return null;
-  }
   const srcDir = path.join(ASSETS_DIR, slug);
   const model = JSON.parse(await fs.readFile(path.join(srcDir, 'model.json'), 'utf8'));
   const outName = opts.outName || slug;

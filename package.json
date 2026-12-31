@@ -6,6 +6,7 @@
   "description": "Standalone WebGL exporter & interactive previewer for arkpedia-l2d-assets (Spine 3.8 + Unity effect layers + particle systems)",
   "scripts": {
     "lookup": "node scripts/lookup-operator.mjs",
+    "capture-prts": "node scripts/capture-prts.mjs",
     "update-index": "node scripts/lookup-operator.mjs --refresh",
     "export": "node scripts/export-model.mjs",
     "export-video": "node scripts/export-video.mjs",

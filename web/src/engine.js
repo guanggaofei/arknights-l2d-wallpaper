@@ -9,6 +9,8 @@ import { SkinnedMeshRenderer } from './skinnedRenderer.js';
 import { ParticleWorld } from './particleSim.js';
 import { ParticleRenderer } from './particleRenderer.js';
 
+const WALLPAPER_REFERENCE_ASPECT = 16 / 10;
+
 /**
  * Decode an image URL with premultiplyAlpha: 'none' so premultiplied Spine atlas pages
  * and straight-alpha layer textures retain exact channel values.
@@ -58,6 +60,7 @@ function createOrthoMatrix(left, right, bottom, top) {
 export class L2DEngine {
   constructor(canvas, { wallpaper = false, antialias = true } = {}) {
     this.canvas = canvas;
+    this.wallpaper = wallpaper;
     const opts = { alpha: true, premultipliedAlpha: true, antialias, preserveDrawingBuffer: !wallpaper, depth: true };
     const gl = canvas.getContext('webgl2', opts) || canvas.getContext('webgl', opts);
     if (!gl) throw new Error('WebGL is not supported in this browser.');
@@ -419,8 +422,9 @@ export class L2DEngine {
 
   _computeMVP(w, h) {
     const aspect = w / Math.max(h, 1);
-    const visH = this.camera.baseHeight / this.camera.zoom;
-    const visW = visH * aspect;
+    const frameAspect = this.wallpaper ? Math.min(aspect, WALLPAPER_REFERENCE_ASPECT) : aspect;
+    const visW = (this.camera.baseHeight / this.camera.zoom) * frameAspect;
+    const visH = visW / aspect;
     const left = this.camera.x - visW * 0.5;
     const right = this.camera.x + visW * 0.5;
     const bottom = this.camera.y - visH * 0.5;
