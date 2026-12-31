@@ -9,7 +9,7 @@
 ## 1. 原则与约束
 
 - **源码归档**：Git 跟踪源码、制作规范及发布版示例（`wallpaper-engine/char_2025_shu_nlc_1/`、`wallpaper-engine/char_1001_amiya2_sale_16/`）；其余游戏素材（`assets/`）、视频（`videos/`）、本地成品工程与 ZIP 留在本地。克隆源码后按需填充 `assets/`，并按 Spine Runtimes 许可准备 `vendor/spine-3.8/spine-webgl.js`。
-- **测试边界与仓库清洁**：**不要将测试脚本/测试产物上传至 Git 仓库**。测试范围仅限本次新生成的交付物（如新导出的壁纸工程）及本次新增/修改的代码；对仓库中已实现且未改动的既有代码，不再重复测试（已在本地推送前完成验证）。
+- **发布仓库定位与验证边界**：本仓库本质上面向用户直接发布使用（Release），**不存放对仓库既有工具链代码的单元测试或回归测试**。验证工作仅面向**本次新生成的交付物（如新建的壁纸工程/视频）及为该交付物新编写的代码（如角色专属 CDN 解包脚本、新增取景/动作配置）**；对仓库中已实现且未改动的既有代码无需重复测试。验收过程产生的临时脚本与截图不要提交至仓库。
 - **许可边界**：仅参考 `arkpedia/arkpedia-l2d-assets`（MIT）的数据规范与公开设计思路；**严禁复制**无开源许可仓库（如 `arkpedia/arkpedia`）或 GPL 仓库（如 `Halyul/aklive2d`）的源码，所有渲染器与交互代码均须独立实现。
 - **工程保护**：未得到明确要求时，**不要覆盖** `wallpaper-engine/` 下已有成品工程；新特性或试验版应使用 `--out <新目录> --title "<新标题>"` 独立导出。
 - **环境与依赖**：
@@ -100,13 +100,30 @@ node scripts/export-wallpaper.mjs char_2025_shu_nlc_1 --out char_2025_shu_nlc_1_
   node scripts/export-video.mjs <slug> [--width 3840 --height 2160 --fps 60 --loops 1]
   ```
 
-### 阶段六：自动化验收清单（仅对本次交付物与新增/改动代码执行）
-使用无头 Chromium 直接通过 **`file://`** 协议打开本次新导出的目录 `index.html`（16:10 视口，如 `1280×800`）验证（不重复测试未改动的既有代码，临时验证脚本不提交至仓库）：
-1. **零报错**：控制台 `error` 与 `pageerror` 为 `0`，无 `file://` CORS 或贴图加载异常。
-2. **构图与渲染**：16:10 下人物主体、背景覆盖、3D 蒙皮自遮挡与图层前后关系与参考图一致。
-3. **互动状态机**：点击触发 `Interact`，播放 `Interact`/`Special` 期间无视后续点击，结束后回到 `Idle`。
-4. **语音与字幕（若已接入）**：点击立即播放交谈语音并**一次性展示完整字幕**（无逐字跳出）；字幕开关、语种切换（含方言字幕）、生日/周年金色特别样式及闲置语音错峰触发均正常。
-5. **动态预览图**：`preview.gif` 与当前取景及补全后画面一致（如 184×184、40 帧覆盖完整 `Idle` 循环）。
+### 阶段六：交付物与生成代码的合规验证与功能验证
+仅对**本次新生成的壁纸交付物**及**为该壁纸新增/改动的专属代码**执行以下两类验证（不对仓库已有的未改动代码重复测试；临时验证脚本与截图放在会话临时目录，不提交进仓库）：
+
+#### 1. 合规验证
+- **许可与离线合规**：新增代码完全独立实现（未复制无许可或 GPL 仓库源码）；交付工程内零外网请求（无在线字体/CDN 依赖），可直接通过 `file://` 离线运行。
+- **交付结构与工程保护**：未误覆盖已有成品工程；目录完整包含 `project.json`、`index.html`、`spine-webgl.js`、`model-pack.js`、`wallpaper-app.js`、`preview.gif`（以及按需的 `backdrop.webp`、`voices/`、`entrance.mp3`）；语音音频以独立 MP3 存于 `voices/` 懒加载，未打入 `model-pack.js`；`project.json` 合法 JSON 且语音子项已配置 `condition` 条件显隐。
+- **交互与字幕规范**：播放 `Interact`/`Special` 期间无视后续点击；字幕一次性展示完整台词（禁止逐字打字机效果）、播完停留 3.5s 淡出且 `pointer-events: none`；无独立入场动画的时装不强行绑定入场语音。
+
+#### 2. 功能验证
+- **新增生成代码验证（如有）**：若为该皮肤新写了 CDN 补全脚本（如 3D 网格/材质提取）或自定义预设，确认脚本可独立跑通、产物正确写入 `assets/<slug>/` 并挂载进 `layers.json`，且已随 `export-wallpaper.mjs` 正确打包。
+- **零报错**：`file://` 打开 `index.html` 全程 `console.error` 与 `pageerror` 为 `0`，无贴图/音频/CORS 加载异常。
+- **构图与渲染**：16:10 视口下人物主体、背景覆盖、3D 蒙皮自遮挡与图层前后顺序与官方参考图一致。
+- **动作与入场状态机**：点击画布触发 `Interact`（动作期间忽略二次点击，结束后回 `Idle`）；有入场动画的时装验证 `Entrance` → `Start` → `Idle` 及浏览器自动播放策略拦截后的首次点击解锁。
+- **语音与字幕（若已接入）**：点击立即触发交谈语音与完整字幕；验证语种切换（含方言）、字幕开关、生日/周年当天金色主题问候及闲置语音错峰触发。
+- **动态预览图**：`preview.gif` 与当前取景及补全后画面一致（如 184×184、40 帧覆盖完整 `Idle` 循环）。
+
+#### 3. 怎么测（标准验收方法）
+1. **静态与资产完整性检查**：核对导出目录必需文件列表、`JSON.parse(project.json)`、`voices/voices.json` 中每条音频路径在 `voices/` 下实际存在，确认未在仓库中残留临时文件。
+2. **Playwright 无头 Chromium `file://` 实测**：使用项目已安装的 `playwright-core` 启动 Chromium（SwiftShader WebGL2）：
+   - 启动参数：`--use-gl=angle --use-angle=swiftshader --enable-webgl --ignore-gpu-blocklist --allow-file-access-from-files`（测 Wallpaper Engine 无限制自动播放时可附加 `--autoplay-policy=no-user-gesture-required`；测普通浏览器拦截解锁时保持默认策略）。
+   - 视口设为 `1280×800`（16:10），直接 `page.goto('file://<绝对路径>/index.html')`，监听 `page.on('console')`、`page.on('pageerror')`、`page.on('requestfailed')` 断言零错误。
+   - **视觉核对**：在 `Idle` 关键帧调用 `page.screenshot(...)` 存入临时目录，与官方立绘对比构图、背景补边及 3D/特效层叠关系。
+   - **交互与属性实测**：用 `page.mouse.click(640, 400)` 触发点击互动与语音，检查左下角字幕 DOM 内容一次性完整呈现且 `pointer-events === 'none'`；通过 `page.evaluate(() => window.wallpaperPropertyListener.applyUserProperties(...))` 实时切换语种、开关字幕、将 `voice_birthday` 设为当天 `MM-DD` 验证金色主题与自动问候。
+   - **预览图核对**：用 `.venv/bin/python`（Pillow）读取 `preview.gif` 检查尺寸、帧数与首/中/末帧画面是否匹配当前取景。
 
 ---
 
