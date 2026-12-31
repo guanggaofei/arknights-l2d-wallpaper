@@ -122,7 +122,7 @@ npm run capture-prts -- --refresh char_1023_ghost2_boc_6
 - **画质与性能**：保留静态网格缓存；默认启用抗锯齿（可切换，切换会重建画布并回到待机）与 100% 内部渲染比例（可调 50%–100%）；帧率跟随 Wallpaper Engine 全局设置，收到设置前使用 30 FPS；WebGL 上下文始终开启 `depth: true` 以支持 3D 蒙皮自遮挡。
 - **导出 Wallpaper Engine 工程**：
   ```bash
-  # 重建全部发布版工程（自动跳过 char_2015_dusk_2）
+  # 重建全部发布版工程
   npm run export-wallpaper -- --all
 
   # 导出指定模型到默认目录 wallpaper-engine/<slug>/

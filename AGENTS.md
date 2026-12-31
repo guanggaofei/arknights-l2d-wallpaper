@@ -20,7 +20,7 @@
 - **运行环境与卫生**：
   - Node.js 负责索引查询、模型导出、本地预览、Wallpaper Engine 打包与 Playwright（SwiftShader WebGL2）验收；
   - Python `.venv`（`.venv/bin/python`，含 `UnityPy`、`lz4`、`Pillow`、`imageio-ffmpeg`）负责官方 CDN `.ab` 解包与语音转码；
-  - 使用 `npm run serve` 预览调参后**及时关闭预览进程**；跳过已知上游缺陷皮肤（如 `char_2015_dusk_2`）。
+  - 使用 `npm run serve` 预览调参后**及时关闭预览进程**。
 
 ---
 
