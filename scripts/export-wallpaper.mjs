@@ -822,7 +822,7 @@ function buildProjectJson(slug, model, voices = null, preset = {}) {
       min: 15,
       max: 180,
       step: 5,
-      value: 60,
+      value: 120,
     };
     properties.idlevoicejitter = {
       order: 25,
@@ -832,7 +832,7 @@ function buildProjectJson(slug, model, voices = null, preset = {}) {
       min: 0,
       max: 30,
       step: 5,
-      value: 15,
+      value: 30,
     };
     properties.birthday = {
       order: 26,

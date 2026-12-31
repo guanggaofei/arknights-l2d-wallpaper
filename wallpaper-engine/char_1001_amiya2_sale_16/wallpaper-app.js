@@ -3953,8 +3953,8 @@ class VoiceManager {
       volume: 0.8,
       showSubtitle: true,
       idleEnabled: true,
-      idleInterval: 60,
-      idleJitter: 15,
+      idleInterval: 120,
+      idleJitter: 30,
       birthday: '',
       anniversary: '05-01',
     };
@@ -4071,7 +4071,7 @@ class VoiceManager {
     }
     if (patch.idleEnabled !== undefined) this.settings.idleEnabled = Boolean(patch.idleEnabled);
     if (patch.idleInterval !== undefined) {
-      this.settings.idleInterval = Math.max(10, Number(patch.idleInterval) || 60);
+      this.settings.idleInterval = Math.max(10, Number(patch.idleInterval) || 120);
       this.nextIdleDelay = this._rollInitialIdleDelay(null);
       this.idleElapsed = 0;
     }
