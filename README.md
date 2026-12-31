@@ -90,7 +90,7 @@ node scripts/export-model.mjs --char 阿米娅
 # 示例：从官方 CDN 解包并补全《黍 · 源远流长》缺失的 3D 旋转水车
 .venv/bin/python scripts/extract-shu-waterwheel.py
 
-# 为任意已导出模型提取交谈/闲置/生日/周年语音（自动检测普通话、方言、日语）与台词字幕
+# 为任意已导出模型提取交谈/闲置/问候/生日/周年语音（自动检测普通话、日语、英语、韩语、方言）与台词字幕
 .venv/bin/python scripts/extract-voices.py char_2025_shu_nlc_1
 ```
 
@@ -134,8 +134,8 @@ node scripts/export-video.mjs char_2025_shu_nlc_1 --width 2560 --height 1440 --f
 | 画面与镜头 | 背景颜色、画面缩放、水平/垂直偏移、播放速度 | 自由微调不同分辨率与屏幕比例（16:9 / 16:10 / 带鱼屏）下的构图 |
 | 画质与性能 | 抗锯齿（MSAA）、内部渲染比例（50%–100%）、特效/粒子开关 | 帧率自动跟随 Wallpaper Engine 全局设置 |
 | 互动动作 | 点击触发 `Interact`、静置自动 `Special`（间隔与随机浮动） | 动作播放期间自动忽略重复点击 |
-| 干员语音 | 语言选择（普通话 / 方言 / 日语 / 关闭）、音量、左下角字幕开关 | 选「关闭语音」时自动折叠子项 |
-| 闲置与节日语音 | 闲置语音间隔与浮动、生日日期（`MM-DD`）、周年庆典日期（默认 `05-01`） | 匹配当天自动问候并在点击时穿插播放，字幕切换金色主题 |
+| 干员语音 | 语言选择（普通话 / 日语 / 英语 / 韩语 / 方言 / 关闭）、音量、左下角字幕开关 | 选「关闭语音」时自动折叠子项 |
+| 问候、闲置与节日语音 | 载入/从全屏返回问候（`CN_042`）、闲置间隔与浮动、生日（`MM-DD`）、周年（默认 `05-01`） | 首次载入（无特殊入场时）与暂停恢复时自动问候；节日当天优先问候并切换金色字幕 |
 
 ---
 
@@ -148,19 +148,21 @@ node scripts/export-video.mjs char_2025_shu_nlc_1 --width 2560 --height 1440 --f
 ├── package.json / requirements.txt        # Node.js 与 Python 依赖声明
 ├── data/
 │   └── operator-index.json                # 离线干员编号、升变/异格与动态立绘索引
+├── presets/
+│   └── <slug>.json                        # 每张壁纸独立的标题、背景色、镜头与动作配置
 ├── scripts/
 │   ├── lib/operator-index.mjs             # 干员与动态时装统一查询与索引刷新模块
 │   ├── lookup-operator.mjs                # 按中英文名/时装名查询干员编号与动态立绘 CLI
 │   ├── export-model.mjs                   # 从 arkpedia-l2d-assets 下载并校验基础立绘
 │   ├── extract-shu-waterwheel.py          # 从官方 CDN 解包 LZ4AK 并提取 3D 水车示例
-│   ├── extract-voices.py                  # 提取干员三语语音与台词字幕
+│   ├── extract-voices.py                  # 提取干员多语种语音与台词字幕
 │   ├── export-wallpaper.mjs               # 打包独立 Wallpaper Engine 网页壁纸工程
 │   ├── export-video.mjs                   # 导出 60fps Idle 循环 MP4 视频
 │   └── serve.mjs                          # 本地零依赖预览服务器
 ├── web/                                   # WebGL 渲染引擎与本地预览页
 │   └── src/                               # engine / shaderManager / layer / skinned / particle / voice
 └── wallpaper-engine/
-    ├── char_2025_shu_nlc_1/               # 示例 1：《黍 · 源远流长》（3D 水车 + 三语语音/字幕）
+    ├── char_2025_shu_nlc_1/               # 示例 1：《黍 · 源远流长》（3D 水车 + 多语种语音/字幕）
     └── char_1001_amiya2_sale_16/          # 示例 2：《阿米娅 · 于万千宇宙之中（骑乘）》（入场演出 + 双轨入场音效/语音）
 ```
 

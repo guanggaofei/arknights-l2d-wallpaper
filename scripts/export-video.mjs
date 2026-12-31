@@ -12,7 +12,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { WALLPAPER_PRESETS } from './export-wallpaper.mjs';
+import { loadWallpaperPreset } from './export-wallpaper.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -81,7 +81,7 @@ async function exportOneVideo(slug, opts, ffmpegBin) {
 
     await page.goto(`${SERVER_URL}/web/render.html`, { waitUntil: 'networkidle' });
 
-    const preset = WALLPAPER_PRESETS[slug] || {};
+    const preset = await loadWallpaperPreset(slug);
     const info = await page.evaluate(
       ({ slug, w, h, preset }) =>
         window.__INIT_MODEL__(slug, {

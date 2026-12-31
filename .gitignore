@@ -14,6 +14,9 @@
 !/data/
 /data/*
 !/data/operator-index.json
+!/presets/
+/presets/*
+!/presets/*.json
 !/scripts/
 /scripts/*
 !/scripts/lib/

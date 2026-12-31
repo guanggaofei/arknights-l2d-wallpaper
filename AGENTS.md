@@ -29,7 +29,7 @@
 1. **查号与导出基础立绘**：`node scripts/lookup-operator.mjs "<名称>"` → `node scripts/export-model.mjs <skinId|时装名>`（或 `--char <干员名>`）。
 2. **排查并补全缺失素材（按需）**：核对官方立绘与 `assets/<slug>/layers.json` 的 `omitted` 字段；若有缺失，按 [docs/cdn-unpacking.md](docs/cdn-unpacking.md) 解包补全。
 3. **提取语音与台词字幕（按需）**：`.venv/bin/python scripts/extract-voices.py <slug>`。
-4. **配置 16:10 取景与补边**：用 `npm run capture-prts -- <干员名或立绘 slug> [...]` 批量准备 PRTS 取景参考，具体步骤见 [PRTS 参考截图操作](docs/wallpaper-spec.md#31-prts-参考截图操作)。按同一文档的取景规则判断构图，在 `scripts/export-wallpaper.mjs` 的 `WALLPAPER_PRESETS` 配置镜头/动作，按需准备 `assets/<slug>/wallpaper/backdrop.webp`。
+4. **配置 16:10 取景与补边**：用 `npm run capture-prts -- <干员名或立绘 slug> [...]` 批量准备 PRTS 取景参考，具体步骤见 [PRTS 参考截图操作](docs/wallpaper-spec.md#31-prts-参考截图操作)。按同一文档的取景规则判断构图，在独立的 `presets/<slug>.json` 中配置镜头/动作，按需准备 `assets/<slug>/wallpaper/backdrop.webp`。
 5. **打包壁纸工程（与可选视频）**：`node scripts/export-wallpaper.mjs <slug> [--out <dir> --title "<title>"]`；视频版用 `node scripts/export-video.mjs <slug>`。
 6. **交付物验收**：按 [docs/verification.md](docs/verification.md) 完成本次交付物及新增代码的合规与功能验证。
 
@@ -49,6 +49,7 @@
 
 - `docs/`：专题规范与技术手册（按上表按需查阅）
 - `data/operator-index.json`：离线干员编号、升变/异格与动态立绘索引（`npm run update-index` 刷新）
+- `presets/`：每张壁纸独立的 `presets/<slug>.json` 配置（标题、背景色、镜头、可选动作）
 - `scripts/`：`lookup-operator.mjs`（查号）、`export-model.mjs`（导立绘）、`extract-shu-waterwheel.py`（CDN 3D 解包示例）、`extract-voices.py`（提语音字幕）、`export-wallpaper.mjs`（打壁纸包）、`export-video.mjs`（导视频）、`serve.mjs`（本地预览）
 - `web/`：独立实现的 WebGL 渲染引擎（`engine` / `shaderManager` / `layer` / `skinned` / `particle` / `voiceManager`）与预览页
 - `wallpaper-engine/`：成品 Wallpaper Engine 工程（仓库仅跟踪两个发布示例）

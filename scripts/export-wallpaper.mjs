@@ -29,79 +29,29 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const ASSETS_DIR = path.join(ROOT, 'assets');
+const PRESETS_DIR = path.join(ROOT, 'presets');
 const OUT_ROOT = path.join(ROOT, 'wallpaper-engine');
 
-// Frame the character and held items in Idle. Only the separate entrance scene uses its own camera.
-export const WALLPAPER_PRESETS = {
-  char_1001_amiya2_sale_16: {
-    title: '明日方舟｜阿米娅 · 于万千宇宙之中（骑乘）',
-    bg: [0.04, 0.07, 0.14, 1.0],
-    camera: { x: 110, y: 1070, baseHeight: 980, zoom: 1.0 },
-    description: '启动时播放一次入场动画、入场音效与入场语音，随后循环待机；点击桌面可触发交谈语音，静置时随机播放闲置语音。',
-  },
-  'char_1001_amiya2_sale_16^sp_dyn': {
-    title: '明日方舟｜阿米娅 · 于万千宇宙之中（站姿）',
-    bg: [0.09, 0.12, 0.19, 1.0],
-    camera: { x: 0, y: 830, baseHeight: 1780, zoom: 1.0 },
-    description: '点击桌面依次播放 8 段互动动作，静置约 60 秒后播放 Special。',
-    actions: { Interact: ['Interact_1', 'Interact_2', 'Interact_2a', 'Interact_3', 'Interact_4', 'Interact_5', 'Interact_6', 'Interact_7'] },
-  },
-  char_1037_amiya3_sale_13: {
-    title: '明日方舟｜阿米娅 · 寰宇独奏',
-    bg: [0.09, 0.07, 0.14, 1.0],
-    camera: { x: 140, y: 940, baseHeight: 1045, zoom: 1.0 },
-  },
-  char_4202_haruka_iteration_6: {
-    title: "明日方舟｜遥 · 常世之幻",
-    bg: [0.15, 0.09, 0.07, 1.0],
-    camera: { x: -25, y: 785, baseHeight: 1020, zoom: 1.0 },
-  },
-  char_2015_dusk_nian_12: {
-    title: '明日方舟｜夕 · 花间设色',
-    bg: [0.06, 0.08, 0.11, 1.0],
-    camera: { x: 15, y: 960, baseHeight: 950, zoom: 1.0 },
-  },
-  char_2015_dusk_nian_7: {
-    title: '明日方舟｜夕 · 雨过庭前',
-    bg: [0.04, 0.06, 0.09, 1.0],
-    camera: { x: -65, y: 640, baseHeight: 2590, zoom: 1.0 },
-  },
-  char_249_mlyss_2: {
-    title: '明日方舟｜缪尔赛思 · 水光回环',
-    bg: [0.035, 0.065, 0.115, 1.0],
-    camera: { x: -56, y: 828, baseHeight: 1250, zoom: 1.0 },
-  },
-  char_2025_shu_2: {
-    title: '明日方舟｜黍 · 精英化二',
-    bg: [0.10, 0.09, 0.14, 1.0],
-    camera: { x: 30, y: 841, baseHeight: 1130, zoom: 1.0 },
-  },
-  char_2025_shu_nian_11: {
-    title: '明日方舟｜黍 · 春日宴',
-    bg: [0.13, 0.11, 0.17, 1.0],
-    camera: { x: -23, y: 743, baseHeight: 1210, zoom: 1.0 },
-  },
-  char_2025_shu_nlc_1: {
-    title: '明日方舟｜黍 · 源远流长',
-    bg: [0.09, 0.14, 0.19, 1.0],
-    camera: { x: -25, y: 1010, baseHeight: 1100, zoom: 1.0 },
-  },
-  char_1052_kalts2_2: {
-    title: '明日方舟｜凯尔希·思衡托 · 精英化二',
-    bg: [0.06, 0.08, 0.11, 1.0],
-    camera: { x: 40, y: 520, baseHeight: 1100, zoom: 1.0 },
-  },
-  char_1023_ghost2_2: {
-    title: '明日方舟｜归溟幽灵鲨 · 精英化二',
-    bg: [0.04, 0.07, 0.12, 1.0],
-    camera: { x: 35, y: 735, baseHeight: 1110, zoom: 1.0 },
-  },
-  char_1023_ghost2_boc_6: {
-    title: '明日方舟｜归溟幽灵鲨 · 生而为一',
-    bg: [0.06, 0.07, 0.13, 1.0],
-    camera: { x: -25, y: 940, baseHeight: 1120, zoom: 1.0 },
-  },
-};
+// Each wallpaper keeps its own preset file at presets/<slug>.json.
+export async function loadWallpaperPreset(slug) {
+  const presetPath = path.join(PRESETS_DIR, `${slug}.json`);
+  try {
+    return JSON.parse(await fs.readFile(presetPath, 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return {};
+    throw err;
+  }
+}
+
+export async function listWallpaperPresets() {
+  try {
+    const entries = await fs.readdir(PRESETS_DIR);
+    return entries.filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+  } catch (err) {
+    if (err.code === 'ENOENT') return [];
+    throw err;
+  }
+}
 
 function stripModuleSyntax(src) {
   return src
@@ -687,8 +637,7 @@ async function copyVoicesDir(srcDir, outDir, voicesDoc) {
   }
 }
 
-async function buildModelPackJS(slug, srcDir, model, voices = null) {
-  const preset = WALLPAPER_PRESETS[slug] || {};
+async function buildModelPackJS(slug, srcDir, model, voices = null, preset = {}) {
   const pack = {
     slug,
     ...await readScene(srcDir, model),
@@ -702,8 +651,7 @@ async function buildModelPackJS(slug, srcDir, model, voices = null) {
   return `window.__ARKNIGHTS_MODEL_PACK__ = ${JSON.stringify(pack)};\n`;
 }
 
-function buildProjectJson(slug, model, voices = null) {
-  const preset = WALLPAPER_PRESETS[slug] || {};
+function buildProjectJson(slug, model, voices = null, preset = {}) {
   const bg = preset.bg || [0.04, 0.06, 0.10, 1.0];
   const bgStr = `${bg[0].toFixed(3)} ${bg[1].toFixed(3)} ${bg[2].toFixed(3)}`;
 
@@ -952,9 +900,10 @@ export async function exportWallpaperProject(slug, appJS = null, opts = {}) {
   await fs.mkdir(outDir, { recursive: true });
 
   const bundledApp = appJS || (await buildWallpaperAppJS());
+  const preset = await loadWallpaperPreset(slug);
   const voices = await readVoices(srcDir);
-  const modelPackJS = await buildModelPackJS(slug, srcDir, model, voices);
-  const projectJson = buildProjectJson(slug, model, voices);
+  const modelPackJS = await buildModelPackJS(slug, srcDir, model, voices, preset);
+  const projectJson = buildProjectJson(slug, model, voices, preset);
   if (opts.title) projectJson.title = opts.title;
   // Only curated models include camera-matched previews and blurred backgrounds.
   const mediaDir = path.join(srcDir, 'wallpaper');

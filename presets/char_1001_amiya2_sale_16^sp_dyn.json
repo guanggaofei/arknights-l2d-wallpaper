@@ -1,0 +1,28 @@
+{
+  "title": "明日方舟｜阿米娅 · 于万千宇宙之中（站姿）",
+  "bg": [
+    0.09,
+    0.12,
+    0.19,
+    1
+  ],
+  "camera": {
+    "x": 0,
+    "y": 830,
+    "baseHeight": 1780,
+    "zoom": 1
+  },
+  "description": "点击桌面依次播放 8 段互动动作，静置约 60 秒后播放 Special。",
+  "actions": {
+    "Interact": [
+      "Interact_1",
+      "Interact_2",
+      "Interact_2a",
+      "Interact_3",
+      "Interact_4",
+      "Interact_5",
+      "Interact_6",
+      "Interact_7"
+    ]
+  }
+}

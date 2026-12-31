@@ -1,6 +1,6 @@
 # 壁纸制作、交互、语音与取景规范
 
-> 适用场景：查询与导出干员动态立绘、提取干员语音与字幕、配置 `WALLPAPER_PRESETS` 取景与补边背景、调整壁纸互动/字幕逻辑，或打包 Wallpaper Engine 工程与视频。
+> 适用场景：查询与导出干员动态立绘、提取干员语音与字幕、配置 `presets/<slug>.json` 取景与补边背景、调整壁纸互动/字幕逻辑，或打包 Wallpaper Engine 工程与视频。
 
 ---
 
@@ -56,7 +56,7 @@ node scripts/export-model.mjs --char char_2025_shu
 
 1. **优先参考 PRTS**。按 [PRTS 参考截图操作](#31-prts-参考截图操作) 获取对应精英阶段或时装的「看图模式」默认截图。若参考图能突出脸部和身体主干，并保留帮助辨认人物的手持物与关键场景结构，优先参照其相对画幅的缩放尺度。在 **16:10** 画幅内重置镜头，让人物视觉重心位于画面中央附近。双人构图以两人的视觉重心为准。
 2. **回退取景**。若 PRTS 无可用参考，或参考图未能突出人物，按原立绘取景。高而窄的立绘优先让原背景接近、贴住或略超出画面左右边缘，同时保证头部及角完整。若两者无法兼顾，保留头部及角并尽量缩小两侧空缺。尾尖或鞋尖允许少量出画，尽量至少保留一只脚。需要补边时，在 `assets/<slug>/wallpaper/backdrop.webp` 准备低对比度模糊背景。
-3. **配置镜头**。在 [`scripts/export-wallpaper.mjs`](../scripts/export-wallpaper.mjs) 的 `WALLPAPER_PRESETS` 中为目标 `<slug>` 配置 `title`、`bg`、`camera`（`x`、`y`、`baseHeight`、`zoom`）及可选 `actions`。
+3. **配置镜头**。在独立的 `presets/<slug>.json` 中为目标 `<slug>` 配置 `title`、`bg`、`camera`（`x`、`y`、`baseHeight`、`zoom`）及可选 `actions`（每张壁纸独立一份配置，不再共用单个文件）。
 4. **预览调参**。必要时启动本地预览服务，验收结束后及时关闭预览进程。
    ```bash
    npm run serve   # http://127.0.0.1:4173/
