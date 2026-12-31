@@ -5,134 +5,34 @@
  * Usage:
  *   node scripts/export-model.mjs char_249_mlyss_2
  *   node scripts/export-model.mjs char_2015_dusk#2 char_2015_dusk@nian#7 char_2015_dusk@nian#12
+ *   node scripts/export-model.mjs 源远流长
+ *   node scripts/export-model.mjs --char 黍
  *   node scripts/export-model.mjs --char char_2015_dusk
- *   node scripts/export-model.mjs --list [filter]
+ *   node scripts/export-model.mjs --list [干员名|时装名|ID]
  */
 
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
-import http from 'node:http';
-import https from 'node:https';
 import path from 'node:path';
-import tls from 'node:tls';
-import { fileURLToPath } from 'node:url';
+import {
+  ARKPEDIA_REPO,
+  ASSETS_DIR,
+  DEFAULT_ARKPEDIA_COMMIT,
+  PROFESSION_ZH,
+  arkpediaRawUrl,
+  buildSkinLookupMap,
+  destroyHttpAgent,
+  fetchBuffer,
+  fetchJson,
+  getArkpediaSkinIdsForOperator,
+  getExportedSlugs,
+  loadOperatorIndex,
+  lookupQuery,
+  normalizeSearchKey,
+  normalizeToSlug,
+} from './lib/operator-index.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
-const ASSETS_DIR = path.join(ROOT, 'assets');
 const CATALOG_PATH = path.join(ASSETS_DIR, 'catalog.json');
-
-const REPO = 'arkpedia/arkpedia-l2d-assets';
-// Pinned commit for reproducible exports (override with --commit <sha>)
-const DEFAULT_COMMIT = '45a213bb6418519b47b5254e8c171b4fb4dc4770';
-
-const PROXY_URL = process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy || '';
-
-const httpsAgent = new https.Agent({
-  keepAlive: true,
-  maxSockets: 8,
-  timeout: 25000,
-});
-
-function rawUrl(commit, relPath) {
-  return `https://raw.githubusercontent.com/${REPO}/${commit}/${relPath}`;
-}
-
-function connectViaHttpProxy(proxyUrlStr, targetHost, targetPort, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    const pu = new URL(proxyUrlStr);
-    const req = http.request({
-      host: pu.hostname,
-      port: Number(pu.port) || 80,
-      method: 'CONNECT',
-      path: `${targetHost}:${targetPort}`,
-      headers: { Host: `${targetHost}:${targetPort}` },
-    });
-    req.setTimeout(timeoutMs, () => req.destroy(new Error(`Proxy CONNECT timeout`)));
-    req.on('connect', (res, socket) => {
-      if (res.statusCode !== 200) {
-        socket.destroy();
-        return reject(new Error(`Proxy CONNECT failed: HTTP ${res.statusCode}`));
-      }
-      const tlsSock = tls.connect({ socket, servername: targetHost });
-      tlsSock.once('secureConnect', () => resolve(tlsSock));
-      tlsSock.once('error', reject);
-    });
-    req.on('error', reject);
-    req.end();
-  });
-}
-
-function httpsGetOnce(url, timeoutMs = 25000, redirects = 0) {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const parsed = new URL(url);
-      let reqOpts;
-      if (PROXY_URL && (PROXY_URL.startsWith('http://') || PROXY_URL.startsWith('https://'))) {
-        const sock = await connectViaHttpProxy(PROXY_URL, parsed.hostname, Number(parsed.port) || 443, timeoutMs);
-        reqOpts = {
-          hostname: parsed.hostname,
-          port: Number(parsed.port) || 443,
-          path: parsed.pathname + parsed.search,
-          createConnection: () => sock,
-          headers: { 'User-Agent': 'arknights-l2d-exporter/1.0', Host: parsed.host },
-        };
-      } else {
-        reqOpts = {
-          hostname: parsed.hostname,
-          port: Number(parsed.port) || 443,
-          path: parsed.pathname + parsed.search,
-          agent: httpsAgent,
-          headers: { 'User-Agent': 'arknights-l2d-exporter/1.0' },
-        };
-      }
-
-      const req = https.get(reqOpts, (res) => {
-        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-          res.resume();
-          if (redirects >= 5) return reject(new Error(`Too many redirects for ${url}`));
-          const next = new URL(res.headers.location, url).toString();
-          return resolve(httpsGetOnce(next, timeoutMs, redirects + 1));
-        }
-        if (res.statusCode !== 200) {
-          res.resume();
-          return reject(new Error(`HTTP ${res.statusCode} fetching ${url}`));
-        }
-        const chunks = [];
-        res.on('data', (chunk) => chunks.push(chunk));
-        res.on('end', () => resolve(Buffer.concat(chunks)));
-        res.on('error', reject);
-      });
-      req.setTimeout(timeoutMs, () => {
-        req.destroy(new Error(`Timeout after ${timeoutMs}ms fetching ${url}`));
-      });
-      req.on('error', reject);
-    } catch (err) {
-      reject(err);
-    }
-  });
-}
-
-async function fetchBuffer(url, retries = 4) {
-  let lastErr;
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      return await httpsGetOnce(url, 30000);
-    } catch (err) {
-      lastErr = err;
-      if (attempt < retries) {
-        const delay = 500 * attempt;
-        await new Promise((r) => setTimeout(r, delay));
-      }
-    }
-  }
-  throw lastErr;
-}
-
-async function fetchJson(url) {
-  const buf = await fetchBuffer(url);
-  return JSON.parse(buf.toString('utf8'));
-}
 
 function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
@@ -148,7 +48,7 @@ async function downloadFile(commit, remotePath, localPath, expectedSha256 = null
     // not present
   }
 
-  const url = rawUrl(commit, remotePath);
+  const url = arkpediaRawUrl(commit, remotePath);
   const buf = await fetchBuffer(url);
   if (expectedSha256) {
     const actual = sha256(buf);
@@ -159,10 +59,6 @@ async function downloadFile(commit, remotePath, localPath, expectedSha256 = null
   await fs.mkdir(path.dirname(localPath), { recursive: true });
   await fs.writeFile(localPath, buf);
   return { bytes: buf.length, cached: false };
-}
-
-function normalizeToSlug(input) {
-  return input.replace(/[@#]/g, '_');
 }
 
 async function runPool(items, concurrency, fn) {
@@ -219,29 +115,92 @@ async function collectLayerDownloads(commit, remoteBaseDir, localBaseDir, layers
   return layers;
 }
 
-async function exportModel(query, commit, manifest) {
+function formatModelLabel(skinId, skinMap) {
+  const meta = skinMap?.get(skinId);
+  if (!meta) return '';
+  const op = meta.operator;
+  const profSuffix = op?.patchOf ? `(${PROFESSION_ZH[op.profession] || op.profession})` : '';
+  const opName = op ? `${op.name}${profSuffix}` : meta.skin.charId;
+  const varSuffix = meta.variant ? ` [${meta.variant.label}]` : '';
+  return `${opName} · ${meta.skin.name}${varSuffix}`;
+}
+
+function resolveModelTarget(query, manifest, index) {
   const models = manifest.models || {};
   const targetSlug = normalizeToSlug(query);
-  let matchedSkinId = null;
-  let modelJsonRelPath = null;
 
   for (const [skinId, relPath] of Object.entries(models)) {
     const slug = normalizeToSlug(skinId);
     if (skinId === query || slug === targetSlug || `dyn_illust_${slug}` === query) {
-      matchedSkinId = skinId;
-      modelJsonRelPath = relPath;
-      break;
+      return { matchedSkinId: skinId, modelJsonRelPath: relPath };
     }
   }
 
+  if (index) {
+    const res = lookupQuery(index, query);
+    if (res.matchType === 'exact_skin') {
+      const candidates = res.skins
+        .map((item) => (item.variant ? item.variant.skinId : item.skin.skinId))
+        .filter((sid) => Boolean(models[sid]));
+      if (candidates.length === 1) {
+        const sid = candidates[0];
+        console.log(`Resolved "${query}" -> ${sid}`);
+        return { matchedSkinId: sid, modelJsonRelPath: models[sid] };
+      }
+    }
+  }
+
+  return { matchedSkinId: null, modelJsonRelPath: null };
+}
+
+async function exportModel(query, commit, manifest, index = null) {
+  const models = manifest.models || {};
+  const skinMap = index ? buildSkinLookupMap(index) : null;
+  const { matchedSkinId, modelJsonRelPath } = resolveModelTarget(query, manifest, index);
+
   if (!matchedSkinId) {
-    const suggestions = Object.keys(models)
-      .filter((k) => k.toLowerCase().includes(query.toLowerCase()) || normalizeToSlug(k).toLowerCase().includes(targetSlug.toLowerCase()))
-      .slice(0, 15);
     console.error(`Model "${query}" not found in manifest.json.`);
+    if (index) {
+      const res = lookupQuery(index, query);
+      if (res.operators.length > 0) {
+        console.error('Matched operator(s) — use `--char <名称或ID>` or specify a skinId below:');
+        for (const entry of res.operators.slice(0, 6)) {
+          const op = entry.operator;
+          const avail = getArkpediaSkinIdsForOperator(index, op.id, { includePatches: !op.patchOf }).filter(
+            (sid) => Boolean(models[sid])
+          );
+          console.error(`  ● ${op.name} [${op.id}] (${avail.length} available in arkpedia)`);
+          for (const sid of avail) {
+            console.error(`      - ${sid}  (${formatModelLabel(sid, skinMap)})`);
+          }
+          if (avail.length === 0 && entry.alters.length > 0) {
+            for (const a of entry.alters) {
+              console.error(`      ↳ 关联异格: ${a.name} [${a.id}] (${a.arkpediaCount} available)`);
+            }
+          }
+        }
+        process.exit(1);
+      }
+    }
+
+    const targetSlug = normalizeToSlug(query).toLowerCase();
+    const qLower = query.toLowerCase();
+    const suggestions = Object.keys(models)
+      .filter((k) => {
+        const label = formatModelLabel(k, skinMap).toLowerCase();
+        return (
+          k.toLowerCase().includes(qLower) ||
+          normalizeToSlug(k).toLowerCase().includes(targetSlug) ||
+          label.includes(qLower)
+        );
+      })
+      .slice(0, 15);
     if (suggestions.length) {
       console.error('Did you mean one of:');
-      for (const s of suggestions) console.error(`  - ${s}  (slug: ${normalizeToSlug(s)})`);
+      for (const s of suggestions) {
+        const label = formatModelLabel(s, skinMap);
+        console.error(`  - ${s}  (slug: ${normalizeToSlug(s)})${label ? `  ${label}` : ''}`);
+      }
     }
     process.exit(1);
   }
@@ -252,7 +211,7 @@ async function exportModel(query, commit, manifest) {
   await fs.mkdir(localDir, { recursive: true });
 
   console.log(`\nExporting ${matchedSkinId} (slug: ${slug}) from ${remoteDir}...`);
-  const modelBuf = await fetchBuffer(rawUrl(commit, modelJsonRelPath));
+  const modelBuf = await fetchBuffer(arkpediaRawUrl(commit, modelJsonRelPath));
   const model = JSON.parse(modelBuf.toString('utf8'));
   await fs.writeFile(path.join(localDir, 'model.json'), modelBuf);
 
@@ -351,19 +310,121 @@ async function exportModel(query, commit, manifest) {
   );
 }
 
-async function listModels(manifest, filter) {
-  const entries = Object.keys(manifest.models || {}).filter(
-    (k) => !filter || k.toLowerCase().includes(filter.toLowerCase()) || normalizeToSlug(k).toLowerCase().includes(filter.toLowerCase())
-  );
+async function listModels(manifest, filter, index) {
+  const skinMap = index ? buildSkinLookupMap(index) : null;
+  const exportedSlugs = await getExportedSlugs();
+  const qLower = (filter || '').trim().toLowerCase();
+  const qNorm = normalizeSearchKey(filter || '');
+  const qSlug = normalizeToSlug(filter || '').toLowerCase();
+
+  let matchedSkinIds = null;
+  if (filter && index) {
+    const res = lookupQuery(index, filter);
+    if (res.matchType === 'exact_operator' || res.matchType === 'exact_skin') {
+      matchedSkinIds = new Set();
+      for (const entry of res.operators) {
+        for (const sid of getArkpediaSkinIdsForOperator(index, entry.operator.id, {
+          includePatches: !entry.operator.patchOf,
+        })) {
+          matchedSkinIds.add(sid);
+        }
+      }
+      for (const item of res.skins) {
+        if (item.variant) matchedSkinIds.add(item.variant.skinId);
+        else {
+          matchedSkinIds.add(item.skin.skinId);
+          for (const v of item.skin.variants || []) matchedSkinIds.add(v.skinId);
+        }
+      }
+    }
+  }
+
+  const entries = Object.keys(manifest.models || {}).filter((k) => {
+    if (!filter) return true;
+    if (matchedSkinIds && matchedSkinIds.has(k)) return true;
+    const slug = normalizeToSlug(k).toLowerCase();
+    if (k.toLowerCase().includes(qLower) || slug.includes(qSlug)) return true;
+    const meta = skinMap?.get(k);
+    if (!meta) return false;
+    const haystack = [
+      meta.operator?.id,
+      meta.operator?.name,
+      meta.operator?.en,
+      meta.skin.name,
+      meta.skin.group,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    return haystack.toLowerCase().includes(qLower) || (qNorm && normalizeSearchKey(haystack).includes(qNorm));
+  });
+
   for (const k of entries) {
-    console.log(`${normalizeToSlug(k).padEnd(42)}  ${k}`);
+    const slug = normalizeToSlug(k);
+    const label = formatModelLabel(k, skinMap);
+    const meta = skinMap?.get(k);
+    const flags = [];
+    if (exportedSlugs.has(slug)) flags.push('已导出');
+    if (meta?.skin.hasEntrance && !meta?.variant) flags.push('入场');
+    const flagStr = flags.length ? `  [${flags.join('/')}]` : '';
+    console.log(`${slug.padEnd(40)}  ${k.padEnd(36)}  ${label}${flagStr}`);
   }
   console.log(`\nTotal matching models: ${entries.length}`);
+
+  if (entries.length === 0 && filter && index) {
+    const res = lookupQuery(index, filter);
+    if (res.operators.length > 0) {
+      for (const entry of res.operators.slice(0, 5)) {
+        const op = entry.operator;
+        console.log(`提示: 干员 ${op.name} [${op.id}] 在当前 arkpedia 清单中暂无动态立绘。`);
+        if (entry.alters.some((a) => a.arkpediaCount > 0)) {
+          const alts = entry.alters
+            .filter((a) => a.arkpediaCount > 0)
+            .map((a) => `${a.name} (${a.id}, ${a.arkpediaCount}套)`)
+            .join('、');
+          console.log(`  关联异格有动态立绘: ${alts}`);
+        }
+      }
+    }
+  }
+}
+
+function resolveCharMatches(rawQuery, manifest, index) {
+  const allManifestKeys = Object.keys(manifest.models || {});
+  const directPrefix = allManifestKeys.filter(
+    (k) => k.startsWith(`${rawQuery}#`) || k.startsWith(`${rawQuery}@`) || k === rawQuery
+  );
+
+  if (index) {
+    const res = lookupQuery(index, rawQuery);
+    if (res.matchType === 'exact_operator' && res.operators.length === 1) {
+      const entry = res.operators[0];
+      const op = entry.operator;
+      const fromIndex = getArkpediaSkinIdsForOperator(index, op.id, {
+        includePatches: !op.patchOf,
+      }).filter((sid) => Boolean(manifest.models[sid]));
+      const merged = [...new Set([...fromIndex, ...directPrefix])];
+      return { resolvedOp: entry, matches: merged, ambiguous: null };
+    }
+    if (res.matchType === 'fuzzy' && res.operators.length === 1) {
+      const entry = res.operators[0];
+      const op = entry.operator;
+      const fromIndex = getArkpediaSkinIdsForOperator(index, op.id, {
+        includePatches: !op.patchOf,
+      }).filter((sid) => Boolean(manifest.models[sid]));
+      const merged = [...new Set([...fromIndex, ...directPrefix])];
+      return { resolvedOp: entry, matches: merged, ambiguous: null };
+    }
+    if (res.operators.length > 1) {
+      return { resolvedOp: null, matches: [], ambiguous: res.operators };
+    }
+  }
+
+  return { resolvedOp: null, matches: directPrefix, ambiguous: null };
 }
 
 async function main() {
   const args = process.argv.slice(2);
-  let commit = DEFAULT_COMMIT;
+  let commit = DEFAULT_ARKPEDIA_COMMIT;
   const commitIdx = args.indexOf('--commit');
   if (commitIdx >= 0 && args[commitIdx + 1]) {
     commit = args[commitIdx + 1];
@@ -373,43 +434,71 @@ async function main() {
   if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
     console.log(
       'Usage:\n' +
-        '  node scripts/export-model.mjs <skinId|slug> [...] [--commit <sha>]\n' +
-        '  node scripts/export-model.mjs --char <charId>      # export all outfits for a character\n' +
-        '  node scripts/export-model.mjs --list [filter]'
+        '  node scripts/export-model.mjs <skinId|slug|时装名> [...] [--commit <sha>]\n' +
+        '  node scripts/export-model.mjs --char <干员名|charId>   # export all outfits for a character\n' +
+        '  node scripts/export-model.mjs --list [干员名|时装名|ID]'
     );
     process.exit(0);
   }
 
-  console.log(`Fetching manifest.json from ${REPO}@${commit.slice(0, 12)}...`);
-  const manifest = await fetchJson(rawUrl(commit, 'manifest.json'));
+  let index = null;
+  try {
+    index = await loadOperatorIndex({ autoRefresh: false });
+  } catch {
+    // Non-fatal: works even without local index
+  }
+
+  console.log(`Fetching manifest.json from ${ARKPEDIA_REPO}@${commit.slice(0, 12)}...`);
+  const manifest = await fetchJson(arkpediaRawUrl(commit, 'manifest.json'));
 
   if (args[0] === '--list') {
-    await listModels(manifest, args[1] || '');
+    await listModels(manifest, args.slice(1).join(' ').trim(), index);
     return;
   }
 
   if (args[0] === '--char') {
-    const charId = args[1];
-    if (!charId) {
-      console.error('Please specify a character id, e.g. --char char_2015_dusk');
+    const charQuery = args.slice(1).join(' ').trim();
+    if (!charQuery) {
+      console.error('Please specify a character name or id, e.g. --char 黍 or --char char_2015_dusk');
       process.exit(1);
     }
-    const matches = Object.keys(manifest.models || {}).filter(
-      (k) => k.startsWith(`${charId}#`) || k.startsWith(`${charId}@`) || k === charId
-    );
+    const { resolvedOp, matches, ambiguous } = resolveCharMatches(charQuery, manifest, index);
+    if (ambiguous) {
+      console.error(`Query "${charQuery}" matched multiple operators. Please specify an exact name or charId:`);
+      for (const entry of ambiguous.slice(0, 10)) {
+        const op = entry.operator;
+        const count = getArkpediaSkinIdsForOperator(index, op.id, { includePatches: !op.patchOf }).filter(
+          (sid) => Boolean(manifest.models[sid])
+        ).length;
+        console.error(`  - ${op.name} (${op.en || op.id})  [${op.id}]  ${op.professionZh}  (${count} models in arkpedia)`);
+      }
+      process.exit(1);
+    }
     if (matches.length === 0) {
-      console.error(`No models found for character "${charId}".`);
+      if (resolvedOp) {
+        const op = resolvedOp.operator;
+        console.error(`No dynamic L2D models found in arkpedia manifest for ${op.name} [${op.id}].`);
+        if (resolvedOp.alters.length > 0) {
+          console.error('Related alter operator(s):');
+          for (const a of resolvedOp.alters) {
+            console.error(`  - ${a.name} [${a.id}] (${a.arkpediaCount} models in arkpedia)`);
+          }
+        }
+      } else {
+        console.error(`No models found for character "${charQuery}". Run \`node scripts/lookup-operator.mjs "${charQuery}"\` to verify.`);
+      }
       process.exit(1);
     }
-    console.log(`Found ${matches.length} models for ${charId}: ${matches.join(', ')}`);
+    const opLabel = resolvedOp ? `${resolvedOp.operator.name} (${resolvedOp.operator.id})` : charQuery;
+    console.log(`Found ${matches.length} models for ${opLabel}: ${matches.join(', ')}`);
     for (const skinId of matches) {
-      await exportModel(skinId, commit, manifest);
+      await exportModel(skinId, commit, manifest, index);
     }
     return;
   }
 
   for (const target of args) {
-    await exportModel(target, commit, manifest);
+    await exportModel(target, commit, manifest, index);
   }
 }
 
@@ -419,5 +508,5 @@ main()
     process.exit(1);
   })
   .finally(() => {
-    httpsAgent.destroy();
+    destroyHttpAgent();
   });

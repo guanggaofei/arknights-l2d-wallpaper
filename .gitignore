@@ -6,8 +6,15 @@
 !/package.json
 !/package-lock.json
 !/requirements.txt
+!/data/
+/data/*
+!/data/operator-index.json
 !/scripts/
 /scripts/*
+!/scripts/lib/
+/scripts/lib/*
+!/scripts/lib/operator-index.mjs
+!/scripts/lookup-operator.mjs
 !/scripts/export-model.mjs
 !/scripts/export-video.mjs
 !/scripts/export-wallpaper.mjs

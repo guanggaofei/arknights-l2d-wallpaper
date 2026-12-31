@@ -55,19 +55,33 @@
 
 > 说明：如在 `vendor/spine-3.8/spine-webgl.js` 放置了你自行获取的 Spine 3.8 WebGL 运行时，脚本会优先使用它；否则会自动复用示例工程中的 `spine-webgl.js`。
 
-### 2. 下载基础动态立绘
+### 2. 查询干员编号与下载基础动态立绘
 
-素材源来自 [`arkpedia/arkpedia-l2d-assets`](https://github.com/arkpedia/arkpedia-l2d-assets)（自动校验 SHA-256）：
+不记得干员 ID（`char_xxxx_xxx`）时，可直接用干员中文名、英文名或时装名离线瞬时查询编号、升变/异格关联及可用动态立绘：
 
 ```bash
-# 搜索可用角色或皮肤
-node scripts/export-model.mjs --list shu
+# 按中文名 / 英文名 / 时装名查询编号与全部动态立绘（支持 --json、--dyn-only）
+node scripts/lookup-operator.mjs 黍
+node scripts/lookup-operator.mjs 阿米娅
+node scripts/lookup-operator.mjs 源远流长
 
-# 导出单个动态时装
+# 如游戏更新了新干员/新动态时装，刷新本地索引 data/operator-index.json
+npm run update-index
+```
+
+素材源来自 [`arkpedia/arkpedia-l2d-assets`](https://github.com/arkpedia/arkpedia-l2d-assets)（自动校验 SHA-256），导出命令同样支持中文名与 ID：
+
+```bash
+# 按中文名、时装名或 ID 搜索可用模型
+node scripts/export-model.mjs --list 黍
+
+# 导出单个动态时装（支持 skinId、slug 或精确时装名）
 node scripts/export-model.mjs char_2025_shu@nlc#1
+node scripts/export-model.mjs 源远流长
 
-# 或一键导出某个角色的全部动态时装
-node scripts/export-model.mjs --char char_2025_shu
+# 一键导出某位干员的全部动态时装（自动包含升变形态）
+node scripts/export-model.mjs --char 黍
+node scripts/export-model.mjs --char 阿米娅
 ```
 
 ### 3. （可选）从官方 CDN 补全 3D 素材与干员语音
@@ -129,7 +143,11 @@ node scripts/export-video.mjs char_2025_shu_nlc_1 --width 2560 --height 1440 --f
 ├── README.md                              # 项目说明（本文件）
 ├── AGENTS.md                              # 详细制作规范与官方 CDN 解包技术手册
 ├── package.json / requirements.txt        # Node.js 与 Python 依赖声明
+├── data/
+│   └── operator-index.json                # 离线干员编号、升变/异格与动态立绘索引
 ├── scripts/
+│   ├── lib/operator-index.mjs             # 干员与动态时装统一查询与索引刷新模块
+│   ├── lookup-operator.mjs                # 按中英文名/时装名查询干员编号与动态立绘 CLI
 │   ├── export-model.mjs                   # 从 arkpedia-l2d-assets 下载并校验基础立绘
 │   ├── extract-shu-waterwheel.py          # 从官方 CDN 解包 LZ4AK 并提取 3D 水车示例
 │   ├── extract-voices.py                  # 提取干员三语语音与台词字幕

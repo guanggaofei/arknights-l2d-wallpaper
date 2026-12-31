@@ -1,0 +1,4733 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-31T06:39:40.064Z",
+  "arkpediaCommit": "45a213bb6418519b47b5254e8c171b4fb4dc4770",
+  "sources": {
+    "gameData": "Kengxxiao/ArknightsGameData@master",
+    "arkpedia": "arkpedia/arkpedia-l2d-assets@45a213bb6418519b47b5254e8c171b4fb4dc4770"
+  },
+  "operators": {
+    "char_002_amiya": {
+      "id": "char_002_amiya",
+      "name": "阿米娅",
+      "en": "Amiya",
+      "profession": "CASTER",
+      "rarity": 5,
+      "patches": [
+        "char_1001_amiya2",
+        "char_1037_amiya3"
+      ]
+    },
+    "char_003_kalts": {
+      "id": "char_003_kalts",
+      "name": "凯尔希",
+      "en": "Kal'tsit",
+      "profession": "MEDIC",
+      "rarity": 6,
+      "alters": [
+        "char_1052_kalts2"
+      ]
+    },
+    "char_009_12fce": {
+      "id": "char_009_12fce",
+      "name": "12F",
+      "en": "12F",
+      "profession": "CASTER",
+      "rarity": 2
+    },
+    "char_010_chen": {
+      "id": "char_010_chen",
+      "name": "陈",
+      "en": "Ch'en",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_1013_chen2",
+        "char_1050_chen3"
+      ]
+    },
+    "char_017_huang": {
+      "id": "char_017_huang",
+      "name": "煌",
+      "en": "Blaze",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_1040_blaze2"
+      ]
+    },
+    "char_1001_amiya2": {
+      "id": "char_1001_amiya2",
+      "name": "阿米娅",
+      "en": "Amiya",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "patchOf": "char_002_amiya"
+    },
+    "char_1011_lava2": {
+      "id": "char_1011_lava2",
+      "name": "炎狱炎熔",
+      "en": "Lava the Purgatory",
+      "profession": "CASTER",
+      "rarity": 5,
+      "alters": [
+        "char_121_lava"
+      ]
+    },
+    "char_1012_skadi2": {
+      "id": "char_1012_skadi2",
+      "name": "浊心斯卡蒂",
+      "en": "Skadi the Corrupting Heart",
+      "profession": "SUPPORT",
+      "rarity": 6,
+      "alters": [
+        "char_263_skadi"
+      ]
+    },
+    "char_1013_chen2": {
+      "id": "char_1013_chen2",
+      "name": "假日威龙陈",
+      "en": "Ch'en the Holungday",
+      "profession": "SNIPER",
+      "rarity": 6,
+      "alters": [
+        "char_010_chen",
+        "char_1050_chen3"
+      ]
+    },
+    "char_1014_nearl2": {
+      "id": "char_1014_nearl2",
+      "name": "耀骑士临光",
+      "en": "Nearl the Radiant Knight",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_148_nearl"
+      ]
+    },
+    "char_1015_aglna2": {
+      "id": "char_1015_aglna2",
+      "name": "予愿安洁莉娜",
+      "en": "Angelina the Mellow Wish",
+      "profession": "SPECIAL",
+      "rarity": 6,
+      "alters": [
+        "char_291_aglina"
+      ]
+    },
+    "char_1016_agoat2": {
+      "id": "char_1016_agoat2",
+      "name": "纯烬艾雅法拉",
+      "en": "Eyjafjalla the Hvít Aska",
+      "profession": "MEDIC",
+      "rarity": 6,
+      "alters": [
+        "char_180_amgoat"
+      ]
+    },
+    "char_1019_siege2": {
+      "id": "char_1019_siege2",
+      "name": "维娜·维多利亚",
+      "en": "Vina Victoria",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_112_siege"
+      ]
+    },
+    "char_101_sora": {
+      "id": "char_101_sora",
+      "name": "空",
+      "en": "Sora",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_1020_reed2": {
+      "id": "char_1020_reed2",
+      "name": "焰影苇草",
+      "en": "Reed The Flame Shadow",
+      "profession": "MEDIC",
+      "rarity": 6,
+      "alters": [
+        "char_261_sddrag"
+      ]
+    },
+    "char_1021_kroos2": {
+      "id": "char_1021_kroos2",
+      "name": "寒芒克洛丝",
+      "en": "Kroos the Keen Glint",
+      "profession": "SNIPER",
+      "rarity": 5,
+      "alters": [
+        "char_124_kroos"
+      ]
+    },
+    "char_1022_flwr2": {
+      "id": "char_1022_flwr2",
+      "name": "撷英调香师",
+      "en": "Perfumer the Distilled",
+      "profession": "SUPPORT",
+      "rarity": 5,
+      "alters": [
+        "char_181_flower"
+      ]
+    },
+    "char_1023_ghost2": {
+      "id": "char_1023_ghost2",
+      "name": "归溟幽灵鲨",
+      "en": "Specter the Unchained",
+      "profession": "SPECIAL",
+      "rarity": 6,
+      "alters": [
+        "char_143_ghost"
+      ]
+    },
+    "char_1024_hbisc2": {
+      "id": "char_1024_hbisc2",
+      "name": "濯尘芙蓉",
+      "en": "Hibiscus the Purifier",
+      "profession": "MEDIC",
+      "rarity": 5,
+      "alters": [
+        "char_120_hibisc"
+      ]
+    },
+    "char_1026_gvial2": {
+      "id": "char_1026_gvial2",
+      "name": "百炼嘉维尔",
+      "en": "Gavial the Invincible",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_187_ccheal"
+      ]
+    },
+    "char_1027_greyy2": {
+      "id": "char_1027_greyy2",
+      "name": "承曦格雷伊",
+      "en": "Greyy the Lightningbearer",
+      "profession": "SNIPER",
+      "rarity": 5,
+      "alters": [
+        "char_253_greyy"
+      ]
+    },
+    "char_1028_texas2": {
+      "id": "char_1028_texas2",
+      "name": "缄默德克萨斯",
+      "en": "Texas the Omertosa",
+      "profession": "SPECIAL",
+      "rarity": 6,
+      "alters": [
+        "char_102_texas"
+      ]
+    },
+    "char_1029_yato2": {
+      "id": "char_1029_yato2",
+      "name": "麒麟R夜刀",
+      "en": "Kirin R Yato",
+      "profession": "SPECIAL",
+      "rarity": 6,
+      "alters": [
+        "char_502_nblade"
+      ]
+    },
+    "char_102_texas": {
+      "id": "char_102_texas",
+      "name": "德克萨斯",
+      "en": "Texas",
+      "profession": "PIONEER",
+      "rarity": 5,
+      "alters": [
+        "char_1028_texas2"
+      ]
+    },
+    "char_1030_noirc2": {
+      "id": "char_1030_noirc2",
+      "name": "火龙S黑角",
+      "en": "Rathalos S Noir Corne",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "alters": [
+        "char_500_noirc"
+      ]
+    },
+    "char_1031_slent2": {
+      "id": "char_1031_slent2",
+      "name": "淬羽赫默",
+      "en": "Silence the Paradigmatic",
+      "profession": "SUPPORT",
+      "rarity": 6,
+      "alters": [
+        "char_108_silent"
+      ]
+    },
+    "char_1032_excu2": {
+      "id": "char_1032_excu2",
+      "name": "圣约送葬人",
+      "en": "Executor the Ex Foedere",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_279_excu"
+      ]
+    },
+    "char_1033_swire2": {
+      "id": "char_1033_swire2",
+      "name": "琳琅诗怀雅",
+      "en": "Swire the Elegant Wit",
+      "profession": "SPECIAL",
+      "rarity": 6,
+      "alters": [
+        "char_308_swire"
+      ]
+    },
+    "char_1034_jesca2": {
+      "id": "char_1034_jesca2",
+      "name": "涤火杰西卡",
+      "en": "Jessica the Liberated",
+      "profession": "TANK",
+      "rarity": 6,
+      "alters": [
+        "char_235_jesica"
+      ]
+    },
+    "char_1035_wisdel": {
+      "id": "char_1035_wisdel",
+      "name": "维什戴尔",
+      "en": "Wiš'adel",
+      "profession": "SNIPER",
+      "rarity": 6,
+      "alters": [
+        "char_113_cqbw"
+      ]
+    },
+    "char_1036_fang2": {
+      "id": "char_1036_fang2",
+      "name": "历阵锐枪芬",
+      "en": "Fang the Fire-sharpened",
+      "profession": "PIONEER",
+      "rarity": 5,
+      "alters": [
+        "char_123_fang"
+      ]
+    },
+    "char_1037_amiya3": {
+      "id": "char_1037_amiya3",
+      "name": "阿米娅",
+      "en": "Amiya",
+      "profession": "MEDIC",
+      "rarity": 5,
+      "patchOf": "char_002_amiya"
+    },
+    "char_1038_whitw2": {
+      "id": "char_1038_whitw2",
+      "name": "荒芜拉普兰德",
+      "en": "Lappland the Decadenza",
+      "profession": "CASTER",
+      "rarity": 6,
+      "alters": [
+        "char_140_whitew"
+      ]
+    },
+    "char_1039_thorn2": {
+      "id": "char_1039_thorn2",
+      "name": "引星棘刺",
+      "en": "Thorns the Lodestar",
+      "profession": "SPECIAL",
+      "rarity": 6,
+      "alters": [
+        "char_293_thorns"
+      ]
+    },
+    "char_103_angel": {
+      "id": "char_103_angel",
+      "name": "能天使",
+      "en": "Exusiai",
+      "profession": "SNIPER",
+      "rarity": 6,
+      "alters": [
+        "char_1041_angel2"
+      ]
+    },
+    "char_1040_blaze2": {
+      "id": "char_1040_blaze2",
+      "name": "烛煌",
+      "en": "Blaze the Igniting Spark",
+      "profession": "CASTER",
+      "rarity": 6,
+      "alters": [
+        "char_017_huang"
+      ]
+    },
+    "char_1041_angel2": {
+      "id": "char_1041_angel2",
+      "name": "新约能天使",
+      "en": "Exusiai the New Covenant",
+      "profession": "SPECIAL",
+      "rarity": 6,
+      "alters": [
+        "char_103_angel"
+      ]
+    },
+    "char_1042_phatm2": {
+      "id": "char_1042_phatm2",
+      "name": "酒神",
+      "en": "Tragodia",
+      "profession": "SUPPORT",
+      "rarity": 6,
+      "alters": [
+        "char_250_phatom"
+      ]
+    },
+    "char_1043_leizi2": {
+      "id": "char_1043_leizi2",
+      "name": "司霆惊蛰",
+      "en": "Leizi the Thunderbringer",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_306_leizi"
+      ]
+    },
+    "char_1044_hsgma2": {
+      "id": "char_1044_hsgma2",
+      "name": "斩业星熊",
+      "en": "Hoshiguma the Breacher",
+      "profession": "TANK",
+      "rarity": 6,
+      "alters": [
+        "char_136_hsguma"
+      ]
+    },
+    "char_1045_svash2": {
+      "id": "char_1045_svash2",
+      "name": "凛御银灰",
+      "en": "SilverAsh the Reignfrost",
+      "profession": "PIONEER",
+      "rarity": 6,
+      "alters": [
+        "char_172_svrash"
+      ]
+    },
+    "char_1046_sbell2": {
+      "id": "char_1046_sbell2",
+      "name": "圣聆初雪",
+      "en": "Pramanix the Prerita",
+      "profession": "CASTER",
+      "rarity": 6,
+      "alters": [
+        "char_174_slbell"
+      ]
+    },
+    "char_1047_halo2": {
+      "id": "char_1047_halo2",
+      "name": "溯光星源",
+      "en": "Astgenne the Lightchaser",
+      "profession": "SUPPORT",
+      "rarity": 6,
+      "alters": [
+        "char_135_halo"
+      ]
+    },
+    "char_1048_orchd2": {
+      "id": "char_1048_orchd2",
+      "name": "焰狐龙梓兰",
+      "en": "Violet Mizutsune Orchid",
+      "profession": "SNIPER",
+      "rarity": 6,
+      "alters": [
+        "char_278_orchid"
+      ]
+    },
+    "char_1049_catap2": {
+      "id": "char_1049_catap2",
+      "name": "雷狼龙S空爆",
+      "en": "Zinogre S Catapult",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "alters": [
+        "char_282_catap"
+      ]
+    },
+    "char_1050_chen3": {
+      "id": "char_1050_chen3",
+      "name": "赤刃明霄陈",
+      "en": "Ch'en the Dawnstreak",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_010_chen",
+        "char_1013_chen2"
+      ]
+    },
+    "char_1051_headb2": {
+      "id": "char_1051_headb2",
+      "name": "怒潮凛冬",
+      "en": "Zima the Raging Tide",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_115_headbr"
+      ]
+    },
+    "char_1052_kalts2": {
+      "id": "char_1052_kalts2",
+      "name": "凯尔希·思衡托",
+      "en": "Kal'tsit·Esperanta",
+      "profession": "MEDIC",
+      "rarity": 6,
+      "alters": [
+        "char_003_kalts"
+      ]
+    },
+    "char_106_franka": {
+      "id": "char_106_franka",
+      "name": "芙兰卡",
+      "en": "Franka",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_107_liskam": {
+      "id": "char_107_liskam",
+      "name": "雷蛇",
+      "en": "Liskarm",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_108_silent": {
+      "id": "char_108_silent",
+      "name": "赫默",
+      "en": "Silence",
+      "profession": "MEDIC",
+      "rarity": 5,
+      "alters": [
+        "char_1031_slent2"
+      ]
+    },
+    "char_109_fmout": {
+      "id": "char_109_fmout",
+      "name": "远山",
+      "en": "Gitano",
+      "profession": "CASTER",
+      "rarity": 4
+    },
+    "char_110_deepcl": {
+      "id": "char_110_deepcl",
+      "name": "深海色",
+      "en": "Deepcolor",
+      "profession": "SUPPORT",
+      "rarity": 4
+    },
+    "char_112_siege": {
+      "id": "char_112_siege",
+      "name": "推进之王",
+      "en": "Siege",
+      "profession": "PIONEER",
+      "rarity": 6,
+      "alters": [
+        "char_1019_siege2"
+      ]
+    },
+    "char_113_cqbw": {
+      "id": "char_113_cqbw",
+      "name": "W",
+      "en": "W",
+      "profession": "SNIPER",
+      "rarity": 6,
+      "alters": [
+        "char_1035_wisdel"
+      ]
+    },
+    "char_115_headbr": {
+      "id": "char_115_headbr",
+      "name": "凛冬",
+      "en": "Зима",
+      "profession": "PIONEER",
+      "rarity": 5,
+      "alters": [
+        "char_1051_headb2"
+      ]
+    },
+    "char_117_myrrh": {
+      "id": "char_117_myrrh",
+      "name": "末药",
+      "en": "Myrrh",
+      "profession": "MEDIC",
+      "rarity": 4
+    },
+    "char_118_yuki": {
+      "id": "char_118_yuki",
+      "name": "白雪",
+      "en": "ShiraYuki",
+      "profession": "SNIPER",
+      "rarity": 4
+    },
+    "char_120_hibisc": {
+      "id": "char_120_hibisc",
+      "name": "芙蓉",
+      "en": "Hibiscus",
+      "profession": "MEDIC",
+      "rarity": 3,
+      "alters": [
+        "char_1024_hbisc2"
+      ]
+    },
+    "char_121_lava": {
+      "id": "char_121_lava",
+      "name": "炎熔",
+      "en": "Lava",
+      "profession": "CASTER",
+      "rarity": 3,
+      "alters": [
+        "char_1011_lava2"
+      ]
+    },
+    "char_122_beagle": {
+      "id": "char_122_beagle",
+      "name": "米格鲁",
+      "en": "Beagle",
+      "profession": "TANK",
+      "rarity": 3
+    },
+    "char_123_fang": {
+      "id": "char_123_fang",
+      "name": "芬",
+      "en": "Fang",
+      "profession": "PIONEER",
+      "rarity": 3,
+      "alters": [
+        "char_1036_fang2"
+      ]
+    },
+    "char_124_kroos": {
+      "id": "char_124_kroos",
+      "name": "克洛丝",
+      "en": "Kroos",
+      "profession": "SNIPER",
+      "rarity": 3,
+      "alters": [
+        "char_1021_kroos2"
+      ]
+    },
+    "char_126_shotst": {
+      "id": "char_126_shotst",
+      "name": "流星",
+      "en": "Meteor",
+      "profession": "SNIPER",
+      "rarity": 4
+    },
+    "char_127_estell": {
+      "id": "char_127_estell",
+      "name": "艾丝黛尔",
+      "en": "Estelle",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_128_plosis": {
+      "id": "char_128_plosis",
+      "name": "白面鸮",
+      "en": "Ptilopsis",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_129_bluep": {
+      "id": "char_129_bluep",
+      "name": "蓝毒",
+      "en": "Blue Poison",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_130_doberm": {
+      "id": "char_130_doberm",
+      "name": "杜宾",
+      "en": "Dobermann",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_131_flameb": {
+      "id": "char_131_flameb",
+      "name": "炎客",
+      "en": "Flamebringer",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_133_mm": {
+      "id": "char_133_mm",
+      "name": "梅",
+      "en": "May",
+      "profession": "SNIPER",
+      "rarity": 4
+    },
+    "char_134_ifrit": {
+      "id": "char_134_ifrit",
+      "name": "伊芙利特",
+      "en": "Ifrit",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_135_halo": {
+      "id": "char_135_halo",
+      "name": "星源",
+      "en": "Astgenne",
+      "profession": "CASTER",
+      "rarity": 5,
+      "alters": [
+        "char_1047_halo2"
+      ]
+    },
+    "char_136_hsguma": {
+      "id": "char_136_hsguma",
+      "name": "星熊",
+      "en": "Hoshiguma",
+      "profession": "TANK",
+      "rarity": 6,
+      "alters": [
+        "char_1044_hsgma2"
+      ]
+    },
+    "char_137_brownb": {
+      "id": "char_137_brownb",
+      "name": "猎蜂",
+      "en": "Beehunter",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_140_whitew": {
+      "id": "char_140_whitew",
+      "name": "拉普兰德",
+      "en": "Lappland",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "alters": [
+        "char_1038_whitw2"
+      ]
+    },
+    "char_141_nights": {
+      "id": "char_141_nights",
+      "name": "夜烟",
+      "en": "Haze",
+      "profession": "CASTER",
+      "rarity": 4
+    },
+    "char_143_ghost": {
+      "id": "char_143_ghost",
+      "name": "幽灵鲨",
+      "en": "Specter",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "alters": [
+        "char_1023_ghost2"
+      ]
+    },
+    "char_144_red": {
+      "id": "char_144_red",
+      "name": "红",
+      "en": "Projekt Red",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_145_prove": {
+      "id": "char_145_prove",
+      "name": "普罗旺斯",
+      "en": "Provence",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_147_shining": {
+      "id": "char_147_shining",
+      "name": "闪灵",
+      "en": "Shining",
+      "profession": "MEDIC",
+      "rarity": 6
+    },
+    "char_148_nearl": {
+      "id": "char_148_nearl",
+      "name": "临光",
+      "en": "Nearl",
+      "profession": "TANK",
+      "rarity": 5,
+      "alters": [
+        "char_1014_nearl2"
+      ]
+    },
+    "char_149_scave": {
+      "id": "char_149_scave",
+      "name": "清道夫",
+      "en": "Scavenger",
+      "profession": "PIONEER",
+      "rarity": 4
+    },
+    "char_1502_crosly": {
+      "id": "char_1502_crosly",
+      "name": "弑君者",
+      "en": "Crownslayer",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_150_snakek": {
+      "id": "char_150_snakek",
+      "name": "蛇屠箱",
+      "en": "Cuora",
+      "profession": "TANK",
+      "rarity": 4
+    },
+    "char_151_myrtle": {
+      "id": "char_151_myrtle",
+      "name": "桃金娘",
+      "en": "Myrtle",
+      "profession": "PIONEER",
+      "rarity": 4
+    },
+    "char_154_morgan": {
+      "id": "char_154_morgan",
+      "name": "摩根",
+      "en": "Morgan",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_155_tiger": {
+      "id": "char_155_tiger",
+      "name": "因陀罗",
+      "en": "Indra",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_157_dagda": {
+      "id": "char_157_dagda",
+      "name": "达格达",
+      "en": "Dagda",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_158_milu": {
+      "id": "char_158_milu",
+      "name": "守林人",
+      "en": "Firewatch",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_159_peacok": {
+      "id": "char_159_peacok",
+      "name": "断罪者",
+      "en": "Conviction",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_163_hpsts": {
+      "id": "char_163_hpsts",
+      "name": "火神",
+      "en": "Vulcan",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_164_nightm": {
+      "id": "char_164_nightm",
+      "name": "夜魔",
+      "en": "Nightmare",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_166_skfire": {
+      "id": "char_166_skfire",
+      "name": "天火",
+      "en": "Skyfire",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_171_bldsk": {
+      "id": "char_171_bldsk",
+      "name": "华法琳",
+      "en": "Warfarin",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_172_svrash": {
+      "id": "char_172_svrash",
+      "name": "银灰",
+      "en": "SilverAsh",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_1045_svash2"
+      ]
+    },
+    "char_173_slchan": {
+      "id": "char_173_slchan",
+      "name": "崖心",
+      "en": "Cliffheart",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_174_slbell": {
+      "id": "char_174_slbell",
+      "name": "初雪",
+      "en": "Pramanix",
+      "profession": "SUPPORT",
+      "rarity": 5,
+      "alters": [
+        "char_1046_sbell2"
+      ]
+    },
+    "char_179_cgbird": {
+      "id": "char_179_cgbird",
+      "name": "夜莺",
+      "en": "Nightingale",
+      "profession": "MEDIC",
+      "rarity": 6
+    },
+    "char_180_amgoat": {
+      "id": "char_180_amgoat",
+      "name": "艾雅法拉",
+      "en": "Eyjafjalla",
+      "profession": "CASTER",
+      "rarity": 6,
+      "alters": [
+        "char_1016_agoat2"
+      ]
+    },
+    "char_181_flower": {
+      "id": "char_181_flower",
+      "name": "调香师",
+      "en": "Perfumer",
+      "profession": "MEDIC",
+      "rarity": 4,
+      "alters": [
+        "char_1022_flwr2"
+      ]
+    },
+    "char_183_skgoat": {
+      "id": "char_183_skgoat",
+      "name": "地灵",
+      "en": "Earthspirit",
+      "profession": "SUPPORT",
+      "rarity": 4
+    },
+    "char_185_frncat": {
+      "id": "char_185_frncat",
+      "name": "慕斯",
+      "en": "Mousse",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_187_ccheal": {
+      "id": "char_187_ccheal",
+      "name": "嘉维尔",
+      "en": "Gavial",
+      "profession": "MEDIC",
+      "rarity": 4,
+      "alters": [
+        "char_1026_gvial2"
+      ]
+    },
+    "char_188_helage": {
+      "id": "char_188_helage",
+      "name": "赫拉格",
+      "en": "Hellagur",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_190_clour": {
+      "id": "char_190_clour",
+      "name": "红云",
+      "en": "Vermeil",
+      "profession": "SNIPER",
+      "rarity": 4
+    },
+    "char_192_falco": {
+      "id": "char_192_falco",
+      "name": "翎羽",
+      "en": "Plume",
+      "profession": "PIONEER",
+      "rarity": 3
+    },
+    "char_193_frostl": {
+      "id": "char_193_frostl",
+      "name": "霜叶",
+      "en": "Frostleaf",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_194_leto": {
+      "id": "char_194_leto",
+      "name": "烈夏",
+      "en": "Лето",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_195_glassb": {
+      "id": "char_195_glassb",
+      "name": "真理",
+      "en": "Истина",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_196_sunbr": {
+      "id": "char_196_sunbr",
+      "name": "古米",
+      "en": "Гум",
+      "profession": "TANK",
+      "rarity": 4
+    },
+    "char_197_poca": {
+      "id": "char_197_poca",
+      "name": "早露",
+      "en": "Роса",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_198_blackd": {
+      "id": "char_198_blackd",
+      "name": "讯使",
+      "en": "Courier",
+      "profession": "PIONEER",
+      "rarity": 4
+    },
+    "char_199_yak": {
+      "id": "char_199_yak",
+      "name": "角峰",
+      "en": "Matterhorn",
+      "profession": "TANK",
+      "rarity": 4
+    },
+    "char_2012_typhon": {
+      "id": "char_2012_typhon",
+      "name": "提丰",
+      "en": "Typhon",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_2013_cerber": {
+      "id": "char_2013_cerber",
+      "name": "刻俄柏",
+      "en": "Ceobe",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_2014_nian": {
+      "id": "char_2014_nian",
+      "name": "年",
+      "en": "Nian",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_2015_dusk": {
+      "id": "char_2015_dusk",
+      "name": "夕",
+      "en": "Dusk",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_201_moeshd": {
+      "id": "char_201_moeshd",
+      "name": "可颂",
+      "en": "Croissant",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_2023_ling": {
+      "id": "char_2023_ling",
+      "name": "令",
+      "en": "Ling",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_2024_chyue": {
+      "id": "char_2024_chyue",
+      "name": "重岳",
+      "en": "Chongyue",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_2025_shu": {
+      "id": "char_2025_shu",
+      "name": "黍",
+      "en": "Shu",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_2026_yu": {
+      "id": "char_2026_yu",
+      "name": "余",
+      "en": "Yu",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_2027_wang": {
+      "id": "char_2027_wang",
+      "name": "望",
+      "en": "Wang",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_202_demkni": {
+      "id": "char_202_demkni",
+      "name": "塞雷娅",
+      "en": "Saria",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_204_platnm": {
+      "id": "char_204_platnm",
+      "name": "白金",
+      "en": "Platinum",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_206_gnosis": {
+      "id": "char_206_gnosis",
+      "name": "灵知",
+      "en": "Gnosis",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_208_melan": {
+      "id": "char_208_melan",
+      "name": "玫兰莎",
+      "en": "Melantha",
+      "profession": "WARRIOR",
+      "rarity": 3
+    },
+    "char_209_ardign": {
+      "id": "char_209_ardign",
+      "name": "卡缇",
+      "en": "Cardigan",
+      "profession": "TANK",
+      "rarity": 3
+    },
+    "char_210_stward": {
+      "id": "char_210_stward",
+      "name": "史都华德",
+      "en": "Steward",
+      "profession": "CASTER",
+      "rarity": 3
+    },
+    "char_211_adnach": {
+      "id": "char_211_adnach",
+      "name": "安德切尔",
+      "en": "Adnachiel",
+      "profession": "SNIPER",
+      "rarity": 3
+    },
+    "char_212_ansel": {
+      "id": "char_212_ansel",
+      "name": "安赛尔",
+      "en": "Ansel",
+      "profession": "MEDIC",
+      "rarity": 3
+    },
+    "char_213_mostma": {
+      "id": "char_213_mostma",
+      "name": "莫斯提马",
+      "en": "Mostima",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_214_kafka": {
+      "id": "char_214_kafka",
+      "name": "卡夫卡",
+      "en": "Kafka",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_215_mantic": {
+      "id": "char_215_mantic",
+      "name": "狮蝎",
+      "en": "Manticore",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_218_cuttle": {
+      "id": "char_218_cuttle",
+      "name": "安哲拉",
+      "en": "Andreana",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_219_meteo": {
+      "id": "char_219_meteo",
+      "name": "陨星",
+      "en": "Meteorite",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_220_grani": {
+      "id": "char_220_grani",
+      "name": "格拉尼",
+      "en": "Grani",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_222_bpipe": {
+      "id": "char_222_bpipe",
+      "name": "风笛",
+      "en": "Bagpipe",
+      "profession": "PIONEER",
+      "rarity": 6
+    },
+    "char_225_haak": {
+      "id": "char_225_haak",
+      "name": "阿",
+      "en": "Aak",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_226_hmau": {
+      "id": "char_226_hmau",
+      "name": "吽",
+      "en": "Hung",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_230_savage": {
+      "id": "char_230_savage",
+      "name": "暴行",
+      "en": "Savage",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_235_jesica": {
+      "id": "char_235_jesica",
+      "name": "杰西卡",
+      "en": "Jessica",
+      "profession": "SNIPER",
+      "rarity": 4,
+      "alters": [
+        "char_1034_jesca2"
+      ]
+    },
+    "char_236_rope": {
+      "id": "char_236_rope",
+      "name": "暗索",
+      "en": "Rope",
+      "profession": "SPECIAL",
+      "rarity": 4
+    },
+    "char_237_gravel": {
+      "id": "char_237_gravel",
+      "name": "砾",
+      "en": "Gravel",
+      "profession": "SPECIAL",
+      "rarity": 4
+    },
+    "char_240_wyvern": {
+      "id": "char_240_wyvern",
+      "name": "香草",
+      "en": "Vanilla",
+      "profession": "PIONEER",
+      "rarity": 3
+    },
+    "char_241_panda": {
+      "id": "char_241_panda",
+      "name": "食铁兽",
+      "en": "FEater",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_242_otter": {
+      "id": "char_242_otter",
+      "name": "梅尔",
+      "en": "Mayer",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_243_waaifu": {
+      "id": "char_243_waaifu",
+      "name": "槐琥",
+      "en": "Waai Fu",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_245_cello": {
+      "id": "char_245_cello",
+      "name": "塑心",
+      "en": "Virtuosa",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_248_mgllan": {
+      "id": "char_248_mgllan",
+      "name": "麦哲伦",
+      "en": "Magallan",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_249_mlyss": {
+      "id": "char_249_mlyss",
+      "name": "缪尔赛思",
+      "en": "Muelsyse",
+      "profession": "PIONEER",
+      "rarity": 6
+    },
+    "char_250_phatom": {
+      "id": "char_250_phatom",
+      "name": "傀影",
+      "en": "Phantom",
+      "profession": "SPECIAL",
+      "rarity": 6,
+      "alters": [
+        "char_1042_phatm2"
+      ]
+    },
+    "char_252_bibeak": {
+      "id": "char_252_bibeak",
+      "name": "柏喙",
+      "en": "Bibeak",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_253_greyy": {
+      "id": "char_253_greyy",
+      "name": "格雷伊",
+      "en": "Greyy",
+      "profession": "CASTER",
+      "rarity": 4,
+      "alters": [
+        "char_1027_greyy2"
+      ]
+    },
+    "char_254_vodfox": {
+      "id": "char_254_vodfox",
+      "name": "巫恋",
+      "en": "Shamare",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_258_podego": {
+      "id": "char_258_podego",
+      "name": "波登可",
+      "en": "Podenco",
+      "profession": "SUPPORT",
+      "rarity": 4
+    },
+    "char_260_durnar": {
+      "id": "char_260_durnar",
+      "name": "坚雷",
+      "en": "Dur-nar",
+      "profession": "TANK",
+      "rarity": 4
+    },
+    "char_261_sddrag": {
+      "id": "char_261_sddrag",
+      "name": "苇草",
+      "en": "Reed",
+      "profession": "PIONEER",
+      "rarity": 5,
+      "alters": [
+        "char_1020_reed2"
+      ]
+    },
+    "char_263_skadi": {
+      "id": "char_263_skadi",
+      "name": "斯卡蒂",
+      "en": "Skadi",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_1012_skadi2"
+      ]
+    },
+    "char_264_f12yin": {
+      "id": "char_264_f12yin",
+      "name": "山",
+      "en": "Mountain",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_265_sophia": {
+      "id": "char_265_sophia",
+      "name": "鞭刃",
+      "en": "Whislash",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_271_spikes": {
+      "id": "char_271_spikes",
+      "name": "芳汀",
+      "en": "Arene",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_272_strong": {
+      "id": "char_272_strong",
+      "name": "孑",
+      "en": "Jaye",
+      "profession": "SPECIAL",
+      "rarity": 4
+    },
+    "char_274_astesi": {
+      "id": "char_274_astesi",
+      "name": "星极",
+      "en": "Astesia",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_275_breeze": {
+      "id": "char_275_breeze",
+      "name": "微风",
+      "en": "Breeze",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_277_sqrrel": {
+      "id": "char_277_sqrrel",
+      "name": "阿消",
+      "en": "Shaw",
+      "profession": "SPECIAL",
+      "rarity": 4
+    },
+    "char_278_orchid": {
+      "id": "char_278_orchid",
+      "name": "梓兰",
+      "en": "Orchid",
+      "profession": "SUPPORT",
+      "rarity": 3,
+      "alters": [
+        "char_1048_orchd2"
+      ]
+    },
+    "char_279_excu": {
+      "id": "char_279_excu",
+      "name": "送葬人",
+      "en": "Executor",
+      "profession": "SNIPER",
+      "rarity": 5,
+      "alters": [
+        "char_1032_excu2"
+      ]
+    },
+    "char_281_popka": {
+      "id": "char_281_popka",
+      "name": "泡普卡",
+      "en": "Popukar",
+      "profession": "WARRIOR",
+      "rarity": 3
+    },
+    "char_282_catap": {
+      "id": "char_282_catap",
+      "name": "空爆",
+      "en": "Catapult",
+      "profession": "SNIPER",
+      "rarity": 3,
+      "alters": [
+        "char_1049_catap2"
+      ]
+    },
+    "char_283_midn": {
+      "id": "char_283_midn",
+      "name": "月见夜",
+      "en": "Midnight",
+      "profession": "WARRIOR",
+      "rarity": 3
+    },
+    "char_284_spot": {
+      "id": "char_284_spot",
+      "name": "斑点",
+      "en": "Spot",
+      "profession": "TANK",
+      "rarity": 3
+    },
+    "char_285_medic2": {
+      "id": "char_285_medic2",
+      "name": "Lancet-2",
+      "en": "Lancet-2",
+      "profession": "MEDIC",
+      "rarity": 1
+    },
+    "char_286_cast3": {
+      "id": "char_286_cast3",
+      "name": "Castle-3",
+      "en": "Castle-3",
+      "profession": "WARRIOR",
+      "rarity": 1
+    },
+    "char_289_gyuki": {
+      "id": "char_289_gyuki",
+      "name": "缠丸",
+      "en": "Matoimaru",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_290_vigna": {
+      "id": "char_290_vigna",
+      "name": "红豆",
+      "en": "Vigna",
+      "profession": "PIONEER",
+      "rarity": 4
+    },
+    "char_291_aglina": {
+      "id": "char_291_aglina",
+      "name": "安洁莉娜",
+      "en": "Angelina",
+      "profession": "SUPPORT",
+      "rarity": 6,
+      "alters": [
+        "char_1015_aglna2"
+      ]
+    },
+    "char_293_thorns": {
+      "id": "char_293_thorns",
+      "name": "棘刺",
+      "en": "Thorns",
+      "profession": "WARRIOR",
+      "rarity": 6,
+      "alters": [
+        "char_1039_thorn2"
+      ]
+    },
+    "char_294_ayer": {
+      "id": "char_294_ayer",
+      "name": "断崖",
+      "en": "Ayerscarpe",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_297_hamoni": {
+      "id": "char_297_hamoni",
+      "name": "和弦",
+      "en": "Harmonie",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_298_susuro": {
+      "id": "char_298_susuro",
+      "name": "苏苏洛",
+      "en": "Sussurro",
+      "profession": "MEDIC",
+      "rarity": 4
+    },
+    "char_300_phenxi": {
+      "id": "char_300_phenxi",
+      "name": "菲亚梅塔",
+      "en": "Fiammetta",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_301_cutter": {
+      "id": "char_301_cutter",
+      "name": "刻刀",
+      "en": "Cutter",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_302_glaze": {
+      "id": "char_302_glaze",
+      "name": "安比尔",
+      "en": "Ambriel",
+      "profession": "SNIPER",
+      "rarity": 4
+    },
+    "char_304_zebra": {
+      "id": "char_304_zebra",
+      "name": "暴雨",
+      "en": "Heavyrain",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_306_leizi": {
+      "id": "char_306_leizi",
+      "name": "惊蛰",
+      "en": "Leizi",
+      "profession": "CASTER",
+      "rarity": 5,
+      "alters": [
+        "char_1043_leizi2"
+      ]
+    },
+    "char_308_swire": {
+      "id": "char_308_swire",
+      "name": "诗怀雅",
+      "en": "Swire",
+      "profession": "WARRIOR",
+      "rarity": 5,
+      "alters": [
+        "char_1033_swire2"
+      ]
+    },
+    "char_311_mudrok": {
+      "id": "char_311_mudrok",
+      "name": "泥岩",
+      "en": "Mudrock",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_322_lmlee": {
+      "id": "char_322_lmlee",
+      "name": "老鲤",
+      "en": "Lee",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_325_bison": {
+      "id": "char_325_bison",
+      "name": "拜松",
+      "en": "Bison",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_326_glacus": {
+      "id": "char_326_glacus",
+      "name": "格劳克斯",
+      "en": "Glaucus",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_328_cammou": {
+      "id": "char_328_cammou",
+      "name": "卡达",
+      "en": "Click",
+      "profession": "CASTER",
+      "rarity": 4
+    },
+    "char_332_archet": {
+      "id": "char_332_archet",
+      "name": "空弦",
+      "en": "Archetto",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_333_sidero": {
+      "id": "char_333_sidero",
+      "name": "铸铁",
+      "en": "Sideroca",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_336_folivo": {
+      "id": "char_336_folivo",
+      "name": "稀音",
+      "en": "Scene",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_337_utage": {
+      "id": "char_337_utage",
+      "name": "宴",
+      "en": "Utage",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_338_iris": {
+      "id": "char_338_iris",
+      "name": "爱丽丝",
+      "en": "Iris",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_340_shwaz": {
+      "id": "char_340_shwaz",
+      "name": "黑",
+      "en": "Schwarz",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_341_sntlla": {
+      "id": "char_341_sntlla",
+      "name": "寒檀",
+      "en": "Santalla",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_343_tknogi": {
+      "id": "char_343_tknogi",
+      "name": "月禾",
+      "en": "Tsukinogi",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_344_beewax": {
+      "id": "char_344_beewax",
+      "name": "蜜蜡",
+      "en": "Beeswax",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_345_folnic": {
+      "id": "char_345_folnic",
+      "name": "亚叶",
+      "en": "Folinic",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_346_aosta": {
+      "id": "char_346_aosta",
+      "name": "奥斯塔",
+      "en": "Aosta",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_347_jaksel": {
+      "id": "char_347_jaksel",
+      "name": "杰克",
+      "en": "Jackie",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_348_ceylon": {
+      "id": "char_348_ceylon",
+      "name": "锡兰",
+      "en": "Ceylon",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_349_chiave": {
+      "id": "char_349_chiave",
+      "name": "贾维",
+      "en": "Chiave",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_350_surtr": {
+      "id": "char_350_surtr",
+      "name": "史尔特尔",
+      "en": "Surtr",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_355_ethan": {
+      "id": "char_355_ethan",
+      "name": "伊桑",
+      "en": "Ethan",
+      "profession": "SPECIAL",
+      "rarity": 4
+    },
+    "char_356_broca": {
+      "id": "char_356_broca",
+      "name": "布洛卡",
+      "en": "Broca",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_358_lisa": {
+      "id": "char_358_lisa",
+      "name": "铃兰",
+      "en": "Suzuran",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_362_saga": {
+      "id": "char_362_saga",
+      "name": "嵯峨",
+      "en": "Saga",
+      "profession": "PIONEER",
+      "rarity": 6
+    },
+    "char_363_toddi": {
+      "id": "char_363_toddi",
+      "name": "熔泉",
+      "en": "Toddifons",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_365_aprl": {
+      "id": "char_365_aprl",
+      "name": "四月",
+      "en": "April",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_366_acdrop": {
+      "id": "char_366_acdrop",
+      "name": "酸糖",
+      "en": "Aciddrop",
+      "profession": "SNIPER",
+      "rarity": 4
+    },
+    "char_367_swllow": {
+      "id": "char_367_swllow",
+      "name": "灰喉",
+      "en": "GreyThroat",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_369_bena": {
+      "id": "char_369_bena",
+      "name": "贝娜",
+      "en": "Bena",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_373_lionhd": {
+      "id": "char_373_lionhd",
+      "name": "莱恩哈特",
+      "en": "Leonhardt",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_376_therex": {
+      "id": "char_376_therex",
+      "name": "THRM-EX",
+      "en": "Thermal-EX",
+      "profession": "SPECIAL",
+      "rarity": 1
+    },
+    "char_377_gdglow": {
+      "id": "char_377_gdglow",
+      "name": "澄闪",
+      "en": "Goldenglow",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_378_asbest": {
+      "id": "char_378_asbest",
+      "name": "石棉",
+      "en": "Asbestos",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_379_sesa": {
+      "id": "char_379_sesa",
+      "name": "慑砂",
+      "en": "Sesa",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_381_bubble": {
+      "id": "char_381_bubble",
+      "name": "泡泡",
+      "en": "Bubble",
+      "profession": "TANK",
+      "rarity": 4
+    },
+    "char_383_snsant": {
+      "id": "char_383_snsant",
+      "name": "雪雉",
+      "en": "Snowsant",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_385_finlpp": {
+      "id": "char_385_finlpp",
+      "name": "清流",
+      "en": "Purestream",
+      "profession": "MEDIC",
+      "rarity": 4
+    },
+    "char_388_mint": {
+      "id": "char_388_mint",
+      "name": "薄绿",
+      "en": "Mint",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_391_rosmon": {
+      "id": "char_391_rosmon",
+      "name": "迷迭香",
+      "en": "Rosmontis",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_393_toledo": {
+      "id": "char_393_toledo",
+      "name": "德·托莱多",
+      "en": "de Toledo",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_394_hadiya": {
+      "id": "char_394_hadiya",
+      "name": "哈蒂娅",
+      "en": "Hadiya",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4000_jnight": {
+      "id": "char_4000_jnight",
+      "name": "正义骑士号",
+      "en": "\"Justice Knight\"",
+      "profession": "SNIPER",
+      "rarity": 1
+    },
+    "char_4004_pudd": {
+      "id": "char_4004_pudd",
+      "name": "布丁",
+      "en": "Pudding",
+      "profession": "CASTER",
+      "rarity": 4
+    },
+    "char_4006_melnte": {
+      "id": "char_4006_melnte",
+      "name": "玫拉",
+      "en": "Melanite",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4009_irene": {
+      "id": "char_4009_irene",
+      "name": "艾丽妮",
+      "en": "Irene",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_400_weedy": {
+      "id": "char_400_weedy",
+      "name": "温蒂",
+      "en": "Weedy",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_4010_etlchi": {
+      "id": "char_4010_etlchi",
+      "name": "隐德来希",
+      "en": "Entelechia",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4011_lessng": {
+      "id": "char_4011_lessng",
+      "name": "止颂",
+      "en": "Lessing",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4013_kjera": {
+      "id": "char_4013_kjera",
+      "name": "耶拉",
+      "en": "Kjera",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4014_lunacu": {
+      "id": "char_4014_lunacu",
+      "name": "子月",
+      "en": "Lunacub",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4015_spuria": {
+      "id": "char_4015_spuria",
+      "name": "空构",
+      "en": "Spuria",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4016_kazema": {
+      "id": "char_4016_kazema",
+      "name": "风丸",
+      "en": "Kazemaru",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4017_puzzle": {
+      "id": "char_4017_puzzle",
+      "name": "谜图",
+      "en": "Puzzle",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_4019_ncdeer": {
+      "id": "char_4019_ncdeer",
+      "name": "九色鹿",
+      "en": "Nine-Colored Deer",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_401_elysm": {
+      "id": "char_401_elysm",
+      "name": "极境",
+      "en": "Elysium",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_4023_rfalcn": {
+      "id": "char_4023_rfalcn",
+      "name": "红隼",
+      "en": "Kestrel",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_4025_aprot2": {
+      "id": "char_4025_aprot2",
+      "name": "暮落",
+      "en": "Shalem",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_4026_vulpis": {
+      "id": "char_4026_vulpis",
+      "name": "忍冬",
+      "en": "Vulpisfoglia",
+      "profession": "PIONEER",
+      "rarity": 6
+    },
+    "char_4027_heyak": {
+      "id": "char_4027_heyak",
+      "name": "霍尔海雅",
+      "en": "Ho'olheyak",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_402_tuye": {
+      "id": "char_402_tuye",
+      "name": "图耶",
+      "en": "Tuye",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_4031_liesel": {
+      "id": "char_4031_liesel",
+      "name": "复奏",
+      "en": "Ripresa",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4032_provs": {
+      "id": "char_4032_provs",
+      "name": "但书",
+      "en": "Proviso",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4036_forcer": {
+      "id": "char_4036_forcer",
+      "name": "见行者",
+      "en": "Enforcer",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4037_demetr": {
+      "id": "char_4037_demetr",
+      "name": "贝洛内",
+      "en": "Bellone",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4039_horn": {
+      "id": "char_4039_horn",
+      "name": "号角",
+      "en": "Horn",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_4040_rockr": {
+      "id": "char_4040_rockr",
+      "name": "洛洛",
+      "en": "Rockrock",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4041_chnut": {
+      "id": "char_4041_chnut",
+      "name": "褐果",
+      "en": "Chestnut",
+      "profession": "MEDIC",
+      "rarity": 4
+    },
+    "char_4042_lumen": {
+      "id": "char_4042_lumen",
+      "name": "流明",
+      "en": "Lumen",
+      "profession": "MEDIC",
+      "rarity": 6
+    },
+    "char_4043_erato": {
+      "id": "char_4043_erato",
+      "name": "埃拉托",
+      "en": "Erato",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4045_heidi": {
+      "id": "char_4045_heidi",
+      "name": "海蒂",
+      "en": "Heidi",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4046_ebnhlz": {
+      "id": "char_4046_ebnhlz",
+      "name": "黑键",
+      "en": "Ebenholz",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_4047_pianst": {
+      "id": "char_4047_pianst",
+      "name": "车尔尼",
+      "en": "Czerny",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_4048_doroth": {
+      "id": "char_4048_doroth",
+      "name": "多萝西",
+      "en": "Dorothy",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_4051_akkord": {
+      "id": "char_4051_akkord",
+      "name": "协律",
+      "en": "Akkord",
+      "profession": "CASTER",
+      "rarity": 4
+    },
+    "char_4052_surfer": {
+      "id": "char_4052_surfer",
+      "name": "寻澜",
+      "en": "Surfer",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_4054_malist": {
+      "id": "char_4054_malist",
+      "name": "至简",
+      "en": "Minimalist",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4055_bgsnow": {
+      "id": "char_4055_bgsnow",
+      "name": "鸿雪",
+      "en": "Позёмка",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_4056_titi": {
+      "id": "char_4056_titi",
+      "name": "缇缇",
+      "en": "Titi",
+      "profession": "MEDIC",
+      "rarity": 6
+    },
+    "char_4058_pepe": {
+      "id": "char_4058_pepe",
+      "name": "佩佩",
+      "en": "Pepe",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_405_absin": {
+      "id": "char_405_absin",
+      "name": "苦艾",
+      "en": "Absinthe",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4062_totter": {
+      "id": "char_4062_totter",
+      "name": "铅踝",
+      "en": "Totter",
+      "profession": "SNIPER",
+      "rarity": 4
+    },
+    "char_4063_quartz": {
+      "id": "char_4063_quartz",
+      "name": "石英",
+      "en": "Quartz",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_4064_mlynar": {
+      "id": "char_4064_mlynar",
+      "name": "玛恩纳",
+      "en": "Młynar",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4065_judge": {
+      "id": "char_4065_judge",
+      "name": "斥罪",
+      "en": "Penance",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_4066_highmo": {
+      "id": "char_4066_highmo",
+      "name": "海沫",
+      "en": "Highmore",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4067_lolxh": {
+      "id": "char_4067_lolxh",
+      "name": "罗小黑",
+      "en": "Luo Xiaohei",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_4071_peper": {
+      "id": "char_4071_peper",
+      "name": "明椒",
+      "en": "Paprika",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_4072_ironmn": {
+      "id": "char_4072_ironmn",
+      "name": "白铁",
+      "en": "Stainless",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_4077_palico": {
+      "id": "char_4077_palico",
+      "name": "泰拉大陆调查团",
+      "en": "Terra Research Commission",
+      "profession": "SNIPER",
+      "rarity": 1
+    },
+    "char_4078_bdhkgt": {
+      "id": "char_4078_bdhkgt",
+      "name": "截云",
+      "en": "Jieyun",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4079_haini": {
+      "id": "char_4079_haini",
+      "name": "海霓",
+      "en": "Lucilla",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4080_lin": {
+      "id": "char_4080_lin",
+      "name": "林",
+      "en": "Lin",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_4081_warmy": {
+      "id": "char_4081_warmy",
+      "name": "温米",
+      "en": "Warmy",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4082_qiubai": {
+      "id": "char_4082_qiubai",
+      "name": "仇白",
+      "en": "Qiubai",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4083_chimes": {
+      "id": "char_4083_chimes",
+      "name": "铎铃",
+      "en": "Wind Chimes",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4087_ines": {
+      "id": "char_4087_ines",
+      "name": "伊内丝",
+      "en": "Ines",
+      "profession": "PIONEER",
+      "rarity": 6
+    },
+    "char_4088_hodrer": {
+      "id": "char_4088_hodrer",
+      "name": "赫德雷",
+      "en": "Hoederer",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4091_ulika": {
+      "id": "char_4091_ulika",
+      "name": "U-Official",
+      "en": "U-Official",
+      "profession": "SUPPORT",
+      "rarity": 1
+    },
+    "char_4093_frston": {
+      "id": "char_4093_frston",
+      "name": "Friston-3",
+      "en": "Friston-3",
+      "profession": "TANK",
+      "rarity": 1
+    },
+    "char_4098_vvana": {
+      "id": "char_4098_vvana",
+      "name": "薇薇安娜",
+      "en": "Viviana",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4100_caper": {
+      "id": "char_4100_caper",
+      "name": "跃跃",
+      "en": "Caper",
+      "profession": "SNIPER",
+      "rarity": 4
+    },
+    "char_4102_threye": {
+      "id": "char_4102_threye",
+      "name": "凛视",
+      "en": "Valarqvin",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4104_coldst": {
+      "id": "char_4104_coldst",
+      "name": "冰酿",
+      "en": "Coldshot",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4105_almond": {
+      "id": "char_4105_almond",
+      "name": "杏仁",
+      "en": "Almond",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4106_bryota": {
+      "id": "char_4106_bryota",
+      "name": "苍苔",
+      "en": "Bryophyta",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4107_vrdant": {
+      "id": "char_4107_vrdant",
+      "name": "维荻",
+      "en": "Verdant",
+      "profession": "SPECIAL",
+      "rarity": 4
+    },
+    "char_4109_baslin": {
+      "id": "char_4109_baslin",
+      "name": "深律",
+      "en": "Bassline",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_4110_delphn": {
+      "id": "char_4110_delphn",
+      "name": "戴菲恩",
+      "en": "Delphine",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4114_harold": {
+      "id": "char_4114_harold",
+      "name": "哈洛德",
+      "en": "Harold",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_4116_blkkgt": {
+      "id": "char_4116_blkkgt",
+      "name": "锏",
+      "en": "Degenbrecher",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4117_ray": {
+      "id": "char_4117_ray",
+      "name": "莱伊",
+      "en": "Ray",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_4119_wanqin": {
+      "id": "char_4119_wanqin",
+      "name": "万顷",
+      "en": "Wanqing",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_411_tomimi": {
+      "id": "char_411_tomimi",
+      "name": "特米米",
+      "en": "Tomimi",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4121_zuole": {
+      "id": "char_4121_zuole",
+      "name": "左乐",
+      "en": "Zuo Le",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4122_grabds": {
+      "id": "char_4122_grabds",
+      "name": "小满",
+      "en": "Grain Buds",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4123_ela": {
+      "id": "char_4123_ela",
+      "name": "艾拉",
+      "en": "Ela",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_4124_iana": {
+      "id": "char_4124_iana",
+      "name": "双月",
+      "en": "Iana",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4125_rdoc": {
+      "id": "char_4125_rdoc",
+      "name": "医生",
+      "en": "Doc",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4126_fuze": {
+      "id": "char_4126_fuze",
+      "name": "导火索",
+      "en": "Fuze",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4130_luton": {
+      "id": "char_4130_luton",
+      "name": "露托",
+      "en": "Lutonada",
+      "profession": "TANK",
+      "rarity": 4
+    },
+    "char_4131_odda": {
+      "id": "char_4131_odda",
+      "name": "奥达",
+      "en": "Odda",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4132_ascln": {
+      "id": "char_4132_ascln",
+      "name": "阿斯卡纶",
+      "en": "Ascalon",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_4133_logos": {
+      "id": "char_4133_logos",
+      "name": "逻各斯",
+      "en": "Logos",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_4134_cetsyr": {
+      "id": "char_4134_cetsyr",
+      "name": "魔王",
+      "en": "Civilight Eterna",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_4136_phonor": {
+      "id": "char_4136_phonor",
+      "name": "PhonoR-0",
+      "en": "PhonoR-0",
+      "profession": "SUPPORT",
+      "rarity": 1
+    },
+    "char_4137_udflow": {
+      "id": "char_4137_udflow",
+      "name": "深巡",
+      "en": "Underflow",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_4138_narant": {
+      "id": "char_4138_narant",
+      "name": "娜仁图亚",
+      "en": "Narantuya",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_4139_papyrs": {
+      "id": "char_4139_papyrs",
+      "name": "莎草",
+      "en": "Papyrus",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_4140_lasher": {
+      "id": "char_4140_lasher",
+      "name": "衡沙",
+      "en": "Sand Reckoner",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4141_marcil": {
+      "id": "char_4141_marcil",
+      "name": "玛露西尔",
+      "en": "Marcille",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_4142_laios": {
+      "id": "char_4142_laios",
+      "name": "莱欧斯",
+      "en": "Laios",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4143_sensi": {
+      "id": "char_4143_sensi",
+      "name": "森西",
+      "en": "Senshi",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_4144_chilc": {
+      "id": "char_4144_chilc",
+      "name": "齐尔查克",
+      "en": "Chilchuck",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_4145_ulpia": {
+      "id": "char_4145_ulpia",
+      "name": "乌尔比安",
+      "en": "Ulpianus",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4146_nymph": {
+      "id": "char_4146_nymph",
+      "name": "妮芙",
+      "en": "Nymph",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_4147_mitm": {
+      "id": "char_4147_mitm",
+      "name": "渡桥",
+      "en": "Mitm",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_4148_philae": {
+      "id": "char_4148_philae",
+      "name": "菲莱",
+      "en": "Philae",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_4151_tinman": {
+      "id": "char_4151_tinman",
+      "name": "锡人",
+      "en": "Tin Man",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4152_morphs": {
+      "id": "char_4152_morphs",
+      "name": "莫菲丝",
+      "en": "Morpheus",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_4155_talr": {
+      "id": "char_4155_talr",
+      "name": "裁度",
+      "en": "Figurino",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_415_flint": {
+      "id": "char_415_flint",
+      "name": "燧石",
+      "en": "Flint",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4162_cathy": {
+      "id": "char_4162_cathy",
+      "name": "凯瑟琳",
+      "en": "Catherine",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4163_rosesa": {
+      "id": "char_4163_rosesa",
+      "name": "瑰盐",
+      "en": "Rose Salt",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_4164_tecno": {
+      "id": "char_4164_tecno",
+      "name": "特克诺",
+      "en": "Tecno",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4165_ctrail": {
+      "id": "char_4165_ctrail",
+      "name": "云迹",
+      "en": "Contrail",
+      "profession": "SPECIAL",
+      "rarity": 4
+    },
+    "char_4166_varkis": {
+      "id": "char_4166_varkis",
+      "name": "摆渡人",
+      "en": "Varkáris",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4169_caledo": {
+      "id": "char_4169_caledo",
+      "name": "镜匠",
+      "en": "Caleido",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_416_zumama": {
+      "id": "char_416_zumama",
+      "name": "森蚺",
+      "en": "Eunectes",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_4170_hdbell": {
+      "id": "char_4170_hdbell",
+      "name": "行铃",
+      "en": "Herdbells",
+      "profession": "SPECIAL",
+      "rarity": 4
+    },
+    "char_4171_wulfen": {
+      "id": "char_4171_wulfen",
+      "name": "钼铅",
+      "en": "Wulfenite",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4172_xingzh": {
+      "id": "char_4172_xingzh",
+      "name": "行箸",
+      "en": "Xingzhu",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4173_nowell": {
+      "id": "char_4173_nowell",
+      "name": "诺威尔",
+      "en": "Nowell",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_4177_brigid": {
+      "id": "char_4177_brigid",
+      "name": "水灯心",
+      "en": "Brigid",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4178_alanna": {
+      "id": "char_4178_alanna",
+      "name": "阿兰娜",
+      "en": "Alanna",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4179_monstr": {
+      "id": "char_4179_monstr",
+      "name": "Mon3tr",
+      "en": "Mon3tr",
+      "profession": "MEDIC",
+      "rarity": 6
+    },
+    "char_4182_oblvns": {
+      "id": "char_4182_oblvns",
+      "name": "丰川祥子",
+      "en": "Togawa Sakiko",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4183_mortis": {
+      "id": "char_4183_mortis",
+      "name": "若叶睦",
+      "en": "Wakaba Mutsumi",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4184_dolris": {
+      "id": "char_4184_dolris",
+      "name": "三角初华",
+      "en": "Misumi Uika",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4185_amoris": {
+      "id": "char_4185_amoris",
+      "name": "祐天寺若麦",
+      "en": "Yūtenji Nyamu",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4186_tmoris": {
+      "id": "char_4186_tmoris",
+      "name": "八幡海铃",
+      "en": "Yahata Umiri",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4187_graceb": {
+      "id": "char_4187_graceb",
+      "name": "聆音",
+      "en": "Gracebearer",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4188_confes": {
+      "id": "char_4188_confes",
+      "name": "CONFESS-47",
+      "en": "CONFESS-47",
+      "profession": "PIONEER",
+      "rarity": 1
+    },
+    "char_4191_tippi": {
+      "id": "char_4191_tippi",
+      "name": "蒂比",
+      "en": "Tippi",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4193_lemuen": {
+      "id": "char_4193_lemuen",
+      "name": "蕾缪安",
+      "en": "Lemuen",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_4194_rmixer": {
+      "id": "char_4194_rmixer",
+      "name": "信仰搅拌机",
+      "en": "Sankta Miksaparato",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_4195_radian": {
+      "id": "char_4195_radian",
+      "name": "电弧",
+      "en": "Raidian",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_4196_reckpr": {
+      "id": "char_4196_reckpr",
+      "name": "录武官",
+      "en": "Record Keeper",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_4198_christ": {
+      "id": "char_4198_christ",
+      "name": "Miss.Christine",
+      "en": "Miss.Christine",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4199_makiri": {
+      "id": "char_4199_makiri",
+      "name": "松桐",
+      "en": "Matsukiri",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_4202_haruka": {
+      "id": "char_4202_haruka",
+      "name": "遥",
+      "en": "Haruka",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_4203_kichi": {
+      "id": "char_4203_kichi",
+      "name": "吉星",
+      "en": "Kichisei",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4204_mantra": {
+      "id": "char_4204_mantra",
+      "name": "真言",
+      "en": "Mantra",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_4207_branch": {
+      "id": "char_4207_branch",
+      "name": "折桠",
+      "en": "Веточки",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_4208_wintim": {
+      "id": "char_4208_wintim",
+      "name": "冬时",
+      "en": "Снегурочка",
+      "profession": "PIONEER",
+      "rarity": 4
+    },
+    "char_420_flamtl": {
+      "id": "char_420_flamtl",
+      "name": "焰尾",
+      "en": "Flametail",
+      "profession": "PIONEER",
+      "rarity": 6
+    },
+    "char_4211_snhunt": {
+      "id": "char_4211_snhunt",
+      "name": "雪猎",
+      "en": "Snow Hunter",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4212_nasti": {
+      "id": "char_4212_nasti",
+      "name": "娜斯提",
+      "en": "Nasti",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_4213_skybx": {
+      "id": "char_4213_skybx",
+      "name": "天空盒",
+      "en": "Skybox",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4214_cairn": {
+      "id": "char_4214_cairn",
+      "name": "响石",
+      "en": "Cairn",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_4215_buddy": {
+      "id": "char_4215_buddy",
+      "name": "罗德岛隐秘队",
+      "en": "Rhodes Island Recon",
+      "profession": "PIONEER",
+      "rarity": 1
+    },
+    "char_4217_makoto": {
+      "id": "char_4217_makoto",
+      "name": "结城理",
+      "en": "Makoto Yuki",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_4218_aigis": {
+      "id": "char_4218_aigis",
+      "name": "埃癸斯",
+      "en": "Aegis",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4219_yukari": {
+      "id": "char_4219_yukari",
+      "name": "岳羽由加莉",
+      "en": "Yukari Takeba",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_421_crow": {
+      "id": "char_421_crow",
+      "name": "羽毛笔",
+      "en": "La Pluma",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4220_kormr": {
+      "id": "char_4220_kormr",
+      "name": "虎狼丸",
+      "en": "Koromaru",
+      "profession": "WARRIOR",
+      "rarity": 1
+    },
+    "char_4221_ju": {
+      "id": "char_4221_ju",
+      "name": "矩",
+      "en": "Ju",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4222_taraxa": {
+      "id": "char_4222_taraxa",
+      "name": "风絮",
+      "en": "Taraxacum",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_4223_botany": {
+      "id": "char_4223_botany",
+      "name": "伯塔尼",
+      "en": "Ботани",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4224_turdus": {
+      "id": "char_4224_turdus",
+      "name": "乌啾",
+      "en": "Укусик",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_4225_tanya": {
+      "id": "char_4225_tanya",
+      "name": "裂响",
+      "en": "Crackborne",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_4226_veen": {
+      "id": "char_4226_veen",
+      "name": "维伊",
+      "en": "Вий",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_4227_gallus": {
+      "id": "char_4227_gallus",
+      "name": "GALLUS²",
+      "en": "GALLUS²",
+      "profession": "CASTER",
+      "rarity": 1
+    },
+    "char_4228_closur": {
+      "id": "char_4228_closur",
+      "name": "可露希尔",
+      "en": "Closure",
+      "profession": "PIONEER",
+      "rarity": 6
+    },
+    "char_4229_aphris": {
+      "id": "char_4229_aphris",
+      "name": "谬因",
+      "en": "Aphrissa",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_422_aurora": {
+      "id": "char_422_aurora",
+      "name": "极光",
+      "en": "Aurora",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_4230_mcnist": {
+      "id": "char_4230_mcnist",
+      "name": "机械师",
+      "en": "Mechanist",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_4231_clemnt": {
+      "id": "char_4231_clemnt",
+      "name": "克莱门莎",
+      "en": "Clementia",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_4232_hbound": {
+      "id": "char_4232_hbound",
+      "name": "旅骨",
+      "en": "Homebound",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_4234_pedro": {
+      "id": "char_4234_pedro",
+      "name": "佩德洛",
+      "en": "Pedro",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_4235_thumpy": {
+      "id": "char_4235_thumpy",
+      "name": "珊比",
+      "en": "Thumpy",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_4236_tmslot": {
+      "id": "char_4236_tmslot",
+      "name": "时隙",
+      "en": "Timeslot",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_4237_jcinta": {
+      "id": "char_4237_jcinta",
+      "name": "嘉辛塔",
+      "en": "Jacinta",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_423_blemsh": {
+      "id": "char_423_blemsh",
+      "name": "瑕光",
+      "en": "Blemishine",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_4240_roland": {
+      "id": "char_4240_roland",
+      "name": "罗兰",
+      "en": "Roland",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_4241_renatu": {
+      "id": "char_4241_renatu",
+      "name": "初旬",
+      "en": "Renature",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_4244_tocka": {
+      "id": "char_4244_tocka",
+      "name": "冻河",
+      "en": "Тоска",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_4245_alga": {
+      "id": "char_4245_alga",
+      "name": "奥尔佳",
+      "en": "Ольга",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_4246_dminon": {
+      "id": "char_4246_dminon",
+      "name": "国度",
+      "en": "Территория",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_4247_oxi": {
+      "id": "char_4247_oxi",
+      "name": "塔露拉",
+      "en": "Talulah",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_426_billro": {
+      "id": "char_426_billro",
+      "name": "卡涅利安",
+      "en": "Carnelian",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_427_vigil": {
+      "id": "char_427_vigil",
+      "name": "伺夜",
+      "en": "Vigil",
+      "profession": "PIONEER",
+      "rarity": 6
+    },
+    "char_430_fartth": {
+      "id": "char_430_fartth",
+      "name": "远牙",
+      "en": "Fartooth",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_431_ashlok": {
+      "id": "char_431_ashlok",
+      "name": "灰毫",
+      "en": "Ashlock",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_433_windft": {
+      "id": "char_433_windft",
+      "name": "掠风",
+      "en": "Windflit",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_436_whispr": {
+      "id": "char_436_whispr",
+      "name": "絮雨",
+      "en": "Whisperain",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_437_mizuki": {
+      "id": "char_437_mizuki",
+      "name": "水月",
+      "en": "Mizuki",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_440_pinecn": {
+      "id": "char_440_pinecn",
+      "name": "松果",
+      "en": "Pinecone",
+      "profession": "SNIPER",
+      "rarity": 4
+    },
+    "char_445_wscoot": {
+      "id": "char_445_wscoot",
+      "name": "骋风",
+      "en": "Windscoot",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_446_aroma": {
+      "id": "char_446_aroma",
+      "name": "阿罗玛",
+      "en": "Aroma",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_449_glider": {
+      "id": "char_449_glider",
+      "name": "蜜莓",
+      "en": "Honeyberry",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_450_necras": {
+      "id": "char_450_necras",
+      "name": "死芒",
+      "en": "Necrass",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_451_robin": {
+      "id": "char_451_robin",
+      "name": "罗宾",
+      "en": "Robin",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_452_bstalk": {
+      "id": "char_452_bstalk",
+      "name": "豆苗",
+      "en": "Beanstalk",
+      "profession": "PIONEER",
+      "rarity": 4
+    },
+    "char_455_nothin": {
+      "id": "char_455_nothin",
+      "name": "乌有",
+      "en": "Mr.Nothing",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_456_ash": {
+      "id": "char_456_ash",
+      "name": "灰烬",
+      "en": "Ash",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_457_blitz": {
+      "id": "char_457_blitz",
+      "name": "闪击",
+      "en": "Blitz",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_458_rfrost": {
+      "id": "char_458_rfrost",
+      "name": "霜华",
+      "en": "Frost",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_459_tachak": {
+      "id": "char_459_tachak",
+      "name": "战车",
+      "en": "Tachanka",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_464_cement": {
+      "id": "char_464_cement",
+      "name": "洋灰",
+      "en": "Cement",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_466_qanik": {
+      "id": "char_466_qanik",
+      "name": "雪绒",
+      "en": "Qanipalaat",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_469_indigo": {
+      "id": "char_469_indigo",
+      "name": "深靛",
+      "en": "Indigo",
+      "profession": "CASTER",
+      "rarity": 4
+    },
+    "char_472_pasngr": {
+      "id": "char_472_pasngr",
+      "name": "异客",
+      "en": "Passenger",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_473_mberry": {
+      "id": "char_473_mberry",
+      "name": "桑葚",
+      "en": "Mulberry",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_474_glady": {
+      "id": "char_474_glady",
+      "name": "歌蕾蒂娅",
+      "en": "Gladiia",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_475_akafyu": {
+      "id": "char_475_akafyu",
+      "name": "赤冬",
+      "en": "Akafuyu",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_476_blkngt": {
+      "id": "char_476_blkngt",
+      "name": "夜半",
+      "en": "Blacknight",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_478_kirara": {
+      "id": "char_478_kirara",
+      "name": "绮良",
+      "en": "Kirara",
+      "profession": "SPECIAL",
+      "rarity": 5
+    },
+    "char_479_sleach": {
+      "id": "char_479_sleach",
+      "name": "琴柳",
+      "en": "Saileach",
+      "profession": "PIONEER",
+      "rarity": 6
+    },
+    "char_484_robrta": {
+      "id": "char_484_robrta",
+      "name": "罗比菈塔",
+      "en": "Roberta",
+      "profession": "SUPPORT",
+      "rarity": 4
+    },
+    "char_485_pallas": {
+      "id": "char_485_pallas",
+      "name": "帕拉斯",
+      "en": "Pallas",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_486_takila": {
+      "id": "char_486_takila",
+      "name": "龙舌兰",
+      "en": "Tequila",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_487_bobb": {
+      "id": "char_487_bobb",
+      "name": "波卜",
+      "en": "Bobbing",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_488_buildr": {
+      "id": "char_488_buildr",
+      "name": "青枳",
+      "en": "Poncirus",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_489_serum": {
+      "id": "char_489_serum",
+      "name": "蚀清",
+      "en": "Corroserum",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_491_humus": {
+      "id": "char_491_humus",
+      "name": "休谟斯",
+      "en": "Humus",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_492_quercu": {
+      "id": "char_492_quercu",
+      "name": "夏栎",
+      "en": "Quercus",
+      "profession": "SUPPORT",
+      "rarity": 5
+    },
+    "char_493_firwhl": {
+      "id": "char_493_firwhl",
+      "name": "火哨",
+      "en": "Firewhistle",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_494_vendla": {
+      "id": "char_494_vendla",
+      "name": "刺玫",
+      "en": "Vendela",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_496_wildmn": {
+      "id": "char_496_wildmn",
+      "name": "野鬃",
+      "en": "Wild Mane",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_497_ctable": {
+      "id": "char_497_ctable",
+      "name": "晓歌",
+      "en": "Cantabile",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_498_inside": {
+      "id": "char_498_inside",
+      "name": "隐现",
+      "en": "Insider",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_499_kaitou": {
+      "id": "char_499_kaitou",
+      "name": "折光",
+      "en": "Diamante",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_500_noirc": {
+      "id": "char_500_noirc",
+      "name": "黑角",
+      "en": "Noir Corne",
+      "profession": "TANK",
+      "rarity": 2,
+      "alters": [
+        "char_1030_noirc2"
+      ]
+    },
+    "char_501_durin": {
+      "id": "char_501_durin",
+      "name": "杜林",
+      "en": "Durin",
+      "profession": "CASTER",
+      "rarity": 2
+    },
+    "char_502_nblade": {
+      "id": "char_502_nblade",
+      "name": "夜刀",
+      "en": "Yato",
+      "profession": "PIONEER",
+      "rarity": 2,
+      "alters": [
+        "char_1029_yato2"
+      ]
+    },
+    "char_503_rang": {
+      "id": "char_503_rang",
+      "name": "巡林者",
+      "en": "Rangers",
+      "profession": "SNIPER",
+      "rarity": 2
+    },
+    "char_504_rguard": {
+      "id": "char_504_rguard",
+      "name": "预备干员-近战",
+      "en": "Reserve (Melee)",
+      "profession": "PIONEER",
+      "rarity": 3
+    },
+    "char_505_rcast": {
+      "id": "char_505_rcast",
+      "name": "预备干员-术师",
+      "en": "Reserve (Caster)",
+      "profession": "CASTER",
+      "rarity": 3
+    },
+    "char_506_rmedic": {
+      "id": "char_506_rmedic",
+      "name": "预备干员-后勤",
+      "en": "Reserve (Logistic)",
+      "profession": "MEDIC",
+      "rarity": 3
+    },
+    "char_507_rsnipe": {
+      "id": "char_507_rsnipe",
+      "name": "预备干员-狙击",
+      "en": "Reserve (Sniper)",
+      "profession": "SNIPER",
+      "rarity": 3
+    },
+    "char_508_aguard": {
+      "id": "char_508_aguard",
+      "name": "Sharp",
+      "en": "Sharp",
+      "profession": "WARRIOR",
+      "rarity": 5
+    },
+    "char_509_acast": {
+      "id": "char_509_acast",
+      "name": "Pith",
+      "en": "Pith",
+      "profession": "CASTER",
+      "rarity": 5
+    },
+    "char_510_amedic": {
+      "id": "char_510_amedic",
+      "name": "Touch",
+      "en": "Touch",
+      "profession": "MEDIC",
+      "rarity": 5
+    },
+    "char_511_asnipe": {
+      "id": "char_511_asnipe",
+      "name": "Stormeye",
+      "en": "Stormeye",
+      "profession": "SNIPER",
+      "rarity": 5
+    },
+    "char_512_aprot": {
+      "id": "char_512_aprot",
+      "name": "暮落",
+      "en": "Shalem",
+      "profession": "TANK",
+      "rarity": 5
+    },
+    "char_513_apionr": {
+      "id": "char_513_apionr",
+      "name": "郁金香",
+      "en": "Tulip",
+      "profession": "PIONEER",
+      "rarity": 5
+    },
+    "char_514_rdfend": {
+      "id": "char_514_rdfend",
+      "name": "预备干员-重装",
+      "en": "Reserve (Defender)",
+      "profession": "TANK",
+      "rarity": 3
+    },
+    "char_600_cpione": {
+      "id": "char_600_cpione",
+      "name": "预备干员-先锋",
+      "en": "Reserve Operator - Vanguard",
+      "profession": "PIONEER",
+      "rarity": 4
+    },
+    "char_601_cguard": {
+      "id": "char_601_cguard",
+      "name": "预备干员-近卫",
+      "en": "Reserve Operator - Guard",
+      "profession": "WARRIOR",
+      "rarity": 4
+    },
+    "char_602_cdfend": {
+      "id": "char_602_cdfend",
+      "name": "预备干员-重装",
+      "en": "Reserve Operator - Defender",
+      "profession": "TANK",
+      "rarity": 4
+    },
+    "char_603_csnipe": {
+      "id": "char_603_csnipe",
+      "name": "预备干员-狙击",
+      "en": "Reserve Operator - Sniper",
+      "profession": "SNIPER",
+      "rarity": 4
+    },
+    "char_604_ccast": {
+      "id": "char_604_ccast",
+      "name": "预备干员-术师",
+      "en": "Reserve Operator - Caster",
+      "profession": "CASTER",
+      "rarity": 4
+    },
+    "char_605_cmedic": {
+      "id": "char_605_cmedic",
+      "name": "预备干员-医疗",
+      "en": "Reserve Operator - Medic",
+      "profession": "MEDIC",
+      "rarity": 4
+    },
+    "char_606_csuppo": {
+      "id": "char_606_csuppo",
+      "name": "预备干员-辅助",
+      "en": "Reserve Operator - Supporter",
+      "profession": "SUPPORT",
+      "rarity": 4
+    },
+    "char_607_cspec": {
+      "id": "char_607_cspec",
+      "name": "预备干员-特种",
+      "en": "Reserve Operator - Specialist",
+      "profession": "SPECIAL",
+      "rarity": 4
+    },
+    "char_608_acpion": {
+      "id": "char_608_acpion",
+      "name": "郁金香",
+      "en": "Tulip",
+      "profession": "PIONEER",
+      "rarity": 6
+    },
+    "char_609_acguad": {
+      "id": "char_609_acguad",
+      "name": "Sharp",
+      "en": "Sharp",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_610_acfend": {
+      "id": "char_610_acfend",
+      "name": "Mechanist",
+      "en": "Mechanist",
+      "profession": "TANK",
+      "rarity": 6
+    },
+    "char_611_acnipe": {
+      "id": "char_611_acnipe",
+      "name": "Stormeye",
+      "en": "Stormeye",
+      "profession": "SNIPER",
+      "rarity": 6
+    },
+    "char_612_accast": {
+      "id": "char_612_accast",
+      "name": "Pith",
+      "en": "Pith",
+      "profession": "CASTER",
+      "rarity": 6
+    },
+    "char_613_acmedc": {
+      "id": "char_613_acmedc",
+      "name": "Touch",
+      "en": "Touch",
+      "profession": "MEDIC",
+      "rarity": 6
+    },
+    "char_614_acsupo": {
+      "id": "char_614_acsupo",
+      "name": "Raidian",
+      "en": "Raidian",
+      "profession": "SUPPORT",
+      "rarity": 6
+    },
+    "char_615_acspec": {
+      "id": "char_615_acspec",
+      "name": "Misery",
+      "en": "Misery",
+      "profession": "SPECIAL",
+      "rarity": 6
+    },
+    "char_616_pithst": {
+      "id": "char_616_pithst",
+      "name": "盟约·辅助干员",
+      "en": "Alliance/Supportive Opertator",
+      "profession": "SUPPORT",
+      "rarity": 4
+    },
+    "char_617_sharp2": {
+      "id": "char_617_sharp2",
+      "name": "领主·Sharp",
+      "en": "Lord/Sharp",
+      "profession": "WARRIOR",
+      "rarity": 6
+    },
+    "char_618_acrbot": {
+      "id": "char_618_acrbot",
+      "name": "“暴躁铁皮”",
+      "en": "Rage Ironhide",
+      "profession": "TANK",
+      "rarity": 6
+    }
+  },
+  "skins": [
+    {
+      "skinId": "char_002_amiya@sale#21",
+      "slug": "char_002_amiya_sale_21",
+      "charId": "char_002_amiya",
+      "name": "溶溶月",
+      "group": "忒斯特收藏/XXIII",
+      "dynIllustId": "dyn_illust_char_002_amiya_sale#21",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": false
+    },
+    {
+      "skinId": "char_003_kalts@boc#6",
+      "slug": "char_003_kalts_boc_6",
+      "charId": "char_003_kalts",
+      "name": "残余",
+      "group": "斗争血脉/VI",
+      "dynIllustId": "dyn_illust_char_003_kalts_boc#6",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_003_kalts@sale#14",
+      "slug": "char_003_kalts_sale_14",
+      "charId": "char_003_kalts",
+      "name": "时遗",
+      "group": "忒斯特收藏/XVI",
+      "dynIllustId": "dyn_illust_char_003_kalts_sale#14",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true,
+      "variants": [
+        {
+          "skinId": "char_003_kalts@sale#14^sp_dyn",
+          "slug": "char_003_kalts_sale_14^sp_dyn",
+          "label": "sp_dyn",
+          "inArkpedia": true
+        }
+      ]
+    },
+    {
+      "skinId": "char_1001_amiya2@sale#16",
+      "slug": "char_1001_amiya2_sale_16",
+      "charId": "char_002_amiya",
+      "tmplId": "char_1001_amiya2",
+      "name": "于万千宇宙之中",
+      "group": "忒斯特收藏/XVIII",
+      "dynIllustId": "dyn_illust_char_1001_amiya2_sale#16",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true,
+      "variants": [
+        {
+          "skinId": "char_1001_amiya2@sale#16^sp_dyn",
+          "slug": "char_1001_amiya2_sale_16^sp_dyn",
+          "label": "sp_dyn",
+          "inArkpedia": true
+        }
+      ]
+    },
+    {
+      "skinId": "char_1012_skadi2@boc#4",
+      "slug": "char_1012_skadi2_boc_4",
+      "charId": "char_1012_skadi2",
+      "name": "升华",
+      "group": "斗争血脉/IV",
+      "dynIllustId": "dyn_illust_char_1012_skadi2_boc#4",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1012_skadi2@iteration#2",
+      "slug": "char_1012_skadi2_iteration_2",
+      "charId": "char_1012_skadi2",
+      "name": "红女爵",
+      "group": "命途迭代/II",
+      "dynIllustId": "dyn_illust_char_1012_skadi2_iteration#2",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1012_skadi2#2",
+      "slug": "char_1012_skadi2_2",
+      "charId": "char_1012_skadi2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1012_skadi2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1013_chen2@boc#6",
+      "slug": "char_1013_chen2_boc_6",
+      "charId": "char_1013_chen2",
+      "name": "万重山",
+      "group": "斗争血脉/VI",
+      "dynIllustId": "dyn_illust_char_1013_chen2_boc#6",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1013_chen2@summer#20",
+      "slug": "char_1013_chen2_summer_20",
+      "charId": "char_1013_chen2",
+      "name": "悠然假日 HD79",
+      "group": "珊瑚海岸/XX",
+      "dynIllustId": "dyn_illust_char_1013_chen2_summer#20",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1013_chen2#2",
+      "slug": "char_1013_chen2_2",
+      "charId": "char_1013_chen2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1013_chen2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1014_nearl2@epoque#17",
+      "slug": "char_1014_nearl2_epoque_17",
+      "charId": "char_1014_nearl2",
+      "name": "复现荣光",
+      "group": "时代/XVII",
+      "dynIllustId": "dyn_illust_char_1014_nearl2_epoque#17",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1014_nearl2#2",
+      "slug": "char_1014_nearl2_2",
+      "charId": "char_1014_nearl2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1014_nearl2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1015_aglna2#2",
+      "slug": "char_1015_aglna2_2",
+      "charId": "char_1015_aglna2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1015_aglna2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1016_agoat2@epoque#34",
+      "slug": "char_1016_agoat2_epoque_34",
+      "charId": "char_1016_agoat2",
+      "name": "远行前的野餐",
+      "group": "时代/XXXIV",
+      "dynIllustId": "dyn_illust_char_1016_agoat2_epoque#34",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1016_agoat2@epoque#57",
+      "slug": "char_1016_agoat2_epoque_57",
+      "charId": "char_1016_agoat2",
+      "name": "后来的故事",
+      "group": "时代/LVII",
+      "dynIllustId": "dyn_illust_char_1016_agoat2_epoque#57",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1016_agoat2#2",
+      "slug": "char_1016_agoat2_2",
+      "charId": "char_1016_agoat2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1016_agoat2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1019_siege2@epoque#50",
+      "slug": "char_1019_siege2_epoque_50",
+      "charId": "char_1019_siege2",
+      "name": "光耀之途",
+      "group": "时代/XLIX",
+      "dynIllustId": "dyn_illust_char_1019_siege2_epoque#50",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1020_reed2@epoque#30",
+      "slug": "char_1020_reed2_epoque_30",
+      "charId": "char_1020_reed2",
+      "name": "博物",
+      "group": "时代/XXX",
+      "dynIllustId": "dyn_illust_char_1020_reed2_epoque#30",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1020_reed2@summer#17",
+      "slug": "char_1020_reed2_summer_17",
+      "charId": "char_1020_reed2",
+      "name": "夏卉 FA075",
+      "group": "珊瑚海岸/XVII",
+      "dynIllustId": "dyn_illust_char_1020_reed2_summer#17",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1023_ghost2@boc#6",
+      "slug": "char_1023_ghost2_boc_6",
+      "charId": "char_1023_ghost2",
+      "name": "生而为一",
+      "group": "斗争血脉/VI",
+      "dynIllustId": "dyn_illust_char_1023_ghost2_boc#6",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1023_ghost2#2",
+      "slug": "char_1023_ghost2_2",
+      "charId": "char_1023_ghost2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1023_ghost2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1026_gvial2@summer#12",
+      "slug": "char_1026_gvial2_summer_12",
+      "charId": "char_1026_gvial2",
+      "name": "悠然假日 HD26",
+      "group": "珊瑚海岸/XII",
+      "dynIllustId": "dyn_illust_char_1026_gvial2_summer#12",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1026_gvial2#2",
+      "slug": "char_1026_gvial2_2",
+      "charId": "char_1026_gvial2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1026_gvial2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1028_texas2@epoque#36",
+      "slug": "char_1028_texas2_epoque_36",
+      "charId": "char_1028_texas2",
+      "name": "幽兰秘辛",
+      "group": "时代/XXXVI",
+      "dynIllustId": "dyn_illust_char_1028_texas2_epoque#36",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1028_texas2@iteration#1",
+      "slug": "char_1028_texas2_iteration_1",
+      "charId": "char_1028_texas2",
+      "name": "破翼者",
+      "group": "命途迭代",
+      "dynIllustId": "dyn_illust_char_1028_texas2_iteration#1",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1028_texas2#2",
+      "slug": "char_1028_texas2_2",
+      "charId": "char_1028_texas2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1028_texas2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1032_excu2@sale#12",
+      "slug": "char_1032_excu2_sale_12",
+      "charId": "char_1032_excu2",
+      "name": "众志归一",
+      "group": "忒斯特收藏/XIII",
+      "dynIllustId": "dyn_illust_char_1032_excu2_sale#12",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1035_wisdel@sale#14",
+      "slug": "char_1035_wisdel_sale_14",
+      "charId": "char_1035_wisdel",
+      "name": "超新星",
+      "group": "忒斯特收藏/XV",
+      "dynIllustId": "dyn_illust_char_1035_wisdel_sale#14",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1035_wisdel#2",
+      "slug": "char_1035_wisdel_2",
+      "charId": "char_1035_wisdel",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1035_wisdel_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1037_amiya3@sale#13",
+      "slug": "char_1037_amiya3_sale_13",
+      "charId": "char_002_amiya",
+      "tmplId": "char_1037_amiya3",
+      "name": "寰宇独奏",
+      "group": "忒斯特收藏/XIV",
+      "dynIllustId": "dyn_illust_char_1037_amiya3_sale#13",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1038_whitw2@sale#15",
+      "slug": "char_1038_whitw2_sale_15",
+      "charId": "char_1038_whitw2",
+      "name": "无序的谦卑",
+      "group": "忒斯特收藏/XVII",
+      "dynIllustId": "dyn_illust_char_1038_whitw2_sale#15",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1038_whitw2#2",
+      "slug": "char_1038_whitw2_2",
+      "charId": "char_1038_whitw2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1038_whitw2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1039_thorn2@marthe#9",
+      "slug": "char_1039_thorn2_marthe_9",
+      "charId": "char_1039_thorn2",
+      "name": "无际之帆",
+      "group": "玛尔特/IX",
+      "dynIllustId": "dyn_illust_char_1039_thorn2_marthe#9",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1041_angel2@iteration#6",
+      "slug": "char_1041_angel2_iteration_6",
+      "charId": "char_1041_angel2",
+      "name": "寻翼之歌",
+      "group": "命途迭代/VI",
+      "dynIllustId": "dyn_illust_char_1041_angel2_iteration#6",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true,
+      "variants": [
+        {
+          "skinId": "char_1041_angel2@iteration#6^sp_dyn",
+          "slug": "char_1041_angel2_iteration_6^sp_dyn",
+          "label": "sp_dyn",
+          "inArkpedia": true
+        }
+      ]
+    },
+    {
+      "skinId": "char_1041_angel2#2",
+      "slug": "char_1041_angel2_2",
+      "charId": "char_1041_angel2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1041_angel2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1042_phatm2@sightseer#4",
+      "slug": "char_1042_phatm2_sightseer_4",
+      "charId": "char_1042_phatm2",
+      "name": "真我自扼",
+      "group": "错位巡礼/IV",
+      "dynIllustId": "dyn_illust_char_1042_phatm2_sightseer#4",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1044_hsgma2@whirlwind#11",
+      "slug": "char_1044_hsgma2_whirlwind_11",
+      "charId": "char_1044_hsgma2",
+      "name": "一闪极意",
+      "group": "0011/飙系列/XI",
+      "dynIllustId": "dyn_illust_char_1044_hsgma2_whirlwind#11",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1044_hsgma2#2",
+      "slug": "char_1044_hsgma2_2",
+      "charId": "char_1044_hsgma2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1044_hsgma2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1045_svash2@sale#20",
+      "slug": "char_1045_svash2_sale_20",
+      "charId": "char_1045_svash2",
+      "name": "雪覆伦城",
+      "group": "忒斯特收藏/XXII",
+      "dynIllustId": "dyn_illust_char_1045_svash2_sale#20",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true,
+      "variants": [
+        {
+          "skinId": "char_1045_svash2@sale#20^sp_dyn",
+          "slug": "char_1045_svash2_sale_20^sp_dyn",
+          "label": "sp_dyn",
+          "inArkpedia": true
+        }
+      ]
+    },
+    {
+      "skinId": "char_1045_svash2#2",
+      "slug": "char_1045_svash2_2",
+      "charId": "char_1045_svash2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1045_svash2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1046_sbell2@ambienceSynesthesia#8",
+      "slug": "char_1046_sbell2_ambienceSynesthesia_8",
+      "charId": "char_1046_sbell2",
+      "name": "曙光祝颂",
+      "group": "音律联觉/IX",
+      "dynIllustId": "dyn_illust_char_1046_sbell2_ambienceSynesthesia#8",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_1052_kalts2#2",
+      "slug": "char_1052_kalts2_2",
+      "charId": "char_1052_kalts2",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_1052_kalts2_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_113_cqbw@epoque#7",
+      "slug": "char_113_cqbw_epoque_7",
+      "charId": "char_113_cqbw",
+      "name": "恍惚",
+      "group": "时代/VII",
+      "dynIllustId": "dyn_illust_char_113_cqbw_epoque#7",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_113_cqbw#2",
+      "slug": "char_113_cqbw_2",
+      "charId": "char_113_cqbw",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_113_cqbw_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_124_kroos@sale#14",
+      "slug": "char_124_kroos_sale_14",
+      "charId": "char_124_kroos",
+      "name": "星月漂流记",
+      "group": "忒斯特收藏/XV",
+      "dynIllustId": "dyn_illust_char_124_kroos_sale#14",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true,
+      "variants": [
+        {
+          "skinId": "char_124_kroos@sale#14^sp_dyn",
+          "slug": "char_124_kroos_sale_14^sp_dyn",
+          "label": "sp_dyn",
+          "inArkpedia": true
+        }
+      ]
+    },
+    {
+      "skinId": "char_172_svrash@ambienceSynesthesia#4",
+      "slug": "char_172_svrash_ambienceSynesthesia_4",
+      "charId": "char_172_svrash",
+      "name": "不融冰",
+      "group": "音律联觉/IV",
+      "dynIllustId": "dyn_illust_char_172_svrash_ambienceSynesthesia#4",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_179_cgbird@sightseer#1",
+      "slug": "char_179_cgbird_sightseer_1",
+      "charId": "char_179_cgbird",
+      "name": "流辉",
+      "group": "错位巡礼/I",
+      "dynIllustId": "dyn_illust_char_179_cgbird_sightseer#1",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2014_nian@cfa#1",
+      "slug": "char_2014_nian_cfa_1",
+      "charId": "char_2014_nian",
+      "name": "霹雳导演",
+      "group": "中国电影资料馆",
+      "dynIllustId": "dyn_illust_char_2014_nian_cfa#1",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2014_nian@nian#4",
+      "slug": "char_2014_nian_nian_4",
+      "charId": "char_2014_nian",
+      "name": "乐逍遥",
+      "group": "0011制造/III",
+      "dynIllustId": "dyn_illust_char_2014_nian_nian#4",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2014_nian#2",
+      "slug": "char_2014_nian_2",
+      "charId": "char_2014_nian",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_2014_nian_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2015_dusk@nian#12",
+      "slug": "char_2015_dusk_nian_12",
+      "charId": "char_2015_dusk",
+      "name": "青玉砚",
+      "group": "0011制造/XII",
+      "dynIllustId": "dyn_illust_char_2015_dusk_nian#12",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2015_dusk@nian#7",
+      "slug": "char_2015_dusk_nian_7",
+      "charId": "char_2015_dusk",
+      "name": "染尘烟",
+      "group": "0011制造/VI",
+      "dynIllustId": "dyn_illust_char_2015_dusk_nian#7",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2015_dusk#2",
+      "slug": "char_2015_dusk_2",
+      "charId": "char_2015_dusk",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_2015_dusk_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_202_demkni@ambienceSynesthesia#7",
+      "slug": "char_202_demkni_ambienceSynesthesia_7",
+      "charId": "char_202_demkni",
+      "name": "黑白冷峻",
+      "group": "音律联觉/VIII",
+      "dynIllustId": "dyn_illust_char_202_demkni_ambienceSynesthesia#7",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2023_ling@ncg#1",
+      "slug": "char_2023_ling_ncg_1",
+      "charId": "char_2023_ling",
+      "name": "崖高梦远",
+      "group": "国家地理",
+      "dynIllustId": "dyn_illust_char_2023_ling_ncg#1",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2023_ling@nian#12",
+      "slug": "char_2023_ling_nian_12",
+      "charId": "char_2023_ling",
+      "name": "方遒卷",
+      "group": "0011制造/XII",
+      "dynIllustId": "dyn_illust_char_2023_ling_nian#12",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2023_ling@nian#9",
+      "slug": "char_2023_ling_nian_9",
+      "charId": "char_2023_ling",
+      "name": "濯缨",
+      "group": "0011制造/VIII",
+      "dynIllustId": "dyn_illust_char_2023_ling_nian#9",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2023_ling#2",
+      "slug": "char_2023_ling_2",
+      "charId": "char_2023_ling",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_2023_ling_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2024_chyue@cfa#1",
+      "slug": "char_2024_chyue_cfa_1",
+      "charId": "char_2024_chyue",
+      "name": "全能演员",
+      "group": "中国电影资料馆",
+      "dynIllustId": "dyn_illust_char_2024_chyue_cfa#1",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2024_chyue@nian#10",
+      "slug": "char_2024_chyue_nian_10",
+      "charId": "char_2024_chyue",
+      "name": "何处栖",
+      "group": "0011制造/IX",
+      "dynIllustId": "dyn_illust_char_2024_chyue_nian#10",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2024_chyue#2",
+      "slug": "char_2024_chyue_2",
+      "charId": "char_2024_chyue",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_2024_chyue_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2025_shu@nian#11",
+      "slug": "char_2025_shu_nian_11",
+      "charId": "char_2025_shu",
+      "name": "春日宴",
+      "group": "0011制造/XI",
+      "dynIllustId": "dyn_illust_char_2025_shu_nian#11",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2025_shu@nlc#1",
+      "slug": "char_2025_shu_nlc_1",
+      "charId": "char_2025_shu",
+      "name": "源远流长",
+      "group": "国家图书馆",
+      "dynIllustId": "dyn_illust_char_2025_shu_nlc#1",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2025_shu#2",
+      "slug": "char_2025_shu_2",
+      "charId": "char_2025_shu",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_2025_shu_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2026_yu@nian#12",
+      "slug": "char_2026_yu_nian_12",
+      "charId": "char_2026_yu",
+      "name": "愿清晓",
+      "group": "0011制造/XII",
+      "dynIllustId": "dyn_illust_char_2026_yu_nian#12",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2026_yu#2",
+      "slug": "char_2026_yu_2",
+      "charId": "char_2026_yu",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_2026_yu_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_2027_wang#2",
+      "slug": "char_2027_wang_2",
+      "charId": "char_2027_wang",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_2027_wang_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_245_cello@sale#12",
+      "slug": "char_245_cello_sale_12",
+      "charId": "char_245_cello",
+      "name": "无我唯识",
+      "group": "忒斯特收藏/XIII",
+      "dynIllustId": "dyn_illust_char_245_cello_sale#12",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_245_cello#2",
+      "slug": "char_245_cello_2",
+      "charId": "char_245_cello",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_245_cello_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_249_mlyss@ambienceSynesthesia#6",
+      "slug": "char_249_mlyss_ambienceSynesthesia_6",
+      "charId": "char_249_mlyss",
+      "name": "漫步于黄金之梦",
+      "group": "音律联觉/VI",
+      "dynIllustId": "dyn_illust_char_249_mlyss_ambienceSynesthesia#6",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_249_mlyss@boc#8",
+      "slug": "char_249_mlyss_boc_8",
+      "charId": "char_249_mlyss",
+      "name": "新枝",
+      "group": "斗争血脉/VIII",
+      "dynIllustId": "dyn_illust_char_249_mlyss_boc#8",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_249_mlyss#2",
+      "slug": "char_249_mlyss_2",
+      "charId": "char_249_mlyss",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_249_mlyss_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_250_phatom@sale#4",
+      "slug": "char_250_phatom_sale_4",
+      "charId": "char_250_phatom",
+      "name": "焦点",
+      "group": "忒斯特收藏/V",
+      "dynIllustId": "dyn_illust_char_250_phatom_sale#4",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_322_lmlee@witch#3",
+      "slug": "char_322_lmlee_witch_3",
+      "charId": "char_322_lmlee",
+      "name": "手到牌来",
+      "group": "巫异盛宴/III",
+      "dynIllustId": "dyn_illust_char_322_lmlee_witch#3",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_332_archet@sale#14",
+      "slug": "char_332_archet_sale_14",
+      "charId": "char_332_archet",
+      "name": "至虔者荣光",
+      "group": "忒斯特收藏/XV",
+      "dynIllustId": "dyn_illust_char_332_archet_sale#14",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_350_surtr@ambienceSynesthesia#6",
+      "slug": "char_350_surtr_ambienceSynesthesia_6",
+      "charId": "char_350_surtr",
+      "name": "超然序曲",
+      "group": "音律联觉/VII",
+      "dynIllustId": "dyn_illust_char_350_surtr_ambienceSynesthesia#6",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_350_surtr@summer#9",
+      "slug": "char_350_surtr_summer_9",
+      "charId": "char_350_surtr",
+      "name": "缤纷奇境 CW03",
+      "group": "珊瑚海岸/IX",
+      "dynIllustId": "dyn_illust_char_350_surtr_summer#9",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_377_gdglow@summer#12",
+      "slug": "char_377_gdglow_summer_12",
+      "charId": "char_377_gdglow",
+      "name": "夏卉 FA394",
+      "group": "珊瑚海岸/XII",
+      "dynIllustId": "dyn_illust_char_377_gdglow_summer#12",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_391_rosmon@epoque#17",
+      "slug": "char_391_rosmon_epoque_17",
+      "charId": "char_391_rosmon",
+      "name": "拥抱新生",
+      "group": "时代/XVII",
+      "dynIllustId": "dyn_illust_char_391_rosmon_epoque#17",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_391_rosmon@sale#16",
+      "slug": "char_391_rosmon_sale_16",
+      "charId": "char_391_rosmon",
+      "name": "轻盈一梦",
+      "group": "忒斯特收藏/XVIII",
+      "dynIllustId": "dyn_illust_char_391_rosmon_sale#16",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_391_rosmon#2",
+      "slug": "char_391_rosmon_2",
+      "charId": "char_391_rosmon",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_391_rosmon_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4010_etlchi@winter#5",
+      "slug": "char_4010_etlchi_winter_5",
+      "charId": "char_4010_etlchi",
+      "name": "耀目之蓝",
+      "group": "寒武纪/V",
+      "dynIllustId": "dyn_illust_char_4010_etlchi_winter#5",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4055_bgsnow@wild#7",
+      "slug": "char_4055_bgsnow_wild_7",
+      "charId": "char_4055_bgsnow",
+      "name": "字句中的雪原",
+      "group": "生命之地/VII",
+      "dynIllustId": "dyn_illust_char_4055_bgsnow_wild#7",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4058_pepe@sightseer#2",
+      "slug": "char_4058_pepe_sightseer_2",
+      "charId": "char_4058_pepe",
+      "name": "星移",
+      "group": "错位巡礼/II",
+      "dynIllustId": "dyn_illust_char_4058_pepe_sightseer#2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4058_pepe#2",
+      "slug": "char_4058_pepe_2",
+      "charId": "char_4058_pepe",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_4058_pepe_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4064_mlynar@epoque#28",
+      "slug": "char_4064_mlynar_epoque_28",
+      "charId": "char_4064_mlynar",
+      "name": "远路",
+      "group": "时代/XXVIII",
+      "dynIllustId": "dyn_illust_char_4064_mlynar_epoque#28",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4080_lin@nian#10",
+      "slug": "char_4080_lin_nian_10",
+      "charId": "char_4080_lin",
+      "name": "列瑶台",
+      "group": "0011制造/IX",
+      "dynIllustId": "dyn_illust_char_4080_lin_nian#10",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4080_lin@summer#19",
+      "slug": "char_4080_lin_summer_19",
+      "charId": "char_4080_lin",
+      "name": "夏卉 FA137",
+      "group": "珊瑚海岸/XIX",
+      "dynIllustId": "dyn_illust_char_4080_lin_summer#19",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4087_ines@ambienceSynesthesia#5",
+      "slug": "char_4087_ines_ambienceSynesthesia_5",
+      "charId": "char_4087_ines",
+      "name": "蝶舞华章",
+      "group": "音律联觉/V",
+      "dynIllustId": "dyn_illust_char_4087_ines_ambienceSynesthesia#5",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4087_ines@boc#8",
+      "slug": "char_4087_ines_boc_8",
+      "charId": "char_4087_ines",
+      "name": "燃烧天穹下",
+      "group": "斗争血脉/VIII",
+      "dynIllustId": "dyn_illust_char_4087_ines_boc#8",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4098_vvana@epoque#59",
+      "slug": "char_4098_vvana_epoque_59",
+      "charId": "char_4098_vvana",
+      "name": "还愿礼",
+      "group": "时代/LIX",
+      "dynIllustId": "dyn_illust_char_4098_vvana_epoque#59",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": false
+    },
+    {
+      "skinId": "char_4116_blkkgt@witch#5",
+      "slug": "char_4116_blkkgt_witch_5",
+      "charId": "char_4116_blkkgt",
+      "name": "暗月的影子",
+      "group": "巫异盛宴/V",
+      "dynIllustId": "dyn_illust_char_4116_blkkgt_witch#5",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4121_zuole@nian#11",
+      "slug": "char_4121_zuole_nian_11",
+      "charId": "char_4121_zuole",
+      "name": "少年游",
+      "group": "0011制造/XI",
+      "dynIllustId": "dyn_illust_char_4121_zuole_nian#11",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4132_ascln@iteration#4",
+      "slug": "char_4132_ascln_iteration_4",
+      "charId": "char_4132_ascln",
+      "name": "趋光之暗",
+      "group": "命途迭代/IV",
+      "dynIllustId": "dyn_illust_char_4132_ascln_iteration#4",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4133_logos@ambienceSynesthesia#6",
+      "slug": "char_4133_logos_ambienceSynesthesia_6",
+      "charId": "char_4133_logos",
+      "name": "辉煌的静谧",
+      "group": "音律联觉/VI",
+      "dynIllustId": "dyn_illust_char_4133_logos_ambienceSynesthesia#6",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4133_logos@sale#21",
+      "slug": "char_4133_logos_sale_21",
+      "charId": "char_4133_logos",
+      "name": "栖玄羽",
+      "group": "忒斯特收藏/XXIII",
+      "dynIllustId": "dyn_illust_char_4133_logos_sale#21",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4134_cetsyr@epoque#50",
+      "slug": "char_4134_cetsyr_epoque_50",
+      "charId": "char_4134_cetsyr",
+      "name": "追悼",
+      "group": "时代/XLIX",
+      "dynIllustId": "dyn_illust_char_4134_cetsyr_epoque#50",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4179_monstr@boc#11",
+      "slug": "char_4179_monstr_boc_11",
+      "charId": "char_4179_monstr",
+      "name": "锋锐",
+      "group": "斗争血脉/XI",
+      "dynIllustId": "dyn_illust_char_4179_monstr_boc#11",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4202_haruka@iteration#6",
+      "slug": "char_4202_haruka_iteration_6",
+      "charId": "char_4202_haruka",
+      "name": "常世之幻",
+      "group": "命途迭代/VI",
+      "dynIllustId": "dyn_illust_char_4202_haruka_iteration#6",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_4247_oxi#2",
+      "slug": "char_4247_oxi_2",
+      "charId": "char_4247_oxi",
+      "name": "精英二",
+      "group": "默认服装",
+      "dynIllustId": "dyn_illust_char_4247_oxi_2",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_437_mizuki@sale#7",
+      "slug": "char_437_mizuki_sale_7",
+      "charId": "char_437_mizuki",
+      "name": "夏日餮宴",
+      "group": "忒斯特收藏/VIII",
+      "dynIllustId": "dyn_illust_char_437_mizuki_sale#7",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_450_necras@summer#20",
+      "slug": "char_450_necras_summer_20",
+      "charId": "char_450_necras",
+      "name": "夏卉 FA161",
+      "group": "珊瑚海岸/XX",
+      "dynIllustId": "dyn_illust_char_450_necras_summer#20",
+      "hasEntrance": false,
+      "hasSkinVoice": false,
+      "inArkpedia": true
+    },
+    {
+      "skinId": "char_472_pasngr@epoque#17",
+      "slug": "char_472_pasngr_epoque_17",
+      "charId": "char_472_pasngr",
+      "name": "今昔须臾之梦",
+      "group": "时代/XVII",
+      "dynIllustId": "dyn_illust_char_472_pasngr_epoque#17",
+      "hasEntrance": true,
+      "hasSkinVoice": true,
+      "inArkpedia": true
+    }
+  ]
+}

@@ -9,6 +9,7 @@
 ## 1. 原则与约束
 
 - **源码归档**：Git 跟踪源码、制作规范及发布版示例（`wallpaper-engine/char_2025_shu_nlc_1/`、`wallpaper-engine/char_1001_amiya2_sale_16/`）；其余游戏素材（`assets/`）、视频（`videos/`）、本地成品工程与 ZIP 留在本地。克隆源码后按需填充 `assets/`，并按 Spine Runtimes 许可准备 `vendor/spine-3.8/spine-webgl.js`。
+- **测试边界与仓库清洁**：**不要将测试脚本/测试产物上传至 Git 仓库**。测试范围仅限本次新生成的交付物（如新导出的壁纸工程）及本次新增/修改的代码；对仓库中已实现且未改动的既有代码，不再重复测试（已在本地推送前完成验证）。
 - **许可边界**：仅参考 `arkpedia/arkpedia-l2d-assets`（MIT）的数据规范与公开设计思路；**严禁复制**无开源许可仓库（如 `arkpedia/arkpedia`）或 GPL 仓库（如 `Halyul/aklive2d`）的源码，所有渲染器与交互代码均须独立实现。
 - **工程保护**：未得到明确要求时，**不要覆盖** `wallpaper-engine/` 下已有成品工程；新特性或试验版应使用 `--out <新目录> --title "<新标题>"` 独立导出。
 - **环境与依赖**：
@@ -21,14 +22,32 @@
 
 制作一套完整的新壁纸（含缺失素材补全、语音字幕、取景验收与打包交付），按以下 **6 个阶段**依次执行：
 
-### 阶段一：导出基础动态立绘
-1. 查询可用角色与皮肤：
+### 阶段一：干员编号查询与导出基础动态立绘
+
+#### 干员编号标准查询规范
+当用户仅提供干员中文名、英文名/代号或时装名（未给出 `charId`/`skinId`）时，**必须按以下固定流程查询，禁止凭记忆猜测编号或盲目联网检索**：
+1. **离线瞬时查询本地索引**（[`data/operator-index.json`](data/operator-index.json)，覆盖全部可获取干员、升变形态、异格关联与游戏内动态立绘元数据）：
+   ```bash
+   node scripts/lookup-operator.mjs "<干员名|英文名|时装名|ID>"
+   # 需要结构化结果供脚本或 Agent 解析时加 --json：
+   node scripts/lookup-operator.mjs --json "<名称>"
+   ```
+   - **匹配优先级**：① 精确 `skinId`/`slug`/`dynIllustId` → ② 精确 `charId`/干员中文名/英文名（忽略重音与撇号，如 `wisadel`→`Wiš'adel`、`mlynar`→`Młynar`）及「干员名+职业」升变查询（如 `阿米娅 近卫`）→ ③ 精确动态时装名（如 `源远流长`）→ ④ 模糊子串匹配。
+   - **升变形态自动聚合**：查基础干员（如 `阿米娅` / `char_002_amiya`）时，自动列出并归集 `char_1001_amiya2`（近卫）、`char_1037_amiya3`（医疗）的动态时装；若需仅查单一形态，使用 `阿米娅 近卫` 或对应 `tmplId`。
+   - **异格干员联动提示**：查本体干员（如 `W`、`斯卡蒂`、`陈`）时自动提示关联异格（如 `维什戴尔`、`浊心斯卡蒂`、`假日威龙陈`）及其动态立绘数量；若仅本体无动态立绘而异格有，向用户确认或明确区分。
+   - **新实装回退**：若本地索引未命中或怀疑上游新增了动态时装，先执行 `node scripts/lookup-operator.mjs --refresh`（从 `Kengxxiao/ArknightsGameData` 与 `arkpedia-l2d-assets` 重建 `data/operator-index.json`）后再查。
+   - **收录状态判别**：输出标记 `[arkpedia]` 表示可直接用 `export-model.mjs` 导出；标记 `[仅官方CDN]` 表示游戏内已有动态立绘但尚未收录进当前 `arkpedia-l2d-assets` commit。
+
+#### 导出基础动态立绘
+1. 列出或按中文名/英文名/时装名/ID 筛选可用模型：
    ```bash
    node scripts/export-model.mjs --list [关键词]
    ```
-2. 导出单个时装或某角色全部动态时装（自动校验 SHA-256 并登记 `assets/catalog.json`）：
+2. 导出单个时装或某干员全部动态时装（支持直接传干员名、时装名或 `charId`/`skinId`，自动校验 SHA-256 并登记 `assets/catalog.json`）：
    ```bash
    node scripts/export-model.mjs char_249_mlyss@ambienceSynesthesia#6
+   node scripts/export-model.mjs 源远流长
+   node scripts/export-model.mjs --char 黍
    node scripts/export-model.mjs --char char_2025_shu
    ```
 3. 跳过已知素材存在上游缺陷的皮肤（如 `char_2015_dusk_2`《墨龙出卷》）。
@@ -81,8 +100,8 @@ node scripts/export-wallpaper.mjs char_2025_shu_nlc_1 --out char_2025_shu_nlc_1_
   node scripts/export-video.mjs <slug> [--width 3840 --height 2160 --fps 60 --loops 1]
   ```
 
-### 阶段六：自动化验收清单（交付前必检）
-使用无头 Chromium 直接通过 **`file://`** 协议打开导出目录的 `index.html`（16:10 视口，如 `1280×800`）验证：
+### 阶段六：自动化验收清单（仅对本次交付物与新增/改动代码执行）
+使用无头 Chromium 直接通过 **`file://`** 协议打开本次新导出的目录 `index.html`（16:10 视口，如 `1280×800`）验证（不重复测试未改动的既有代码，临时验证脚本不提交至仓库）：
 1. **零报错**：控制台 `error` 与 `pageerror` 为 `0`，无 `file://` CORS 或贴图加载异常。
 2. **构图与渲染**：16:10 下人物主体、背景覆盖、3D 蒙皮自遮挡与图层前后关系与参考图一致。
 3. **互动状态机**：点击触发 `Interact`，播放 `Interact`/`Special` 期间无视后续点击，结束后回到 `Idle`。
@@ -166,7 +185,10 @@ node scripts/export-wallpaper.mjs char_2025_shu_nlc_1 --out char_2025_shu_nlc_1_
 ## 5. 目录结构
 
 - `AGENTS.md`：项目全流程规范、壁纸制作标准与官方 CDN 解包复用手册
-- `scripts/export-model.mjs`：从 `arkpedia-l2d-assets` 下载、校验并导出基础模型资源的 CLI
+- `data/operator-index.json`：离线干员编号、升变/异格关系与动态立绘元数据索引（可通过 `npm run update-index` 刷新）
+- `scripts/lib/operator-index.mjs`：干员与动态时装统一索引构建与分级查询核心模块
+- `scripts/lookup-operator.mjs`：干员编号与动态时装查询 CLI（支持中英文名/时装名/ID、`--json`、`--dyn-only`、`--refresh`）
+- `scripts/export-model.mjs`：从 `arkpedia-l2d-assets` 下载、校验并导出基础模型资源的 CLI（已接入中文名/时装名解析）
 - `scripts/extract-shu-waterwheel.py`：从官方 CDN 下载、LZ4AK 解包并补全 `char_2025_shu_nlc_1` 3D 水车的脚本
 - `scripts/extract-voices.py`：干员语音（中文普通话/方言/日语）与台词字幕提取脚本
 - `scripts/export-video.mjs`：无头 Chromium WebGL2 + ffmpeg 60fps Idle MP4 视频导出工具
