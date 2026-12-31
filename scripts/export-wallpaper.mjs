@@ -99,8 +99,10 @@ async function buildWallpaperAppJS() {
   const files = [
     path.join(ROOT, 'web/src/shaderManager.js'),
     path.join(ROOT, 'web/src/layerRenderer.js'),
+    path.join(ROOT, 'web/src/skinnedRenderer.js'),
     path.join(ROOT, 'web/src/particleSim.js'),
     path.join(ROOT, 'web/src/particleRenderer.js'),
+    path.join(ROOT, 'web/src/voiceManager.js'),
     path.join(ROOT, 'web/src/engine.js'),
   ];
 
@@ -214,8 +216,10 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
     }
   }
 
-  // 3. Layers & Particles
+  // 3. Layers, 3D Skinned Meshes & Particles
   this.layersData = pack.layers || null;
+  this.skinnedData = pack.skinnedMeshes || null;
+  this.skinnedTextures = [];
   this.particleWorld = null;
   this.layerTextures = [];
 
@@ -238,6 +242,20 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
       })
     );
     this.layerTextures = texArray;
+
+    if (this.skinnedData && this.skinnedData.textures && this.skinnedData.textures.length) {
+      const skinnedTexArray = new Array(this.skinnedData.textures.length);
+      await Promise.all(
+        this.skinnedData.textures.map(async (td, idx) => {
+          const b64 = pack.textures[td.file];
+          if (!b64) return;
+          const img = await decodeEmbeddedWebP(b64);
+          skinnedTexArray[idx] = createLayerTexture(gl, img, td.wrap || ['repeat', 'repeat']);
+          if (typeof img.close === 'function') img.close();
+        })
+      );
+      this.skinnedTextures = skinnedTexArray;
+    }
 
     if (particlesDoc) {
       this.particleWorld = new ParticleWorld(particlesDoc, 249);
@@ -299,6 +317,8 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
   let state = pack.entrance ? 'Entrance' : pack.model.animations.Start ? 'Start' : 'Idle';
   let idleElapsed = 0;
   let nextSpecialDelay = rollSpecialDelay();
+  const voiceMgr = pack.voices ? new VoiceManager(pack.voices, { specialDelay: nextSpecialDelay }) : null;
+  window.__WALLPAPER_VOICE__ = voiceMgr;
 
   function rollSpecialDelay() {
     if (!pack.actions.Special.length) return null;
@@ -414,6 +434,18 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
       }
       if (props.showeffects) settings.showEffects = Boolean(props.showeffects.value);
       if (props.showparticles) settings.showParticles = Boolean(props.showparticles.value);
+      if (voiceMgr) {
+        const vp = {};
+        if (props.voicelang) vp.lang = props.voicelang.value;
+        if (props.voicevolume) vp.volume = Number(props.voicevolume.value) / 100;
+        if (props.showsubtitle) vp.showSubtitle = Boolean(props.showsubtitle.value);
+        if (props.idlevoiceenabled) vp.idleEnabled = Boolean(props.idlevoiceenabled.value);
+        if (props.idlevoiceinterval) vp.idleInterval = Number(props.idlevoiceinterval.value);
+        if (props.idlevoicejitter) vp.idleJitter = Number(props.idlevoicejitter.value);
+        if (props.birthday !== undefined) vp.birthday = props.birthday.value;
+        if (props.anniversary !== undefined) vp.anniversary = props.anniversary.value;
+        if (Object.keys(vp).length) voiceMgr.updateSettings(vp);
+      }
       applyAllSettings();
       syncAntialias();
     },
@@ -424,6 +456,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
     },
     setPaused(isPaused) {
       settings.paused = Boolean(isPaused);
+      if (voiceMgr) voiceMgr.setPaused(settings.paused);
     },
   };
 
@@ -449,9 +482,20 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
     engine.setAnimation(clip, false);
   }
 
-  if (pack.actions.Interact.length) {
+  if (pack.actions.Interact.length || voiceMgr) {
     window.addEventListener('pointerdown', (e) => {
-      if (e.button === 0 && settings.clickInteract) triggerAction('Interact');
+      if (e.button !== 0 || !ready || settings.paused) return;
+      if (pack.actions.Interact.length) {
+        if (state !== 'Idle') return;
+        if (settings.clickInteract) {
+          triggerAction('Interact');
+          if (voiceMgr) voiceMgr.onClickInteract();
+        } else if (voiceMgr && !voiceMgr.isPlaying) {
+          voiceMgr.onClickInteract();
+        }
+      } else if (voiceMgr && state === 'Idle' && !voiceMgr.isPlaying) {
+        voiceMgr.onClickInteract();
+      }
     });
   }
 
@@ -466,6 +510,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
     idleElapsed,
     nextSpecialDelay,
     particles: (entrance || engine).particleWorld?.getTotalAlive() || 0,
+    voice: voiceMgr ? voiceMgr.getState() : null,
   });
 
   // Load pack and run custom frame loop with idle->Special timer & FPS limiter
@@ -526,6 +571,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
         const remaining = cut - entrance.animTime;
         if (step < remaining) {
           entrance.step(step);
+          if (voiceMgr) voiceMgr.tickEntrance(entrance.animTime);
           applyCamera();
           entrance.render();
           return;
@@ -543,6 +589,9 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
         if (idleElapsed >= nextSpecialDelay) {
           triggerAction('Special');
         }
+      }
+      if (voiceMgr) {
+        voiceMgr.tickIdle(dt, state === 'Idle');
       }
       engine.step(step);
       engine.render();
@@ -572,9 +621,13 @@ async function readScene(srcDir, model) {
 
   const layerDir = path.join(srcDir, path.dirname(model.layers?.file || '.'));
   let layers = null;
+  let skinnedMeshes = null;
   let particles = null;
   if (model.layers?.file) {
     layers = JSON.parse(await fs.readFile(path.join(srcDir, model.layers.file), 'utf8'));
+    if (layers.skinnedMeshes?.file) {
+      skinnedMeshes = JSON.parse(await fs.readFile(path.join(layerDir, layers.skinnedMeshes.file), 'utf8'));
+    }
     if (layers.particles?.file) {
       particles = JSON.parse(await fs.readFile(path.join(layerDir, layers.particles.file), 'utf8'));
     }
@@ -590,8 +643,9 @@ async function readScene(srcDir, model) {
   await embed(srcDir, model.textures);
   await embed(layerDir, layers?.textures);
   await embed(layerDir, layers?.effectTextures);
+  await embed(layerDir, skinnedMeshes?.textures);
   await embed(layerDir, particles?.textures);
-  return { model, atlasText, skeletonBase64, skeletonJsonText, layers, particles, textures };
+  return { model, atlasText, skeletonBase64, skeletonJsonText, layers, skinnedMeshes, particles, textures };
 }
 
 function availableActions(model, preset) {
@@ -601,12 +655,36 @@ function availableActions(model, preset) {
   };
 }
 
-async function buildModelPackJS(slug, srcDir, model) {
+async function readVoices(srcDir) {
+  const voiceJsonPath = path.join(srcDir, 'voices', 'voices.json');
+  try {
+    return JSON.parse(await fs.readFile(voiceJsonPath, 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
+async function copyVoicesDir(srcDir, outDir, voicesDoc) {
+  if (!voicesDoc) return;
+  const srcVoices = path.join(srcDir, 'voices');
+  const dstVoices = path.join(outDir, 'voices');
+  await fs.rm(dstVoices, { recursive: true, force: true });
+  await fs.cp(srcVoices, dstVoices, { recursive: true });
+  if (voicesDoc.entrance?.file) {
+    const entSrc = path.join(srcDir, voicesDoc.entrance.file);
+    const entDst = path.join(outDir, voicesDoc.entrance.file);
+    await fs.copyFile(entSrc, entDst).catch(() => {});
+  }
+}
+
+async function buildModelPackJS(slug, srcDir, model, voices = null) {
   const preset = WALLPAPER_PRESETS[slug] || {};
   const pack = {
     slug,
     ...await readScene(srcDir, model),
     entrance: model.entrance?.animations?.Start ? await readScene(srcDir, model.entrance) : undefined,
+    voices: voices || undefined,
     actions: availableActions(model, preset),
     camera: preset.camera || null,
     bg: preset.bg || [0.04, 0.06, 0.10, 1.0],
@@ -615,7 +693,7 @@ async function buildModelPackJS(slug, srcDir, model) {
   return `window.__ARKNIGHTS_MODEL_PACK__ = ${JSON.stringify(pack)};\n`;
 }
 
-function buildProjectJson(slug, model) {
+function buildProjectJson(slug, model, voices = null) {
   const preset = WALLPAPER_PRESETS[slug] || {};
   const bg = preset.bg || [0.04, 0.06, 0.10, 1.0];
   const bgStr = `${bg[0].toFixed(3)} ${bg[1].toFixed(3)} ${bg[2].toFixed(3)}`;
@@ -744,6 +822,76 @@ function buildProjectJson(slug, model) {
     delete properties.specialinterval;
     delete properties.specialjitter;
   }
+  if (voices && Array.isArray(voices.languages) && voices.languages.length) {
+    properties.voicelang = {
+      order: 20,
+      text: '干员语音语言 / Voice Language',
+      type: 'combo',
+      value: voices.defaultLang || voices.languages[0].code,
+      options: [
+        ...voices.languages.map((l) => ({ label: l.cv ? `${l.label} (CV: ${l.cv})` : l.label, value: l.code })),
+        { label: '关闭语音 / Off', value: 'off' },
+      ],
+    };
+    properties.voicevolume = {
+      order: 21,
+      condition: 'voicelang.value != "off"',
+      text: '语音音量（%） / Voice Volume',
+      type: 'slider',
+      min: 0,
+      max: 100,
+      step: 5,
+      value: 80,
+    };
+    properties.showsubtitle = {
+      order: 22,
+      condition: 'voicelang.value != "off"',
+      text: '显示左下角语音字幕 / Show Subtitle',
+      type: 'bool',
+      value: true,
+    };
+    properties.idlevoiceenabled = {
+      order: 23,
+      condition: 'voicelang.value != "off"',
+      text: '闲置自动播放语音 / Idle Voice',
+      type: 'bool',
+      value: true,
+    };
+    properties.idlevoiceinterval = {
+      order: 24,
+      condition: 'voicelang.value != "off" && idlevoiceenabled.value == true',
+      text: '闲置语音间隔(秒) / Idle Voice Delay',
+      type: 'slider',
+      min: 15,
+      max: 180,
+      step: 5,
+      value: 60,
+    };
+    properties.idlevoicejitter = {
+      order: 25,
+      condition: 'voicelang.value != "off" && idlevoiceenabled.value == true',
+      text: '闲置语音随机浮动(±秒) / Idle Voice Jitter',
+      type: 'slider',
+      min: 0,
+      max: 30,
+      step: 5,
+      value: 15,
+    };
+    properties.birthday = {
+      order: 26,
+      condition: 'voicelang.value != "off"',
+      text: '生日日期 (MM-DD，留空关闭) / Birthday',
+      type: 'textinput',
+      value: '',
+    };
+    properties.anniversary = {
+      order: 27,
+      condition: 'voicelang.value != "off"',
+      text: '周年庆典日期 (MM-DD) / Anniversary',
+      type: 'textinput',
+      value: '05-01',
+    };
+  }
   return project;
 }
 
@@ -770,19 +918,22 @@ function buildIndexHtml(title, hasBackdrop) {
 `;
 }
 
-export async function exportWallpaperProject(slug, appJS = null) {
+export async function exportWallpaperProject(slug, appJS = null, opts = {}) {
   if (slug === 'char_2015_dusk_2') {
     console.warn('跳过 char_2015_dusk_2（墨龙出卷）：素材有问题，暂不导出壁纸。');
     return null;
   }
   const srcDir = path.join(ASSETS_DIR, slug);
   const model = JSON.parse(await fs.readFile(path.join(srcDir, 'model.json'), 'utf8'));
-  const outDir = path.join(OUT_ROOT, slug);
+  const outName = opts.outName || slug;
+  const outDir = path.join(OUT_ROOT, outName);
   await fs.mkdir(outDir, { recursive: true });
 
   const bundledApp = appJS || (await buildWallpaperAppJS());
-  const modelPackJS = await buildModelPackJS(slug, srcDir, model);
-  const projectJson = buildProjectJson(slug, model);
+  const voices = await readVoices(srcDir);
+  const modelPackJS = await buildModelPackJS(slug, srcDir, model, voices);
+  const projectJson = buildProjectJson(slug, model, voices);
+  if (opts.title) projectJson.title = opts.title;
   // Only curated models include camera-matched previews and blurred backgrounds.
   const mediaDir = path.join(srcDir, 'wallpaper');
   const media = new Set(await fs.readdir(mediaDir).catch(err => {
@@ -791,9 +942,16 @@ export async function exportWallpaperProject(slug, appJS = null) {
   }));
   for (const file of ['preview.gif', 'backdrop.webp']) {
     if (media.has(file)) {
-      await fs.copyFile(path.join(mediaDir, file), path.join(outDir, file));
+      const dst = path.join(outDir, file);
+      // Preserve an existing custom preview.gif when re-exporting to a custom --out folder
+      if (file === 'preview.gif' && opts.outName) {
+        const exists = await fs.access(dst).then(() => true, () => false);
+        if (exists) continue;
+      }
+      await fs.copyFile(path.join(mediaDir, file), dst);
     }
   }
+  await copyVoicesDir(srcDir, outDir, voices);
   if (media.has('preview.gif')) projectJson.preview = 'preview.gif';
   const spineSrc = await fs.readFile(path.join(ROOT, 'vendor/spine-3.8/spine-webgl.js'));
 
@@ -813,13 +971,28 @@ export async function exportWallpaperProject(slug, appJS = null) {
 // CLI entry
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  let slugs = args;
-  if (args.length === 0 || args[0] === '--all') {
+  let outName = null;
+  let title = null;
+  const slugs = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--out' && args[i + 1]) {
+      outName = args[++i];
+    } else if (args[i] === '--title' && args[i + 1]) {
+      title = args[++i];
+    } else {
+      slugs.push(args[i]);
+    }
+  }
+  let targets = slugs;
+  if (targets.length === 0 || targets[0] === '--all') {
     const cat = JSON.parse(await fs.readFile(path.join(ASSETS_DIR, 'catalog.json'), 'utf8'));
-    slugs = cat.models.map((m) => m.slug);
+    targets = cat.models.map((m) => m.slug);
   }
   const appJS = await buildWallpaperAppJS();
-  for (const slug of slugs) {
-    await exportWallpaperProject(slug, appJS);
+  for (const slug of targets) {
+    await exportWallpaperProject(slug, appJS, {
+      outName: targets.length === 1 ? outName : null,
+      title: targets.length === 1 ? title : null,
+    });
   }
 }

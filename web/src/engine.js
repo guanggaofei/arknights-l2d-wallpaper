@@ -5,6 +5,7 @@
 
 import { ShaderManager, createLayerTexture } from './shaderManager.js';
 import { LayerRenderer } from './layerRenderer.js';
+import { SkinnedMeshRenderer } from './skinnedRenderer.js';
 import { ParticleWorld } from './particleSim.js';
 import { ParticleRenderer } from './particleRenderer.js';
 
@@ -57,7 +58,7 @@ function createOrthoMatrix(left, right, bottom, top) {
 export class L2DEngine {
   constructor(canvas, { wallpaper = false, antialias = true } = {}) {
     this.canvas = canvas;
-    const opts = { alpha: true, premultipliedAlpha: true, antialias, preserveDrawingBuffer: !wallpaper, depth: !wallpaper };
+    const opts = { alpha: true, premultipliedAlpha: true, antialias, preserveDrawingBuffer: !wallpaper, depth: true };
     const gl = canvas.getContext('webgl2', opts) || canvas.getContext('webgl', opts);
     if (!gl) throw new Error('WebGL is not supported in this browser.');
     this.gl = gl;
@@ -77,6 +78,7 @@ export class L2DEngine {
 
     this.shaderManager = new ShaderManager(gl);
     this.layerRenderer = new LayerRenderer(gl, this.shaderManager);
+    this.skinnedRenderer = new SkinnedMeshRenderer(gl, this.shaderManager);
     this.particleRenderer = new ParticleRenderer(gl, this.shaderManager);
 
     // Loaded model state
@@ -87,6 +89,8 @@ export class L2DEngine {
     this.atlasTextures = [];
     this.layersData = null;
     this.layerTextures = [];
+    this.skinnedData = null;
+    this.skinnedTextures = [];
     this.particleWorld = null;
 
     // Playback & camera state
@@ -199,8 +203,10 @@ export class L2DEngine {
       }
     }
 
-    // 3. Load layers.json & layerParticles.json + all layer textures
+    // 3. Load layers.json, skinnedMeshes.json & layerParticles.json + all layer textures
     this.layersData = null;
+    this.skinnedData = null;
+    this.skinnedTextures = [];
     this.particleWorld = null;
     this.layerTextures = [];
 
@@ -208,6 +214,13 @@ export class L2DEngine {
       report('Loading mesh & effect layers...', 50);
       const layers = await (await fetch(`${basePath}/${model.layers.file}`)).json();
       this.layersData = layers;
+
+      let skinnedDoc = null;
+      if (layers.skinnedMeshes?.file) {
+        report('Loading 3D skinned meshes...', 55);
+        skinnedDoc = await (await fetch(`${basePath}/${layers.skinnedMeshes.file}`)).json();
+        this.skinnedData = skinnedDoc;
+      }
 
       let particlesDoc = null;
       if (layers.particles?.file) {
@@ -236,6 +249,18 @@ export class L2DEngine {
         })
       );
       this.layerTextures = texArray;
+
+      if (skinnedDoc?.textures?.length) {
+        const skinnedTexArray = new Array(skinnedDoc.textures.length);
+        await Promise.all(
+          skinnedDoc.textures.map(async (td, idx) => {
+            const img = await loadImageExact(`${basePath}/${td.file}`);
+            skinnedTexArray[idx] = createLayerTexture(gl, img, td.wrap || ['repeat', 'repeat']);
+            if (typeof img.close === 'function') img.close();
+          })
+        );
+        this.skinnedTextures = skinnedTexArray;
+      }
 
       if (particlesDoc) {
         this.particleWorld = new ParticleWorld(particlesDoc, 249);
@@ -276,6 +301,7 @@ export class L2DEngine {
 
   _unloadModel() {
     this.layerRenderer.clearCache();
+    this.skinnedRenderer.clearCache();
     const gl = this.gl;
     for (const t of this.atlasTextures) {
       if (t && typeof t.dispose === 'function') t.dispose();
@@ -285,10 +311,15 @@ export class L2DEngine {
       if (t) gl.deleteTexture(t);
     }
     this.layerTextures = [];
+    for (const t of this.skinnedTextures) {
+      if (t) gl.deleteTexture(t);
+    }
+    this.skinnedTextures = [];
     this.skeleton = null;
     this.animState = null;
     this.atlas = null;
     this.layersData = null;
+    this.skinnedData = null;
     this.particleWorld = null;
   }
 
@@ -490,6 +521,10 @@ export class L2DEngine {
         if (this.showLayers && this.showEffects) {
           this.layerRenderer.draw('tilted', entry.tilted, ctx);
         }
+      } else if (entry.skinned !== undefined) {
+        if (this.showLayers && this.skinnedData) {
+          this.skinnedRenderer.drawRun(entry.skinned, this.skinnedData, this.skinnedTextures, ctx);
+        }
       } else if (entry.particles !== undefined) {
         if (this.showParticles && this.particleWorld) {
           this.particleRenderer.drawRun(entry.particles, this.particleWorld, ctx);
@@ -513,6 +548,7 @@ export class L2DEngine {
     this.stop();
     this._unloadModel();
     this.layerRenderer.dispose();
+    this.skinnedRenderer.dispose();
     this.particleRenderer.dispose();
     this.shaderManager.dispose();
   }

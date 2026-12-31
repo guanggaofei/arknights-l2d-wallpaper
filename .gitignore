@@ -1,7 +1,7 @@
-# Only track the source and documentation needed to reproduce the workflow.
+# Only track the source, documentation, and curated release example needed to reproduce the workflow.
 /*
 !/.gitignore
-!/README.md
+!/AGENTS.md
 !/package.json
 !/package-lock.json
 !/scripts/
@@ -9,6 +9,8 @@
 !/scripts/export-model.mjs
 !/scripts/export-video.mjs
 !/scripts/export-wallpaper.mjs
+!/scripts/extract-shu-waterwheel.py
+!/scripts/extract-voices.py
 !/scripts/serve.mjs
 !/web/
 /web/*
@@ -23,3 +25,9 @@
 !/web/src/particleRenderer.js
 !/web/src/particleSim.js
 !/web/src/shaderManager.js
+!/web/src/skinnedRenderer.js
+!/web/src/voiceManager.js
+!/wallpaper-engine/
+/wallpaper-engine/*
+!/wallpaper-engine/char_2025_shu_nlc_1/
+!/wallpaper-engine/char_2025_shu_nlc_1/**

@@ -74,6 +74,51 @@ void main() {
 `;
 
 // ---------------------------------------------------------------------------
+// 1b. 3D Orthographic SkinnedMesh shader (Unity v-up UVs, up to 8 rigid bones)
+// ---------------------------------------------------------------------------
+
+const SKINNED3D_VS = `
+precision highp float;
+attribute vec3 a_pos;
+attribute vec2 a_uv;
+attribute float a_bone;
+
+uniform mat4 u_mvp;
+uniform mat4 u_bones[8];
+uniform vec4 u_st;
+
+varying vec2 v_uv;
+
+void main() {
+  mat4 skin = u_bones[0];
+  for (int i = 1; i < 8; i++) {
+    if (abs(a_bone - float(i)) < 0.5) {
+      skin = u_bones[i];
+    }
+  }
+  vec4 worldPos = skin * vec4(a_pos, 1.0);
+  gl_Position = u_mvp * worldPos;
+  vec2 stUv = a_uv * u_st.xy + u_st.zw;
+  v_uv = vec2(stUv.x, 1.0 - stUv.y);
+}
+`;
+
+const SKINNED3D_FS = `
+precision highp float;
+uniform sampler2D u_tex;
+uniform vec4 u_color;
+
+varying vec2 v_uv;
+
+void main() {
+  vec4 tex = texture2D(u_tex, v_uv);
+  vec4 col = tex * u_color;
+  col.a = clamp(col.a, 0.0, 1.0);
+  gl_FragColor = col;
+}
+`;
+
+// ---------------------------------------------------------------------------
 // 2. Torappu Particle / Effect Shader (family: 'particle')
 //    Supports both effect/tilted layers and particle systems (with optional custom vertex streams).
 // ---------------------------------------------------------------------------
@@ -466,8 +511,25 @@ export class ShaderManager {
     this.blackTex = createSolidTexture(gl, 0, 0, 0, 255);
 
     this.plain = this._initPlain();
+    this.skinned3d = this._initSkinned3D();
     this.effect = this._initEffect();
     this.noise = this._initNoise();
+  }
+
+  _initSkinned3D() {
+    const gl = this.gl;
+    const prog = createProgram(gl, SKINNED3D_VS, SKINNED3D_FS);
+    return {
+      prog,
+      a_pos: gl.getAttribLocation(prog, 'a_pos'),
+      a_uv: gl.getAttribLocation(prog, 'a_uv'),
+      a_bone: gl.getAttribLocation(prog, 'a_bone'),
+      u_mvp: gl.getUniformLocation(prog, 'u_mvp'),
+      u_bones: gl.getUniformLocation(prog, 'u_bones'),
+      u_st: gl.getUniformLocation(prog, 'u_st'),
+      u_tex: gl.getUniformLocation(prog, 'u_tex'),
+      u_color: gl.getUniformLocation(prog, 'u_color'),
+    };
   }
 
   _initPlain() {
@@ -799,6 +861,7 @@ export class ShaderManager {
   dispose() {
     const gl = this.gl;
     gl.deleteProgram(this.plain.prog);
+    gl.deleteProgram(this.skinned3d.prog);
     gl.deleteProgram(this.effect.prog);
     gl.deleteProgram(this.noise.prog);
     gl.deleteTexture(this.whiteTex);
