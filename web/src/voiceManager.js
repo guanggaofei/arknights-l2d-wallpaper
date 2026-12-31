@@ -316,7 +316,10 @@ export class VoiceManager {
 
     if (this.settings.lang !== prevLang) {
       this.stop();
-      if (this.settings.lang === 'off') this._stopSfx();
+      if (this.settings.lang === 'off') {
+        this._stopSfx();
+        this._pendingSpecialDate = null;
+      }
       this._talkBag = [];
     }
 
@@ -394,6 +397,8 @@ export class VoiceManager {
         // Autoplay blocked before user gesture: replay automatically on first click
         delete this._specialDateGreeted[key];
         this._pendingSpecialDate = cat;
+      } else if (!blocked) {
+        this._pendingSpecialDate = null;
       }
     });
     return true;
@@ -563,7 +568,14 @@ export class VoiceManager {
       }
       if (this._startupGreetChecked && !this.isPlaying) {
         const specialCat = this.getActiveSpecialDateCategory();
-        if (specialCat && !this._specialDateGreeted[`${this._todayKey()}:${specialCat}`]) {
+        if (this._pendingSpecialDate && this._pendingSpecialDate !== specialCat) {
+          this._pendingSpecialDate = null;
+        }
+        if (
+          specialCat &&
+          this._pendingSpecialDate !== specialCat &&
+          !this._specialDateGreeted[`${this._todayKey()}:${specialCat}`]
+        ) {
           this._trySpecialDateGreeting(specialCat, false);
           return;
         }

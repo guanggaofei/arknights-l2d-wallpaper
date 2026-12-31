@@ -965,14 +965,16 @@ export async function exportWallpaperProject(slug, appJS = null, opts = {}) {
     throw err;
   }));
   for (const file of ['preview.gif', 'backdrop.webp']) {
+    const dst = path.join(outDir, file);
     if (media.has(file)) {
-      const dst = path.join(outDir, file);
       // Preserve an existing custom preview.gif when re-exporting to a custom --out folder
       if (file === 'preview.gif' && opts.outName) {
         const exists = await fs.access(dst).then(() => true, () => false);
         if (exists) continue;
       }
       await fs.copyFile(path.join(mediaDir, file), dst);
+    } else if (!(file === 'preview.gif' && opts.outName)) {
+      await fs.rm(dst, { force: true });
     }
   }
   await copyVoicesDir(srcDir, outDir, voices);

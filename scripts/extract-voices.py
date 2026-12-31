@@ -235,6 +235,7 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
 
     available_langs = []
     lines_out = {}
+    written_mp3s: set[Path] = set()
 
     for lang_code, lang_type, lang_label, cdn_dir in LANG_CONFIG:
         if langs_filter and lang_code not in langs_filter:
@@ -274,6 +275,7 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
                     ok = fetch_prts_mp3(cdn_dir, word_key_lower, vid, out_mp3)
                 if not ok:
                     continue
+                written_mp3s.add(out_mp3.resolve())
                 dur = get_audio_duration(ffmpeg_exe, out_mp3)
                 cat_items.append({
                     "id": vid,
@@ -315,6 +317,20 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None):
         "lines": lines_out,
         "entrance": entrance_info,
     }
+
+    # Prune stale MP3 files (e.g. removed languages or voice IDs) and empty subdirs
+    removed_mp3s = 0
+    for mp3 in list(voices_dir.rglob("*.mp3")):
+        if mp3.resolve() not in written_mp3s:
+            mp3.unlink()
+            removed_mp3s += 1
+    for sub in sorted((p for p in voices_dir.rglob("*") if p.is_dir()), reverse=True):
+        try:
+            sub.rmdir()
+        except OSError:
+            pass
+    if removed_mp3s:
+        print(f"  Cleaned {removed_mp3s} stale MP3 file(s) from {voices_dir}")
 
     out_json = voices_dir / "voices.json"
     out_json.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
