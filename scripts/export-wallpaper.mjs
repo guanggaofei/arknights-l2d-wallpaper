@@ -918,6 +918,23 @@ function buildIndexHtml(title, hasBackdrop) {
 `;
 }
 
+async function resolveSpineRuntime() {
+  const candidates = [
+    path.join(ROOT, 'vendor/spine-3.8/spine-webgl.js'),
+    path.join(OUT_ROOT, 'char_2025_shu_nlc_1/spine-webgl.js'),
+  ];
+  for (const p of candidates) {
+    try {
+      return await fs.readFile(p);
+    } catch (err) {
+      if (err.code !== 'ENOENT') throw err;
+    }
+  }
+  throw new Error(
+    'Missing Spine 3.8 WebGL runtime. Place spine-webgl.js at vendor/spine-3.8/spine-webgl.js before exporting.'
+  );
+}
+
 export async function exportWallpaperProject(slug, appJS = null, opts = {}) {
   if (slug === 'char_2015_dusk_2') {
     console.warn('跳过 char_2015_dusk_2（墨龙出卷）：素材有问题，暂不导出壁纸。');
@@ -953,7 +970,7 @@ export async function exportWallpaperProject(slug, appJS = null, opts = {}) {
   }
   await copyVoicesDir(srcDir, outDir, voices);
   if (media.has('preview.gif')) projectJson.preview = 'preview.gif';
-  const spineSrc = await fs.readFile(path.join(ROOT, 'vendor/spine-3.8/spine-webgl.js'));
+  const spineSrc = await resolveSpineRuntime();
 
   await Promise.all([
     fs.writeFile(path.join(outDir, 'project.json'), JSON.stringify(projectJson, null, 2) + '\n', 'utf8'),

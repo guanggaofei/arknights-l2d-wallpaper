@@ -1,0 +1,149 @@
+# Arknights Dynamic L2D Wallpaper
+
+将《明日方舟》动态立绘完整还原到浏览器与 **Wallpaper Engine** 的互动网页壁纸工具集。
+
+不止渲染 Spine 3.8 骨骼，还独立实现了 Unity 网格/着色器特效层（流光、溶解、边缘光、色彩映射、3D 倾斜）、Unity 粒子系统、Unity 3D 蒙皮网格（如《黍 · 源远流长》身后的旋转水车），以及干员三语语音与《明日方舟》原生大厅风格左下角字幕。
+
+> 仓库内置了一套可直接使用的完整成品示例：**《黍 · 源远流长》**（位于 `wallpaper-engine/char_2025_shu_nlc_1/`），包含 3D 旋转水车、中文普通话 / 方言 / 日语配音及大厅字幕。
+
+---
+
+## 快速体验内置示例
+
+克隆仓库后无需任何构建步骤，即可直接在 Wallpaper Engine 中使用内置的《黍 · 源远流长》壁纸：
+
+1. 打开 **Wallpaper Engine**；
+2. 点击左下角「**打开壁纸**」→「**从文件打开**」，选择：
+   ```
+   wallpaper-engine/char_2025_shu_nlc_1/index.html
+   ```
+   或者将整个 `wallpaper-engine/char_2025_shu_nlc_1/` 文件夹复制到 `Wallpaper Engine/projects/myprojects/` 目录中，即可在已安装列表里看到带动态预览图的完整项目。
+
+---
+
+## 主要功能
+
+- **完整动态立绘还原**：Spine 3.8 骨骼动画 + Unity 网格与 Torappu 特效着色器 + Unity 粒子系统 + 3D `SkinnedMeshRenderer`（GPU 骨骼蒙皮与正交深度自遮挡）。
+- **自然桌面交互**：
+  - 默认无缝循环 `Idle`；
+  - 左键点击桌面触发 `Interact` 动作与随机交谈语音（洗牌袋不连续重复）；
+  - 静置约 `60s ± 15s` 自动播放 `Special` 动作，播放动作期间忽略重复点击；
+  - 独立的闲置语音计时器（与 `Special` 初始相位错开，避免撞车）；
+  - 支持带独立入场动画时装的入场语音，以及**生日 / 周年庆典**特定日期语音。
+- **游戏大厅原生风格字幕**：左下角悬浮对话框（左上叠层标题标签 + 深色磨砂底板 + 右下倒三角，生日/周年自动切换金色高亮），播放时直接展示完整台词，支持点击穿透与实时开关。
+- **零 CORS 离线运行**：打包后的 Wallpaper Engine 工程支持直接 `file://` 打开，音频文件独立按需懒加载，不拖慢启动速度。
+
+---
+
+## 从零制作其他角色壁纸
+
+### 1. 环境准备
+
+- **Node.js**（推荐 v20+）：下载基础动态立绘、本地预览、导出 Wallpaper Engine 工程与视频。
+- **Python 3.10+**（可选，仅在需要从官方 CDN 补全 3D 网格、提取干员语音或导出 MP4 视频时需要）：
+  ```bash
+  python -m venv .venv
+  # Linux / macOS
+  .venv/bin/pip install -r requirements.txt
+  # Windows
+  .venv\Scripts\pip install -r requirements.txt
+  ```
+- 如需导出 MP4 视频，再安装 Node 开发依赖：`npm install`。
+
+> 说明：如在 `vendor/spine-3.8/spine-webgl.js` 放置了你自行获取的 Spine 3.8 WebGL 运行时，脚本会优先使用它；否则会自动复用示例工程中的 `spine-webgl.js`。
+
+### 2. 下载基础动态立绘
+
+素材源来自 [`arkpedia/arkpedia-l2d-assets`](https://github.com/arkpedia/arkpedia-l2d-assets)（自动校验 SHA-256）：
+
+```bash
+# 搜索可用角色或皮肤
+node scripts/export-model.mjs --list shu
+
+# 导出单个动态时装
+node scripts/export-model.mjs char_2025_shu@nlc#1
+
+# 或一键导出某个角色的全部动态时装
+node scripts/export-model.mjs --char char_2025_shu
+```
+
+### 3. （可选）从官方 CDN 补全 3D 素材与干员语音
+
+```bash
+# 示例：从官方 CDN 解包并补全《黍 · 源远流长》缺失的 3D 旋转水车
+.venv/bin/python scripts/extract-shu-waterwheel.py
+
+# 为任意已导出模型提取交谈/闲置/生日/周年语音（自动检测普通话、方言、日语）与台词字幕
+.venv/bin/python scripts/extract-voices.py char_2025_shu_nlc_1
+```
+
+### 4. 本地网页预览与调参
+
+```bash
+npm run serve
+```
+
+在浏览器打开 `http://127.0.0.1:4173/`，可切换模型、动作、渲染图层与背景色，拖放并缩放画面检查 16:10 构图。
+
+### 5. 导出 Wallpaper Engine 壁纸工程
+
+```bash
+# 导出指定角色壁纸（输出至 wallpaper-engine/<slug>/）
+node scripts/export-wallpaper.mjs char_2025_shu_nlc_1
+
+# 导出到独立新目录，避免覆盖已有工程
+node scripts/export-wallpaper.mjs char_2025_shu_nlc_1 --out my_custom_shu --title "明日方舟｜黍 · 源远流长"
+
+# 重建 assets/catalog.json 中全部已导出模型
+npm run export-wallpaper -- --all
+```
+
+如需同时导出 60fps Idle 循环 H.264 MP4 视频（需先运行 `npm run serve`）：
+
+```bash
+node scripts/export-video.mjs char_2025_shu_nlc_1 --width 2560 --height 1440 --fps 60
+```
+
+---
+
+## Wallpaper Engine 可调属性一览
+
+导入 Wallpaper Engine 后，可在右侧属性栏直接自定义：
+
+| 分类 | 属性 | 说明 |
+| --- | --- | --- |
+| 画面与镜头 | 背景颜色、画面缩放、水平/垂直偏移、播放速度 | 自由微调不同分辨率与屏幕比例（16:9 / 16:10 / 带鱼屏）下的构图 |
+| 画质与性能 | 抗锯齿（MSAA）、内部渲染比例（50%–100%）、特效/粒子开关 | 帧率自动跟随 Wallpaper Engine 全局设置 |
+| 互动动作 | 点击触发 `Interact`、静置自动 `Special`（间隔与随机浮动） | 动作播放期间自动忽略重复点击 |
+| 干员语音 | 语言选择（普通话 / 方言 / 日语 / 关闭）、音量、左下角字幕开关 | 选「关闭语音」时自动折叠子项 |
+| 闲置与节日语音 | 闲置语音间隔与浮动、生日日期（`MM-DD`）、周年庆典日期（默认 `05-01`） | 匹配当天自动问候并在点击时穿插播放，字幕切换金色主题 |
+
+---
+
+## 项目结构
+
+```text
+├── README.md                              # 项目说明（本文件）
+├── AGENTS.md                              # 详细制作规范与官方 CDN 解包技术手册
+├── package.json / requirements.txt        # Node.js 与 Python 依赖声明
+├── scripts/
+│   ├── export-model.mjs                   # 从 arkpedia-l2d-assets 下载并校验基础立绘
+│   ├── extract-shu-waterwheel.py          # 从官方 CDN 解包 LZ4AK 并提取 3D 水车示例
+│   ├── extract-voices.py                  # 提取干员三语语音与台词字幕
+│   ├── export-wallpaper.mjs               # 打包独立 Wallpaper Engine 网页壁纸工程
+│   ├── export-video.mjs                   # 导出 60fps Idle 循环 MP4 视频
+│   └── serve.mjs                          # 本地零依赖预览服务器
+├── web/                                   # WebGL 渲染引擎与本地预览页
+│   └── src/                               # engine / shaderManager / layer / skinned / particle / voice
+└── wallpaper-engine/
+    └── char_2025_shu_nlc_1/               # 开箱即用的《黍 · 源远流长》成品壁纸示例
+```
+
+---
+
+## 致谢与版权说明
+
+- 《明日方舟》角色美术、骨骼、特效与语音素材版权均归 **上海鹰角网络科技有限公司（Hypergryph）** 所有，本项目仅用于学习交流与个人桌面美化，请勿用于商业用途。
+- 动态立绘基础数据格式参考 [`arkpedia/arkpedia-l2d-assets`](https://github.com/arkpedia/arkpedia-l2d-assets)（MIT）；干员台词表来自 [`Kengxxiao/ArknightsGameData`](https://github.com/Kengxxiao/ArknightsGameData)。
+- Spine 3.8 WebGL 运行时受 [Spine Runtimes License](https://esotericsoftware.com/spine-runtimes-license) 约束。
+- 面向开发与自动化的详细制作流程、CDN 解包细节及验收标准请参阅 [AGENTS.md](AGENTS.md)。

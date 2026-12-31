@@ -1,9 +1,11 @@
 # Only track the source, documentation, and curated release example needed to reproduce the workflow.
 /*
 !/.gitignore
+!/README.md
 !/AGENTS.md
 !/package.json
 !/package-lock.json
+!/requirements.txt
 !/scripts/
 /scripts/*
 !/scripts/export-model.mjs

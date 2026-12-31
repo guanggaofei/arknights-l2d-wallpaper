@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Lightweight zero-dependency static HTTP server for previewing exported Arknights L2D models.
- * Serves /home/ajuan/Documents/test with / redirecting to /web/index.html.
+ * Serves the repository root with / redirecting to /web/index.html.
  */
 
 import http from 'node:http';
@@ -45,7 +45,16 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const data = await fs.readFile(fullPath);
+    let data;
+    try {
+      data = await fs.readFile(fullPath);
+    } catch (err) {
+      if (err && err.code === 'ENOENT' && reqPath === '/vendor/spine-3.8/spine-webgl.js') {
+        data = await fs.readFile(path.join(ROOT, 'wallpaper-engine/char_2025_shu_nlc_1/spine-webgl.js'));
+      } else {
+        throw err;
+      }
+    }
     const ext = path.extname(fullPath).toLowerCase();
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',

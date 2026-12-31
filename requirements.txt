@@ -1,0 +1,6 @@
+# Optional Python dependencies for official CDN AssetBundle unpacking
+# (3D SkinnedMesh extraction, operator voice extraction, and MP4 video export)
+UnityPy>=1.26.0
+lz4>=4.3.0
+Pillow>=10.0.0
+imageio-ffmpeg>=0.5.0
