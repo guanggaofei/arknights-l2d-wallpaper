@@ -160,6 +160,13 @@
         "text": "周年庆典日期 (MM-DD) / Anniversary",
         "type": "textinput",
         "value": "05-01"
+      },
+      "newyear": {
+        "order": 28,
+        "condition": "voicelang.value != \"off\"",
+        "text": "新年祝福日期 (MM-DD，留空关闭) / New Year",
+        "type": "textinput",
+        "value": "01-01"
       }
     }
   },

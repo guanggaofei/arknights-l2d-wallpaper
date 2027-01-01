@@ -107,6 +107,16 @@
           "bytes": 31390
         }
       ],
+      "newyear": [
+        {
+          "id": "CN_038",
+          "title": "新年祝福",
+          "text": "希望这句祝福能跨越时间和空间传递到你的身边，和以往每一年都一样，新年快乐，博士。",
+          "file": "voices/cn/CN_038.mp3",
+          "duration": 10.55,
+          "bytes": 84862
+        }
+      ],
       "birthday": [
         {
           "id": "CN_043",
@@ -223,6 +233,16 @@
           "file": "voices/jp/CN_042.mp3",
           "duration": 3.62,
           "bytes": 44243
+        }
+      ],
+      "newyear": [
+        {
+          "id": "CN_038",
+          "title": "新年祝福",
+          "text": "希望这句祝福能跨越时间和空间传递到你的身边，和以往每一年都一样，新年快乐，博士。",
+          "file": "voices/jp/CN_038.mp3",
+          "duration": 12.91,
+          "bytes": 103879
         }
       ],
       "birthday": [

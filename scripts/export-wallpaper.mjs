@@ -406,6 +406,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
         if (props.idlevoicejitter) vp.idleJitter = Number(props.idlevoicejitter.value);
         if (props.birthday !== undefined) vp.birthday = props.birthday.value;
         if (props.anniversary !== undefined) vp.anniversary = props.anniversary.value;
+        if (props.newyear !== undefined) vp.newyear = props.newyear.value;
         if (Object.keys(vp).length) voiceMgr.updateSettings(vp);
       }
       applyAllSettings();
@@ -847,6 +848,13 @@ function buildProjectJson(slug, model, voices = null, preset = {}) {
       text: '周年庆典日期 (MM-DD) / Anniversary',
       type: 'textinput',
       value: '05-01',
+    };
+    properties.newyear = {
+      order: 28,
+      condition: 'voicelang.value != "off"',
+      text: '新年祝福日期 (MM-DD，留空关闭) / New Year',
+      type: 'textinput',
+      value: '01-01',
     };
   }
   return project;

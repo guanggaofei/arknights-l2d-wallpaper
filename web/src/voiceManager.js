@@ -5,7 +5,7 @@
  *   - Talk lines (CN_002..CN_009) via no-repeat shuffle bag on desktop click
  *   - Idle line (CN_010) on an independent random timer with staggered initial phase
  *   - Entrance audio (entrance.mp3 + voiceAt) for costumes with an entrance scene
- *   - Special-date lines: Birthday (CN_043) & Anniversary (CN_044) matched by MM-DD
+ *   - Special-date lines: New Year (CN_038), Birthday (CN_043) & Anniversary (CN_044) matched by MM-DD
  *   - Bottom-left Arknights PRTS lobby-style subtitle overlay with typewriter & progress bar
  */
 
@@ -192,6 +192,7 @@ export class VoiceManager {
       idleJitter: 30,
       birthday: '',
       anniversary: '05-01',
+      newyear: '01-01',
     };
 
     this.paused = false;
@@ -289,6 +290,7 @@ export class VoiceManager {
     const prevLang = this.settings.lang;
     const prevBirthday = this.settings.birthday;
     const prevAnniversary = this.settings.anniversary;
+    const prevNewyear = this.settings.newyear;
 
     if (patch.lang !== undefined) this.settings.lang = String(patch.lang || 'off');
     if (patch.volume !== undefined) {
@@ -317,6 +319,7 @@ export class VoiceManager {
     }
     if (patch.birthday !== undefined) this.settings.birthday = String(patch.birthday || '').trim();
     if (patch.anniversary !== undefined) this.settings.anniversary = String(patch.anniversary || '').trim();
+    if (patch.newyear !== undefined) this.settings.newyear = String(patch.newyear || '').trim();
 
     if (this.settings.lang !== prevLang) {
       this.stop();
@@ -329,9 +332,11 @@ export class VoiceManager {
       this._talkBag = [];
     }
 
-    // If user changed birthday/anniversary to match today while wallpaper is running, greet right away
+    // If user changed birthday/anniversary/newyear to match today while wallpaper is running, greet right away
     if (
-      (this.settings.birthday !== prevBirthday || this.settings.anniversary !== prevAnniversary) &&
+      (this.settings.birthday !== prevBirthday ||
+        this.settings.anniversary !== prevAnniversary ||
+        this.settings.newyear !== prevNewyear) &&
       (this._startupGreetChecked || this.idleElapsed > 0)
     ) {
       const specialCat = this.getActiveSpecialDateCategory();
@@ -357,6 +362,9 @@ export class VoiceManager {
     }
     if (matchesDateList(today, this.settings.anniversary) && this._getLines('anniversary').length) {
       return 'anniversary';
+    }
+    if (matchesDateList(today, this.settings.newyear) && this._getLines('newyear').length) {
+      return 'newyear';
     }
     return null;
   }
@@ -686,7 +694,7 @@ export class VoiceManager {
     }
 
     const el = this._subtitleEl;
-    const isSpecial = category === 'birthday' || category === 'anniversary';
+    const isSpecial = category === 'birthday' || category === 'anniversary' || category === 'newyear';
     el.root.classList.toggle('is-special', isSpecial);
     el.root.classList.add('is-visible', 'is-playing');
     el.title.textContent = line.title || '';

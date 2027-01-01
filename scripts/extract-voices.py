@@ -6,6 +6,7 @@ Included voice categories:
   - talk:        CN_002 .. CN_009 (all 8 talk lines, triggered on screen click)
   - idle:        CN_010 (idle line, triggered on an independent random timer)
   - greeting:    CN_042 (triggered on initial load if no special entrance, and on resume from paused)
+  - newyear:     CN_038 (triggered on configured New Year MM-DD, default 01-01)
   - birthday:    CN_043 (triggered on configured birthday MM-DD)
   - anniversary: CN_044 (triggered on configured anniversary MM-DD)
   - entrance:    linked automatically if model.json has entrance.audio (e.g. char_1001_amiya2_sale_16)
@@ -55,6 +56,7 @@ VOICE_CATEGORIES = {
     "talk": ["CN_002", "CN_003", "CN_004", "CN_005", "CN_006", "CN_007", "CN_008", "CN_009"],
     "idle": ["CN_010"],
     "greeting": ["CN_042"],
+    "newyear": ["CN_038"],
     "birthday": ["CN_043"],
     "anniversary": ["CN_044"],
 }
@@ -312,7 +314,7 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None, force: bool
                         wav_bytes_to_mp3(ffmpeg_exe, unpacked_wavs[vid], out_mp3)
                         ok = True
                     else:
-                        # Festival/extra voices (CN_042, CN_043, CN_044) or fallback
+                        # Festival/extra voices (CN_038, CN_042, CN_043, CN_044) or fallback
                         ok = fetch_prts_mp3(cdn_dir, word_key_lower, vid, out_mp3)
                 if not ok:
                     continue

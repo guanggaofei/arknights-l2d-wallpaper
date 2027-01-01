@@ -1,0 +1,219 @@
+{
+  "contentrating": "Everyone",
+  "description": "Arknights Dynamic Illustration (char_1037_amiya3@sale#13) — Spine 3.8 + Unity Effects & Particles. Click desktop for Interact; auto-plays Special after ~60s idle.",
+  "file": "index.html",
+  "general": {
+    "properties": {
+      "antialias": {
+        "order": 12,
+        "text": "抗锯齿（切换后返回待机） / MSAA",
+        "type": "bool",
+        "value": true
+      },
+      "renderscale": {
+        "order": 13,
+        "text": "内部渲染比例（%） / Render scale",
+        "type": "slider",
+        "min": 50,
+        "max": 100,
+        "step": 5,
+        "value": 100
+      },
+      "schemecolor": {
+        "order": 0,
+        "text": "ui_browse_properties_scheme_color",
+        "type": "color",
+        "value": "0.090 0.070 0.140"
+      },
+      "bgcolor": {
+        "order": 1,
+        "text": "背景颜色 / Background Color",
+        "type": "color",
+        "value": "0.090 0.070 0.140"
+      },
+      "zoom": {
+        "order": 2,
+        "text": "画面缩放 / Camera Zoom",
+        "type": "slider",
+        "min": 0.4,
+        "max": 2.5,
+        "step": 0.05,
+        "value": 1,
+        "fraction": true,
+        "precision": 2
+      },
+      "offsetx": {
+        "order": 3,
+        "text": "水平偏移 / Offset X",
+        "type": "slider",
+        "min": -600,
+        "max": 600,
+        "step": 10,
+        "value": 0
+      },
+      "offsety": {
+        "order": 4,
+        "text": "垂直偏移 / Offset Y",
+        "type": "slider",
+        "min": -600,
+        "max": 600,
+        "step": 10,
+        "value": 0
+      },
+      "speed": {
+        "order": 5,
+        "text": "播放速度 / Animation Speed",
+        "type": "slider",
+        "min": 0.2,
+        "max": 2,
+        "step": 0.05,
+        "value": 1,
+        "fraction": true,
+        "precision": 2
+      },
+      "clickinteract": {
+        "order": 6,
+        "text": "点击桌面触发 Interact",
+        "type": "bool",
+        "value": true
+      },
+      "specialenabled": {
+        "order": 7,
+        "text": "静置自动触发 Special",
+        "type": "bool",
+        "value": true
+      },
+      "specialinterval": {
+        "order": 8,
+        "text": "静置触发间隔(秒) / Special Delay",
+        "type": "slider",
+        "min": 15,
+        "max": 180,
+        "step": 5,
+        "value": 60
+      },
+      "specialjitter": {
+        "order": 9,
+        "text": "随机浮动范围(±秒) / Random Jitter",
+        "type": "slider",
+        "min": 0,
+        "max": 30,
+        "step": 5,
+        "value": 15
+      },
+      "showeffects": {
+        "order": 10,
+        "text": "启用着色器特效 / Effect Shaders",
+        "type": "bool",
+        "value": true
+      },
+      "showparticles": {
+        "order": 11,
+        "text": "启用粒子系统 / Particle Systems",
+        "type": "bool",
+        "value": true
+      },
+      "voicelang": {
+        "order": 20,
+        "text": "干员语音语言 / Voice Language",
+        "type": "combo",
+        "value": "cn",
+        "options": [
+          {
+            "label": "中文（普通话） (CV: 陶典)",
+            "value": "cn"
+          },
+          {
+            "label": "日语 (CV: 黑泽朋世)",
+            "value": "jp"
+          },
+          {
+            "label": "英语 (CV: Emma Ballantine)",
+            "value": "en"
+          },
+          {
+            "label": "韩语 (CV: 李智贤)",
+            "value": "kr"
+          },
+          {
+            "label": "关闭语音 / Off",
+            "value": "off"
+          }
+        ]
+      },
+      "voicevolume": {
+        "order": 21,
+        "condition": "voicelang.value != \"off\"",
+        "text": "语音音量（%） / Voice Volume",
+        "type": "slider",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "value": 80
+      },
+      "showsubtitle": {
+        "order": 22,
+        "condition": "voicelang.value != \"off\"",
+        "text": "显示左下角语音字幕 / Show Subtitle",
+        "type": "bool",
+        "value": true
+      },
+      "idlevoiceenabled": {
+        "order": 23,
+        "condition": "voicelang.value != \"off\"",
+        "text": "闲置自动播放语音 / Idle Voice",
+        "type": "bool",
+        "value": true
+      },
+      "idlevoiceinterval": {
+        "order": 24,
+        "condition": "voicelang.value != \"off\" && idlevoiceenabled.value == true",
+        "text": "闲置语音间隔(秒) / Idle Voice Delay",
+        "type": "slider",
+        "min": 15,
+        "max": 180,
+        "step": 5,
+        "value": 120
+      },
+      "idlevoicejitter": {
+        "order": 25,
+        "condition": "voicelang.value != \"off\" && idlevoiceenabled.value == true",
+        "text": "闲置语音随机浮动(±秒) / Idle Voice Jitter",
+        "type": "slider",
+        "min": 0,
+        "max": 30,
+        "step": 5,
+        "value": 30
+      },
+      "birthday": {
+        "order": 26,
+        "condition": "voicelang.value != \"off\"",
+        "text": "生日日期 (MM-DD，留空关闭) / Birthday",
+        "type": "textinput",
+        "value": ""
+      },
+      "anniversary": {
+        "order": 27,
+        "condition": "voicelang.value != \"off\"",
+        "text": "周年庆典日期 (MM-DD) / Anniversary",
+        "type": "textinput",
+        "value": "05-01"
+      },
+      "newyear": {
+        "order": 28,
+        "condition": "voicelang.value != \"off\"",
+        "text": "新年祝福日期 (MM-DD，留空关闭) / New Year",
+        "type": "textinput",
+        "value": "01-01"
+      }
+    }
+  },
+  "tags": [
+    "Anime",
+    "Game"
+  ],
+  "title": "明日方舟｜阿米娅 · 寰宇独奏",
+  "type": "web",
+  "version": 1,
+  "preview": "preview.gif"
+}
