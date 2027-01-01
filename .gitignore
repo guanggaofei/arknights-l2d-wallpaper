@@ -28,6 +28,7 @@
 !/scripts/export-video.mjs
 !/scripts/export-wallpaper.mjs
 !/scripts/extract-shu-waterwheel.py
+!/scripts/extract-nian-bg-screens.py
 !/scripts/extract-voices.py
 !/scripts/serve.mjs
 !/web/
