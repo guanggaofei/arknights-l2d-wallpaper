@@ -55,8 +55,8 @@ node scripts/export-model.mjs --char char_2025_shu
 ## 3. 画面、取景与背景覆盖
 
 1. **优先参考 PRTS**。按 [PRTS 参考截图操作](#31-prts-参考截图操作) 获取对应精英阶段或时装的「看图模式」默认截图。若参考图能突出脸部和身体主干，并保留帮助辨认人物的手持物与关键场景结构，优先参照其相对画幅的缩放尺度。在 **16:10** 画幅内重置镜头，让人物视觉重心位于画面中央附近。双人构图以两人的视觉重心为准。
-2. **回退取景**。若 PRTS 无可用参考，或参考图未能突出人物，按原立绘取景。高而窄的立绘优先让原背景接近、贴住或略超出画面左右边缘，同时保证头部及角完整。若两者无法兼顾，保留头部及角并尽量缩小两侧空缺。尾尖或鞋尖允许少量出画，尽量至少保留一只脚。需要补边时，在 `assets/<slug>/wallpaper/backdrop.webp` 准备低对比度模糊背景。
-3. **配置镜头**。在独立的 `presets/<slug>.json` 中为目标 `<slug>` 配置 `title`、`bg`、`camera`（`x`、`y`、`baseHeight`、`zoom`）及可选 `actions`（每张壁纸独立一份配置，不再共用单个文件）。
+2. **回退取景**。若 PRTS 无可用参考，或参考图未能突出人物，按原立绘取景。高而窄的立绘优先让原背景接近、贴住或略超出画面左右边缘，同时保证头部及角完整。若两者无法兼顾，保留头部及角并尽量缩小两侧空缺。尾尖或鞋尖允许少量出画，尽量至少保留一只脚。
+3. **配置镜头与虚化补边背景**。在独立的 `presets/<slug>.json` 中为目标 `<slug>` 配置 `title`、`bg`、`camera`（`x`、`y`、`baseHeight`、`zoom`）及可选 `actions`（每张壁纸独立一份配置，不再共用单个文件）。同时基于最终 16:10 `Idle` 镜头帧生成 `assets/<slug>/wallpaper/backdrop.webp`（`640×400`、大半径高斯模糊、适度降低亮度与对比度的 WebP，导出时会自动挂载至 `#wallpaper-canvas` 作为透明清屏后的补边底图）。
 4. **预览调参**。必要时启动本地预览服务，验收结束后及时关闭预览进程。
    ```bash
    npm run serve   # http://127.0.0.1:4173/
@@ -136,4 +136,4 @@ npm run capture-prts -- --refresh char_1023_ghost2_boc_6
   ```bash
   node scripts/export-video.mjs <slug> [--width 3840 --height 2160 --fps 60 --loops 1]
   ```
-- **交付物清单**：清晰的角色与时装名称、独立网页工程目录、完整 `project.json`、`index.html`、`spine-webgl.js`、`model-pack.js`、`wallpaper-app.js`、与当前取景匹配的动态 `preview.gif`，以及按需附带的 `backdrop.webp`、`voices/` 与 `entrance.mp3`。
+- **交付物清单**：清晰的角色与时装名称、独立网页工程目录、完整 `project.json`、`index.html`、`spine-webgl.js`、`model-pack.js`、`wallpaper-app.js`、与当前取景匹配的动态 `preview.gif` 与虚化补边底图 `backdrop.webp`，以及按需附带的 `voices/` 与 `entrance.mp3`。

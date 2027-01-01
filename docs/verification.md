@@ -15,7 +15,7 @@
 ## 2. 合规验证清单
 
 - **许可与离线合规**：新增代码完全独立实现（未复制无许可或 GPL 仓库源码）；交付工程内零外网请求（无在线字体/CDN 依赖），可直接通过 `file://` 离线运行。
-- **交付结构与工程保护**：未误覆盖已有成品工程；目录完整包含 `project.json`、`index.html`、`spine-webgl.js`、`model-pack.js`、`wallpaper-app.js`、`preview.gif`（以及按需的 `backdrop.webp`、`voices/`、`entrance.mp3`）；语音音频以独立 MP3 存于 `voices/` 懒加载，未打入 `model-pack.js`；`project.json` 合法 JSON 且语音子项已配置 `condition` 条件显隐。
+- **交付结构与工程保护**：未误覆盖已有成品工程；目录完整包含 `project.json`、`index.html`、`spine-webgl.js`、`model-pack.js`、`wallpaper-app.js`、`preview.gif`、`backdrop.webp`（以及按需的 `voices/`、`entrance.mp3`）；语音音频以独立 MP3 存于 `voices/` 懒加载，未打入 `model-pack.js`；`project.json` 合法 JSON 且语音子项已配置 `condition` 条件显隐。
 - **交互与字幕规范**：播放 `Interact`/`Special` 期间无视后续点击；字幕一次性展示完整台词（禁止逐字打字机效果）、播完停留 3.5s 淡出且 `pointer-events: none`；无独立入场动画的时装不强行绑定入场语音。
 
 ---
