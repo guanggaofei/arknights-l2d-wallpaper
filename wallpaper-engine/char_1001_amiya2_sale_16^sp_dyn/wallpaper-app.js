@@ -2807,7 +2807,19 @@ class ParticleSystemSim {
     const { currentAnim, globalTime, animTime, skeleton } = ctx;
     const only = this.def.only;
     if (only && only !== currentAnim) {
-      if (this.wasActive) this.clear();
+      if (this.wasActive && this.particles.length > 0) {
+        // Stop emitting new particles but let already-alive ones fade out naturally
+        this.emitting = false;
+        this.draining = true;
+        this._advance(dt * this.speed, dt);
+        if (this.particles.length === 0) {
+          this.draining = false;
+          this.clear();
+        }
+      } else if (this.wasActive) {
+        this.draining = false;
+        this.clear();
+      }
       return;
     }
 
@@ -2854,14 +2866,26 @@ class ParticleSystemSim {
     }
 
     if (!isActive) {
-      if (this.wasActive) this.clear();
+      if (this.wasActive && this.particles.length > 0) {
+        this.emitting = false;
+        this.draining = true;
+        this._advance(dt * this.speed, dt);
+        if (this.particles.length === 0) {
+          this.draining = false;
+          this.clear();
+        }
+      } else if (this.wasActive) {
+        this.draining = false;
+        this.clear();
+      }
       return;
     }
 
     const { pose, scale } = this.computePose(tlVals, skeleton);
     this.emitterScale = scale;
 
-    if (!this.wasActive) {
+    if (!this.wasActive || this.draining) {
+      this.draining = false;
       this.active = true;
       this.wasActive = true;
       this.play(pose);
@@ -5200,11 +5224,14 @@ class L2DEngine {
     if (!seq || !this.animState || !this.skeleton) return;
     seq.elapsed += dt;
     while (seq.animIdx < seq.anims.length && seq.elapsed + 1e-4 >= seq.anims[seq.animIdx].time) {
-      const seg = seq.anims[seq.animIdx++];
+      const segIdx = seq.animIdx++;
+      const seg = seq.anims[segIdx];
       this.currentAnim = seg.name;
       this.animTime = 0;
       const entry = this.animState.setAnimation(0, seg.name, false);
-      if (typeof seg.blendIn === 'number' && seg.blendIn >= 0) {
+      // For the opening clip (segIdx === 0), blendIn=0 in _lipSyncDatas means "start of timeline",
+      // NOT "hard cut from Idle". Preserve Spine's configured mixes (e.g. Idle -> Interact/Special = 0.2s).
+      if (typeof seg.blendIn === 'number' && seg.blendIn >= 0 && (segIdx > 0 || seg.blendIn > 0)) {
         entry.mixDuration = seg.blendIn;
       }
     }

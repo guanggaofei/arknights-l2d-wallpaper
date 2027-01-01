@@ -1126,7 +1126,19 @@ export class ParticleSystemSim {
     const { currentAnim, globalTime, animTime, skeleton } = ctx;
     const only = this.def.only;
     if (only && only !== currentAnim) {
-      if (this.wasActive) this.clear();
+      if (this.wasActive && this.particles.length > 0) {
+        // Stop emitting new particles but let already-alive ones fade out naturally
+        this.emitting = false;
+        this.draining = true;
+        this._advance(dt * this.speed, dt);
+        if (this.particles.length === 0) {
+          this.draining = false;
+          this.clear();
+        }
+      } else if (this.wasActive) {
+        this.draining = false;
+        this.clear();
+      }
       return;
     }
 
@@ -1173,14 +1185,26 @@ export class ParticleSystemSim {
     }
 
     if (!isActive) {
-      if (this.wasActive) this.clear();
+      if (this.wasActive && this.particles.length > 0) {
+        this.emitting = false;
+        this.draining = true;
+        this._advance(dt * this.speed, dt);
+        if (this.particles.length === 0) {
+          this.draining = false;
+          this.clear();
+        }
+      } else if (this.wasActive) {
+        this.draining = false;
+        this.clear();
+      }
       return;
     }
 
     const { pose, scale } = this.computePose(tlVals, skeleton);
     this.emitterScale = scale;
 
-    if (!this.wasActive) {
+    if (!this.wasActive || this.draining) {
+      this.draining = false;
       this.active = true;
       this.wasActive = true;
       this.play(pose);
