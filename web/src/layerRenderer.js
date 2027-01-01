@@ -252,7 +252,7 @@ export class LayerRenderer {
 
     const isTilted = kind === 'tilted';
     const entry = this._prepareEntry(layer, isTilted);
-    const isEffect = kind === 'effect' || isTilted || (entry.useExact && showEffects);
+    const isEffect = kind === 'effect' || isTilted || (entry.useExact && showEffects) || Boolean(entry.shader && showEffects);
 
     // If effect shaders are toggled off and this is an effect/tilted layer (not plain), optionally skip
     if (!showEffects && (kind === 'effect' || isTilted)) return;

@@ -13,6 +13,9 @@ const hudStats = document.getElementById('hud-stats');
 
 const modelSelect = document.getElementById('model-select');
 const modelMeta = document.getElementById('model-meta');
+
+let activeCameraPreset = null;
+let loadedPackScriptEl = null;
 const animButtonsEl = document.getElementById('anim-buttons');
 const chkLoop = document.getElementById('chk-loop');
 const btnPlayPause = document.getElementById('btn-play-pause');
@@ -39,6 +42,8 @@ const btnVoiceTalk = document.getElementById('btn-voice-talk');
 const btnVoiceEntrance = document.getElementById('btn-voice-entrance');
 
 let voiceMgr = null;
+let currentPack = null;
+let lipSyncFallbackIdx = 0;
 let entranceVoiceTimer = null;
 
 const BG_PRESETS = {
@@ -80,10 +85,38 @@ function setLoading(visible, msg = '', pct = 0) {
   loadingFill.style.width = `${pct}%`;
 }
 
+function loadPackScript(slug) {
+  return new Promise((resolve, reject) => {
+    window.__ARKNIGHTS_MODEL_PACK__ = null;
+    if (loadedPackScriptEl) {
+      loadedPackScriptEl.remove();
+      loadedPackScriptEl = null;
+    }
+    const script = document.createElement('script');
+    script.src = `/wallpaper-engine/${encodeURIComponent(slug)}/model-pack.js`;
+    script.onload = () => {
+      const pack = window.__ARKNIGHTS_MODEL_PACK__;
+      if (!pack) reject(new Error('model-pack.js 未导出 __ARKNIGHTS_MODEL_PACK__'));
+      else resolve(pack);
+    };
+    script.onerror = () => reject(new Error(`加载 ${slug}/model-pack.js 失败`));
+    loadedPackScriptEl = script;
+    document.head.appendChild(script);
+  });
+}
+
 async function loadSelectedModel(slug) {
-  setLoading(true, `Loading ${slug}...`, 5);
+  setLoading(true, `Loading wallpaper pack ${slug}...`, 12);
   try {
-    const info = await engine.loadModel(`/assets/${slug}`, (msg, pct) => {
+    activeCameraPreset = null;
+    const pack = await loadPackScript(slug);
+    currentPack = pack;
+    lipSyncFallbackIdx = 0;
+    activeCameraPreset = pack.camera || null;
+    if (Array.isArray(pack.bg)) {
+      engine.setBackground(pack.bg);
+    }
+    const info = await engine.loadFromPack(pack, (msg, pct) => {
       setLoading(true, msg, pct);
     });
 
@@ -134,10 +167,22 @@ function disposeVoiceManager() {
 async function loadVoicesForModel(slug) {
   disposeVoiceManager();
   try {
-    const res = await fetch(`/assets/${slug}/voices/voices.json`);
+    const res = await fetch(`/wallpaper-engine/${slug}/voices/voices.json`);
     if (!res.ok) return;
     const doc = await res.json();
-    voiceMgr = new VoiceManager(doc, { baseUrl: `/assets/${slug}` });
+    voiceMgr = new VoiceManager(doc, { baseUrl: `/wallpaper-engine/${slug}` });
+    if (currentPack?.lipSync?.envelopes) {
+      voiceMgr.setLipSyncEnvelopes(currentPack.lipSync.envelopes, currentPack.lipSync.envelopeFps || 30);
+    }
+    voiceMgr.onPlaybackStart = (category) => {
+      if (category !== 'entrance' && currentPack?.lipSync?.blendAnimation && !engine._lipSyncSeq) {
+        engine.startStandaloneMouth(currentPack.lipSync.blendAnimation, () => voiceMgr.getAudioLevel(), 'Talk_1');
+      }
+    };
+    voiceMgr.onPlaybackEnd = (category) => {
+      if (category !== 'idle') engine.endLipSyncVoice();
+      engine.stopStandaloneMouth();
+    };
     voiceMgr.updateSettings({ showSubtitle: chkSubtitle.checked });
     window.__PREVIEW_VOICE__ = voiceMgr;
 
@@ -204,18 +249,42 @@ canvas.addEventListener('pointermove', (e) => {
   engine.panByPixels(dx, dy);
 });
 
+function triggerPreviewInteract() {
+  const lipSync = currentPack?.lipSync || null;
+  const line = voiceMgr ? voiceMgr.onClickInteract() : null;
+  const lipOpts = {
+    blendAnimation: lipSync?.blendAnimation || null,
+    isVoiceActive: () => Boolean(voiceMgr && voiceMgr.isPlaying && voiceMgr.currentCategory !== 'idle'),
+    getAudioLevel: () => (voiceMgr && voiceMgr.getAudioLevel ? voiceMgr.getAudioLevel() : -1),
+  };
+  if (lipSync?.voiceToActionIds && lipSync.actions) {
+    const mapped = line?.id ? lipSync.voiceToActionIds[line.id] : null;
+    if (mapped && lipSync.actions[mapped] && engine.startLipSyncSequence(mapped, lipSync.actions[mapped], lipOpts)) {
+      highlightAnimButton(lipSync.actions[mapped].animations?.[0]?.name || 'Interact');
+      return;
+    }
+    const ids = Object.values(lipSync.voiceToActionIds);
+    if (!line && ids.length) {
+      const fallbackId = ids[lipSyncFallbackIdx % ids.length];
+      lipSyncFallbackIdx = (lipSyncFallbackIdx + 1) % ids.length;
+      if (lipSync.actions[fallbackId] && engine.startLipSyncSequence(fallbackId, lipSync.actions[fallbackId], lipOpts)) {
+        highlightAnimButton(lipSync.actions[fallbackId].animations?.[0]?.name || 'Interact');
+        return;
+      }
+    }
+  }
+  if (engine.skeleton?.data?.findAnimation('Interact')) {
+    engine.setAnimation('Interact', chkLoop.checked);
+    highlightAnimButton('Interact');
+  }
+}
+
 canvas.addEventListener('pointerup', (e) => {
   if (!dragging) return;
   dragging = false;
   canvas.releasePointerCapture(e.pointerId);
   if (!dragMoved) {
-    if (engine.skeleton?.data?.findAnimation('Interact')) {
-      engine.setAnimation('Interact', chkLoop.checked);
-      highlightAnimButton('Interact');
-    }
-    if (voiceMgr) {
-      voiceMgr.onClickInteract();
-    }
+    triggerPreviewInteract();
   }
 });
 
@@ -226,7 +295,7 @@ chkSubtitle.addEventListener('change', () => {
   if (voiceMgr) voiceMgr.updateSettings({ showSubtitle: chkSubtitle.checked });
 });
 btnVoiceTalk.addEventListener('click', () => {
-  if (voiceMgr) voiceMgr.onClickInteract();
+  triggerPreviewInteract();
 });
 btnVoiceEntrance.addEventListener('click', () => {
   triggerPreviewEntranceVoice();
@@ -277,7 +346,15 @@ chkParticles.addEventListener('change', () => { engine.showParticles = chkPartic
 
 btnZoomIn.addEventListener('click', () => engine.zoomAtFactor(1.2));
 btnZoomOut.addEventListener('click', () => engine.zoomAtFactor(1 / 1.2));
-btnResetCam.addEventListener('click', () => engine.resetCamera());
+btnResetCam.addEventListener('click', () => {
+  engine.resetCamera();
+  if (activeCameraPreset) {
+    if (activeCameraPreset.x != null) engine.camera.x = activeCameraPreset.x;
+    if (activeCameraPreset.y != null) engine.camera.y = activeCameraPreset.y;
+    if (activeCameraPreset.baseHeight != null) engine.camera.baseHeight = activeCameraPreset.baseHeight;
+    engine.camera.zoom = activeCameraPreset.zoom ?? 1.0;
+  }
+});
 
 btnTogglePanel.addEventListener('click', () => {
   panel.classList.toggle('collapsed');
@@ -296,33 +373,38 @@ modelSelect.addEventListener('change', () => {
   loadSelectedModel(modelSelect.value);
 });
 
-// Boot: load catalog.json and default model
+// Boot: list all exported Wallpaper Engine projects from /api/wallpapers
 async function boot() {
+  document.title = '明日方舟动态壁纸 — 成品预览';
+
   engine.start();
-  let models = [{ slug: 'char_249_mlyss_2', skinId: 'char_249_mlyss#2' }];
+  let items = [];
   try {
-    const res = await fetch('/assets/catalog.json');
+    const res = await fetch('/api/wallpapers');
     if (res.ok) {
-      const cat = await res.json();
-      if (Array.isArray(cat.models) && cat.models.length > 0) {
-        models = cat.models;
-      }
+      const data = await res.json();
+      items = data.wallpapers || [];
     }
   } catch {
-    // fallback
+    // ignore
   }
 
   modelSelect.innerHTML = '';
-  for (const m of models) {
+  if (items.length === 0) {
+    setLoading(true, '未找到已导出的 Wallpaper Engine 工程', 0);
+    return;
+  }
+
+  for (const m of items) {
     const opt = document.createElement('option');
     opt.value = m.slug;
-    opt.textContent = `${m.slug} (${m.skinId})`;
+    opt.textContent = `${m.title} (${m.slug})`;
     modelSelect.appendChild(opt);
   }
 
   const params = new URLSearchParams(window.location.search);
   const requested = params.get('model');
-  const initialSlug = models.some((m) => m.slug === requested) ? requested : models[0].slug;
+  const initialSlug = items.some((m) => m.slug === requested) ? requested : items[0].slug;
   modelSelect.value = initialSlug;
 
   await loadSelectedModel(initialSlug);

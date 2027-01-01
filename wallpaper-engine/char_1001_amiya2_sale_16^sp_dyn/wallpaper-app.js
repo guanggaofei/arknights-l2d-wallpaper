@@ -202,6 +202,7 @@ uniform float u_diss0Amount;
 uniform float u_diss0Border;
 uniform int u_diss0Fract;
 uniform int u_diss0VertexAlpha; // 1 = by: "vertexAlpha"
+uniform float u_diss0Rot;       // optional static UV rotation in radians (0 = no-op)
 
 uniform vec4 u_diss1ST;
 uniform vec2 u_diss1Off;
@@ -313,6 +314,12 @@ void main() {
     vec2 d0uv = baseUV * u_diss0ST.xy + u_diss0ST.zw + u_diss0Off + cDiss;
     if (u_distortSpace == 0 && u_distortCount > 0) {
       d0uv += flow * u_distortDissolve;
+    }
+    if (u_diss0Rot != 0.0) {
+      vec2 dc = d0uv - 0.5;
+      float cs = cos(u_diss0Rot);
+      float sn = sin(u_diss0Rot);
+      d0uv = vec2(dc.x * cs - dc.y * sn, dc.x * sn + dc.y * cs) + 0.5;
     }
     if (u_diss0Fract == 1) {
       d0uv = fract(d0uv);
@@ -460,6 +467,62 @@ function createLayerTexture(gl, image, wrap = ['repeat', 'repeat']) {
   gl.bindTexture(gl.TEXTURE_2D, null);
   return tex;
 }
+
+// ---------------------------------------------------------------------------
+// 3b. RGB Split Glitch Shader (Torappu/Particles/RGBsplit: family: 'rgbSplit')
+// ---------------------------------------------------------------------------
+
+const RGB_SPLIT_FS = `
+precision highp float;
+
+uniform sampler2D u_mainTex;
+uniform vec4 u_color;
+uniform float u_time;
+uniform float u_amount;
+uniform float u_splitBase;
+uniform float u_splitFreq;
+uniform float u_splitIntensity;
+uniform float u_splitRandom;
+uniform vec2 u_offsetR;
+uniform vec2 u_offsetG;
+uniform vec2 u_offsetB;
+uniform int u_flipY;
+
+varying vec2 v_uv;
+varying vec4 v_color;
+
+float hash11(float n) {
+  return fract(sin(n * 127.1) * 43758.5453123);
+}
+
+vec4 sampleScreen(vec2 uv) {
+  vec2 s = u_flipY == 1 ? vec2(uv.x, 1.0 - uv.y) : uv;
+  return texture2D(u_mainTex, s);
+}
+
+void main() {
+  vec2 uv = v_uv;
+  float freq = max(u_splitFreq, 0.01);
+  // Periodic horizontal slice jitter matching Torappu RGBsplit feel
+  float tick = floor(u_time * freq * 3.0);
+  float burst = step(1.0 - clamp(u_splitRandom * 0.45, 0.0, 0.9), hash11(tick * 1.37));
+  float band = floor(uv.y * 16.0);
+  float bandRand = hash11(band * 13.7 + tick * 7.13) * 2.0 - 1.0;
+  float slice = burst * bandRand * u_splitIntensity * u_splitBase * 0.08;
+  float ca = u_amount * (0.15 + 0.85 * burst) * 0.25;
+
+  vec2 uvR = clamp(vec2(uv.x + slice + u_offsetR.x * ca, uv.y + u_offsetR.y * ca), 0.0, 1.0);
+  vec2 uvG = clamp(vec2(uv.x + slice + u_offsetG.x * ca, uv.y + u_offsetG.y * ca), 0.0, 1.0);
+  vec2 uvB = clamp(vec2(uv.x + slice + u_offsetB.x * ca, uv.y + u_offsetB.y * ca), 0.0, 1.0);
+
+  vec4 cR = sampleScreen(uvR);
+  vec4 cG = sampleScreen(uvG);
+  vec4 cB = sampleScreen(uvB);
+
+  vec4 col = vec4(cR.r, cG.g, cB.b, max(cG.a, max(cR.a, cB.a)));
+  gl_FragColor = col * u_color * v_color;
+}
+`;
 function createSolidTexture(gl, r, g, b, a) {
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -511,6 +574,34 @@ class ShaderManager {
     this.skinned3d = this._initSkinned3D();
     this.effect = this._initEffect();
     this.noise = this._initNoise();
+    this.rgbSplit = this._initRGBSplit();
+  }
+
+  _initRGBSplit() {
+    const gl = this.gl;
+    const prog = createProgram(gl, PLAIN_VS, RGB_SPLIT_FS);
+    const u = (name) => gl.getUniformLocation(prog, name);
+    return {
+      prog,
+      a_pos: gl.getAttribLocation(prog, 'a_pos'),
+      a_uv: gl.getAttribLocation(prog, 'a_uv'),
+      a_color: gl.getAttribLocation(prog, 'a_color'),
+      u_mvp: u('u_mvp'),
+      u_uvMap: u('u_uvMap'),
+      u_scroll: u('u_scroll'),
+      u_mainTex: u('u_mainTex'),
+      u_color: u('u_color'),
+      u_time: u('u_time'),
+      u_amount: u('u_amount'),
+      u_splitBase: u('u_splitBase'),
+      u_splitFreq: u('u_splitFreq'),
+      u_splitIntensity: u('u_splitIntensity'),
+      u_splitRandom: u('u_splitRandom'),
+      u_offsetR: u('u_offsetR'),
+      u_offsetG: u('u_offsetG'),
+      u_offsetB: u('u_offsetB'),
+      u_flipY: u('u_flipY'),
+    };
   }
 
   _initSkinned3D() {
@@ -596,6 +687,7 @@ class ShaderManager {
       u_diss0Border: u('u_diss0Border'),
       u_diss0Fract: u('u_diss0Fract'),
       u_diss0VertexAlpha: u('u_diss0VertexAlpha'),
+      u_diss0Rot: u('u_diss0Rot'),
       u_diss1ST: u('u_diss1ST'),
       u_diss1Off: u('u_diss1Off'),
       u_diss1Amount: u('u_diss1Amount'),
@@ -643,6 +735,33 @@ class ShaderManager {
     const gl = this.gl;
     const getTex = (idx) => (idx != null && textures[idx] ? textures[idx] : this.whiteTex);
     const ov = overrides || {};
+
+    if (shader.family === 'rgbSplit') {
+      const p = this.rgbSplit;
+      gl.useProgram(p.prog);
+      gl.uniformMatrix4fv(p.u_mvp, false, mvp);
+      if (imgMap) gl.uniform4f(p.u_uvMap, imgMap[0], imgMap[1], imgMap[2], imgMap[3]);
+      else gl.uniform4f(p.u_uvMap, 1, 0, 1, 0);
+      gl.uniform2f(p.u_scroll, 0, 0);
+      gl.uniform4f(p.u_color, color[0], color[1], color[2], color[3]);
+      gl.uniform1f(p.u_time, t);
+      gl.uniform1f(p.u_amount, shader.amount ?? 0.039);
+      gl.uniform1f(p.u_splitBase, shader.splitBase ?? 0.24);
+      gl.uniform1f(p.u_splitFreq, shader.splitFreq ?? 1.0);
+      gl.uniform1f(p.u_splitIntensity, shader.splitIntensity ?? 0.34);
+      gl.uniform1f(p.u_splitRandom, shader.splitRandom ?? 0.64);
+      const oR = shader.offsetR || [1, 0];
+      const oG = shader.offsetG || [0, 0];
+      const oB = shader.offsetB || [-1, 0];
+      gl.uniform2f(p.u_offsetR, oR[0], oR[1]);
+      gl.uniform2f(p.u_offsetG, oG[0], oG[1]);
+      gl.uniform2f(p.u_offsetB, oB[0], oB[1]);
+      gl.uniform1i(p.u_flipY, shader.flipY === false ? 0 : 1);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, getTex(mainTexIndex));
+      gl.uniform1i(p.u_mainTex, 0);
+      return p;
+    }
 
     if (shader.family === 'noise') {
       const p = this.noise;
@@ -796,11 +915,13 @@ class ShaderManager {
       gl.uniform1f(p.u_diss0Border, ov['dissolve.0.border'] ?? m0.border ?? 0.1);
       gl.uniform1i(p.u_diss0Fract, m0.fract ? 1 : 0);
       gl.uniform1i(p.u_diss0VertexAlpha, m0.by === 'vertexAlpha' ? 1 : 0);
+      gl.uniform1f(p.u_diss0Rot, m0.rot || 0.0);
       gl.activeTexture(gl.TEXTURE4);
       gl.bindTexture(gl.TEXTURE_2D, getTex(m0.texture));
       gl.uniform1i(p.u_dissolveTex0, 4);
     } else {
       gl.uniform1i(p.u_diss0VertexAlpha, 0);
+      gl.uniform1f(p.u_diss0Rot, 0.0);
       gl.activeTexture(gl.TEXTURE4);
       gl.bindTexture(gl.TEXTURE_2D, this.whiteTex);
       gl.uniform1i(p.u_dissolveTex0, 4);
@@ -1136,7 +1257,7 @@ class LayerRenderer {
 
     const isTilted = kind === 'tilted';
     const entry = this._prepareEntry(layer, isTilted);
-    const isEffect = kind === 'effect' || isTilted || (entry.useExact && showEffects);
+    const isEffect = kind === 'effect' || isTilted || (entry.useExact && showEffects) || Boolean(entry.shader && showEffects);
 
     // If effect shaders are toggled off and this is an effect/tilted layer (not plain), optionally skip
     if (!showEffects && (kind === 'effect' || isTilted)) return;
@@ -3966,6 +4087,14 @@ class VoiceManager {
     this.currentLine = null;
     this.currentCategory = null;
     this.isPlaying = false;
+    this.onPlaybackStart = null;
+    this.onPlaybackEnd = null;
+    this._envelopes = null;
+    this._envelopeFps = 30;
+    this._audioCtx = null;
+    this._analyser = null;
+    this._analyserBuf = null;
+    this._mediaSource = null;
 
     // Shuffle bag for talk lines (CN_002..CN_009)
     this._talkBag = [];
@@ -4184,7 +4313,7 @@ class VoiceManager {
   }
 
   onClickInteract() {
-    if (!this.doc || this.paused || this.settings.lang === 'off') return false;
+    if (!this.doc || this.paused || this.settings.lang === 'off') return null;
 
     // 1. If a special-date greeting or load/resume greeting was deferred by autoplay policy, play it on first click
     if (this._pendingSpecialDate) {
@@ -4196,7 +4325,7 @@ class VoiceManager {
         this._specialDateGreeted[`${this._todayKey()}:${cat}`] = true;
         this.playLine(lines[0], cat);
         this.idleElapsed = 0;
-        return true;
+        return lines[0];
       }
     }
     if (this._pendingGreeting) {
@@ -4206,7 +4335,7 @@ class VoiceManager {
       if (greetLines.length) {
         this.playLine(greetLines[0], 'greeting');
         this.idleElapsed = 0;
-        return true;
+        return greetLines[0];
       }
     }
 
@@ -4220,17 +4349,17 @@ class VoiceManager {
           this._specialDateGreeted[key] = true;
           this.playLine(lines[0], specialCat);
           this.idleElapsed = 0;
-          return true;
+          return lines[0];
         }
       }
     }
 
     // 3. Otherwise play next talk line from shuffle bag
     const line = this._nextTalkLine();
-    if (!line) return false;
+    if (!line) return null;
     this.playLine(line, 'talk');
     this.idleElapsed = 0;
-    return true;
+    return line;
   }
 
   tickEntrance(entranceTime) {
@@ -4402,6 +4531,73 @@ class VoiceManager {
     }
   }
 
+  _attachAnalyser(audio) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this._audioCtx) this._audioCtx = new AC();
+      if (this._audioCtx.state === 'suspended') {
+        this._audioCtx.resume().catch(() => {});
+      }
+      if (!this._analyser) {
+        this._analyser = this._audioCtx.createAnalyser();
+        this._analyser.fftSize = 256;
+        this._analyserBuf = new Float32Array(this._analyser.fftSize);
+        this._analyser.connect(this._audioCtx.destination);
+      }
+      const src = this._audioCtx.createMediaElementSource(audio);
+      src.connect(this._analyser);
+      this._mediaSource = src;
+    } catch (_) {
+      this._mediaSource = null;
+    }
+  }
+
+  setLipSyncEnvelopes(envelopes, fps = 30) {
+    if (!envelopes || typeof envelopes !== 'object') {
+      this._envelopes = null;
+      return;
+    }
+    this._envelopeFps = Math.max(1, Number(fps) || 30);
+    const decoded = {};
+    for (const [lang, map] of Object.entries(envelopes)) {
+      decoded[lang] = {};
+      for (const [id, b64] of Object.entries(map || {})) {
+        try {
+          const bin = atob(b64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          decoded[lang][id] = arr;
+        } catch (_) {}
+      }
+    }
+    this._envelopes = decoded;
+  }
+
+  getAudioLevel() {
+    if (!this.isPlaying || !this.audio) return -1;
+    // 1. Prefer offline precomputed 30Hz RMS envelope (works 100% on file://, Edge & Wallpaper Engine)
+    const env = this._envelopes?.[this.settings.lang]?.[this.currentLine?.id];
+    if (env && env.length) {
+      const idx = Math.floor((this.audio.currentTime || 0) * this._envelopeFps);
+      if (idx >= 0 && idx < env.length) return env[idx] / 255.0;
+      return 0;
+    }
+    // 2. Fallback to live Web Audio analyser
+    if (!this._analyser || !this._analyserBuf || !this._mediaSource) return -1;
+    try {
+      this._analyser.getFloatTimeDomainData(this._analyserBuf);
+      let sum = 0;
+      for (let i = 0; i < this._analyserBuf.length; i++) {
+        const v = this._analyserBuf[i];
+        sum += v * v;
+      }
+      return Math.sqrt(sum / this._analyserBuf.length);
+    } catch (_) {
+      return -1;
+    }
+  }
+
   playLine(line, category, onResult = null) {
     if (!line || !line.file || this.settings.lang === 'off') return;
     this.stop();
@@ -4411,21 +4607,30 @@ class VoiceManager {
     const audio = new Audio(src);
     audio.volume = this.settings.volume;
     audio.preload = 'auto';
+    const hasOfflineEnv = Boolean(this._envelopes?.[this.settings.lang]?.[line.id]);
+    if (!hasOfflineEnv && !src.startsWith('file://')) {
+      this._attachAnalyser(audio);
+    }
 
     this.audio = audio;
     this.currentLine = line;
     this.currentCategory = category;
     this.isPlaying = true;
+    if (this.onPlaybackStart) this.onPlaybackStart(category, line);
 
     audio.addEventListener('ended', () => {
       if (this._playToken !== token) return;
       this.isPlaying = false;
+      this._mediaSource = null;
       this._onPlaybackFinished(token);
+      if (this.onPlaybackEnd) this.onPlaybackEnd(category, line);
     });
     audio.addEventListener('error', () => {
       if (this._playToken !== token) return;
       this.isPlaying = false;
+      this._mediaSource = null;
       this._hideSubtitleImmediate();
+      if (this.onPlaybackEnd) this.onPlaybackEnd(category, line);
     });
 
     if (this.settings.showSubtitle && line.text) {
@@ -4757,7 +4962,7 @@ class L2DEngine {
     this.animState = new spine.AnimationState(stateData);
     this.animState.addListener({
       complete: (entry) => {
-        if (entry.trackIndex === 0 && !entry.loop) {
+        if (entry.trackIndex === 0 && !entry.loop && !this._lipSyncSeq) {
           // Return smoothly to Idle after Interact / Special / Start finishes
           this.setAnimation('Idle', true);
           if (this.onAnimComplete) this.onAnimComplete(entry.animation.name);
@@ -4912,6 +5117,7 @@ class L2DEngine {
   setAnimation(name, loop = null, instant = false) {
     if (!this.animState || !this.skeleton) return;
     if (!this.skeleton.data.findAnimation(name)) return;
+    this.stopLipSyncSequence(false);
     const shouldLoop = loop !== null ? loop : name === 'Idle';
     this.currentAnim = name;
     this.animTime = 0;
@@ -4919,6 +5125,183 @@ class L2DEngine {
     if (instant) {
       entry.mixDuration = 0;
     }
+  }
+
+  startLipSyncSequence(actionName, sequence, opts = {}) {
+    if (!this.animState || !this.skeleton || !sequence) return false;
+    const anims = (sequence.animations || []).filter((a) => this.skeleton.data.findAnimation(a.name));
+    if (!anims.length) return false;
+    const events = (sequence.events || []).filter((e) => this.skeleton.data.findAnimation(e.name));
+    const last = anims[anims.length - 1];
+    const lastAnimObj = this.skeleton.data.findAnimation(last.name);
+    const endTime = last.time + (lastAnimObj ? lastAnimObj.duration : 0);
+    this._lipSyncSeq = {
+      actionName,
+      elapsed: 0,
+      animIdx: 0,
+      eventIdx: 0,
+      endTime,
+      anims,
+      events,
+      animsFinished: false,
+      isVoiceActive: opts.isVoiceActive || null,
+      blendCfg: opts.blendAnimation || null,
+      getAudioLevel: opts.getAudioLevel || null,
+      smoothScaleX: 1,
+      smoothScaleY: 1,
+      mouthAlpha: 0,
+      lastRms: -1,
+    };
+    this._stepLipSync(0);
+    return true;
+  }
+
+  endLipSyncVoice() {
+    const seq = this._lipSyncSeq;
+    if (!seq) return;
+    if (seq.animsFinished) {
+      const finishedName = seq.actionName;
+      this.stopLipSyncSequence(false);
+      if (this.onAnimComplete) this.onAnimComplete(finishedName);
+    } else if (this.animState) {
+      // Voice finished before body animations: stop mouth movement immediately while body finishes.
+      this._resetMouthScale(seq.blendCfg);
+      seq.events = [];
+      seq.blendCfg = null;
+      this.animState.clearTrack(1);
+    }
+  }
+
+  _resetMouthScale(cfg) {
+    if (!cfg || !this.skeleton) return;
+    const bone = this.skeleton.findBone(cfg.scaleBoneName || 'Mouth_Scale');
+    if (bone) {
+      bone.scaleX = bone.data.scaleX;
+      bone.scaleY = bone.data.scaleY;
+    }
+  }
+
+  stopLipSyncSequence(returnToIdle = true) {
+    if (!this._lipSyncSeq) return;
+    this._resetMouthScale(this._lipSyncSeq.blendCfg);
+    this._lipSyncSeq = null;
+    if (this.animState) {
+      this.animState.clearTrack(1);
+    }
+    if (returnToIdle && this.skeleton?.data?.findAnimation('Idle')) {
+      this.currentAnim = 'Idle';
+      this.animTime = 0;
+      this.animState.setAnimation(0, 'Idle', true);
+    }
+  }
+
+  _stepLipSync(dt) {
+    const seq = this._lipSyncSeq;
+    if (!seq || !this.animState || !this.skeleton) return;
+    seq.elapsed += dt;
+    while (seq.animIdx < seq.anims.length && seq.elapsed + 1e-4 >= seq.anims[seq.animIdx].time) {
+      const seg = seq.anims[seq.animIdx++];
+      this.currentAnim = seg.name;
+      this.animTime = 0;
+      const entry = this.animState.setAnimation(0, seg.name, false);
+      if (typeof seg.blendIn === 'number' && seg.blendIn >= 0) {
+        entry.mixDuration = seg.blendIn;
+      }
+    }
+    while (seq.eventIdx < seq.events.length && seq.elapsed + 1e-4 >= seq.events[seq.eventIdx].time) {
+      const ev = seq.events[seq.eventIdx++];
+      const voiceOn = typeof seq.isVoiceActive === 'function' ? seq.isVoiceActive() : true;
+      if (seq.actionName === 'line_sp' && !voiceOn) continue; // Keep Special's authored mouth expressions when silent
+      const entry = this.animState.setAnimation(1, ev.name, true);
+      entry.mixDuration = seq.eventIdx === 1 ? 0.05 : 0.08;
+    }
+    if (!seq.animsFinished && seq.elapsed >= seq.endTime) {
+      seq.animsFinished = true;
+      const voiceStillOn = typeof seq.isVoiceActive === 'function' ? seq.isVoiceActive() : false;
+      if (voiceStillOn) {
+        // Keep Track 1 mouth animation running on top of Idle until dialogue finishes.
+        if (this.skeleton?.data?.findAnimation('Idle')) {
+          this.currentAnim = 'Idle';
+          this.animTime = 0;
+          const entry = this.animState.setAnimation(0, 'Idle', true);
+          entry.mixDuration = seq.blendCfg?.defaultMixDuration ?? 0.2;
+        }
+      } else {
+        const finishedName = seq.actionName;
+        this.stopLipSyncSequence(true);
+        if (this.onAnimComplete) this.onAnimComplete(finishedName);
+      }
+    }
+  }
+
+  startStandaloneMouth(blendCfg, getAudioLevel, talkAnim = 'Talk_1') {
+    if (!this.animState || !this.skeleton || !blendCfg || !getAudioLevel) return false;
+    if (this._lipSyncSeq) return false; // Full sequence already controls Track 1
+    if (!this.skeleton.data.findAnimation(talkAnim)) return false;
+    this._standaloneMouth = {
+      blendCfg,
+      getAudioLevel,
+      smoothScaleX: 1,
+      smoothScaleY: 1,
+      mouthAlpha: 0,
+      lastRms: -1,
+    };
+    const entry = this.animState.setAnimation(1, talkAnim, true);
+    entry.alpha = 0;
+    return true;
+  }
+
+  stopStandaloneMouth() {
+    if (!this._standaloneMouth) return;
+    this._resetMouthScale(this._standaloneMouth.blendCfg);
+    this._standaloneMouth = null;
+    if (!this._lipSyncSeq && this.animState) {
+      this.animState.clearTrack(1);
+    }
+  }
+
+  _updateMouthGate(dt) {
+    const seq = this._lipSyncSeq || this._standaloneMouth;
+    if (!seq || !seq.blendCfg || !seq.getAudioLevel || !this.animState) return;
+    const cfg = seq.blendCfg;
+    const rms = seq.getAudioLevel();
+    seq.lastRms = rms;
+    if (rms < 0) return; // Analyser unavailable (e.g. file://) -> keep natural Talk_* loop
+
+    const detectThreshold = cfg.minDetectVolume ?? 0.05;
+    const alphaThreshold = cfg.mouthAlphaThreshold ?? 0.1;
+    const targetAlpha = rms >= detectThreshold ? 1 : 0;
+    const k = Math.min(1, dt / Math.max(0.005, cfg.smoothness ?? 0.05));
+    seq.mouthAlpha += (targetAlpha - seq.mouthAlpha) * k;
+    const appliedAlpha = seq.mouthAlpha < alphaThreshold ? 0 : seq.mouthAlpha;
+    const t1 = this.animState.getCurrent(1);
+    if (t1) t1.alpha = appliedAlpha;
+  }
+
+  _applyMouthScale(dt) {
+    const seq = this._lipSyncSeq || this._standaloneMouth;
+    if (!seq || !seq.blendCfg || !seq.getAudioLevel || !this.skeleton) return;
+    const cfg = seq.blendCfg;
+    const bone = this.skeleton.findBone(cfg.scaleBoneName || 'Mouth_Scale');
+    if (!bone) return;
+    const rms = seq.lastRms;
+    if (rms < 0) return;
+
+    const detectThreshold = cfg.minDetectVolume ?? 0.05;
+    let norm = 0;
+    if (rms >= detectThreshold) {
+      const logV = Math.log10(Math.max(rms * (cfg.volumeMultiplier ?? 5.0), 1e-4));
+      const minV = cfg.minVolume ?? -2.5;
+      const maxV = cfg.maxVolume ?? -1.5;
+      norm = Math.max(0, Math.min(cfg.maxLimitedVolume ?? 1.2, (logV - minV) / Math.max(0.01, maxV - minV)));
+    }
+    const targetX = (cfg.lowerLimitX ?? 0.9) + ((cfg.higherLimitX ?? 1.1) - (cfg.lowerLimitX ?? 0.9)) * Math.min(1, norm);
+    const targetY = (cfg.lowerLimitY ?? 0.8) + ((cfg.higherLimitY ?? 1.2) - (cfg.lowerLimitY ?? 0.8)) * Math.min(1, norm);
+    const k = Math.min(1, dt / Math.max(0.005, cfg.smoothness ?? 0.05));
+    seq.smoothScaleX += (targetX - seq.smoothScaleX) * k;
+    seq.smoothScaleY += (targetY - seq.smoothScaleY) * k;
+    bone.scaleX = bone.data.scaleX * seq.smoothScaleX;
+    bone.scaleY = bone.data.scaleY * seq.smoothScaleY;
   }
 
   setBackground(rgba) {
@@ -4968,8 +5351,11 @@ class L2DEngine {
     if (dt > 0) {
       this.globalTime += dt;
       this.animTime += dt;
+      this._stepLipSync(dt);
       this.animState.update(dt);
+      this._updateMouthGate(dt);
       this.animState.apply(this.skeleton);
+      this._applyMouthScale(dt);
       this.skeleton.updateWorldTransform();
       if (this.particleWorld) {
         this.particleWorld.update(dt, this._frameCtx(null));
@@ -5107,6 +5493,184 @@ class L2DEngine {
     }
   }
 
+  async loadFromPack(pack, onProgress = () => {}) {
+    this._unloadModel();
+    const model = pack.model;
+    this.modelMeta = model;
+
+    const base64ToUint8Array = (b64) => {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    };
+
+    const decodeWebP = async (b64) => {
+      const bytes = base64ToUint8Array(b64);
+      const blob = new Blob([bytes], { type: 'image/webp' });
+      if (typeof createImageBitmap === 'function') {
+        try {
+          return await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+        } catch {
+          // fallback to HTMLImageElement
+        }
+      }
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(blob);
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+        img.src = url;
+      });
+    };
+
+    onProgress('Decoding embedded textures...', 25);
+    const pageBitmaps = new Map();
+    await Promise.all(
+      (model.textures || []).map(async (tex) => {
+        const b64 = pack.textures[tex.file];
+        if (!b64) throw new Error(`Missing embedded page texture: ${tex.file}`);
+        pageBitmaps.set(tex.file, await decodeWebP(b64));
+      })
+    );
+
+    const spine = window.spine;
+    const gl = this.gl;
+    this.atlasTextures = [];
+    this.atlas = new spine.TextureAtlas(pack.atlasText, (pageName) => {
+      const img = pageBitmaps.get(pageName);
+      if (!img) throw new Error(`Missing atlas page: ${pageName}`);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      const glTex = new spine.webgl.GLTexture(this.spineCtx, img, false);
+      glTex.setFilters(spine.TextureFilter.Linear, spine.TextureFilter.Linear);
+      glTex.setWraps(spine.TextureWrap.ClampToEdge, spine.TextureWrap.ClampToEdge);
+      this.atlasTextures.push(glTex);
+      return glTex;
+    });
+
+    onProgress('Parsing Spine 3.8 skeleton...', 55);
+    const attachmentLoader = new spine.AtlasAttachmentLoader(this.atlas);
+    let skeletonData;
+    if (model.skeleton.format === 'binary') {
+      const binary = new spine.SkeletonBinary(attachmentLoader);
+      skeletonData = binary.readSkeletonData(base64ToUint8Array(pack.skeletonBase64));
+    } else {
+      const jsonLoader = new spine.SkeletonJson(attachmentLoader);
+      skeletonData = jsonLoader.readSkeletonData(pack.skeletonJsonText);
+    }
+
+    this.skeleton = new spine.Skeleton(skeletonData);
+    this.skeleton.setToSetupPose();
+
+    const stateData = new spine.AnimationStateData(skeletonData);
+    stateData.defaultMix = 0.25;
+    for (const mix of model.mixes || []) {
+      if (skeletonData.findAnimation(mix.from) && skeletonData.findAnimation(mix.to)) {
+        stateData.setMix(mix.from, mix.to, mix.duration);
+      }
+    }
+    this.animState = new spine.AnimationState(stateData);
+    this.animState.addListener({
+      complete: (entry) => {
+        if (entry.trackIndex === 0 && !entry.loop && !this._lipSyncSeq) {
+          this.setAnimation('Idle', true);
+          if (this.onAnimComplete) this.onAnimComplete(entry.animation.name);
+        }
+      },
+    });
+    this.skeletonRenderer.premultipliedAlpha = model.premultipliedAlpha !== false;
+
+    if (model.playback && Array.isArray(model.playback.extraTracks)) {
+      for (const et of model.playback.extraTracks) {
+        if (skeletonData.findAnimation(et.name)) {
+          this.animState.setAnimation(et.track, et.name, true);
+        }
+      }
+    }
+
+    onProgress('Loading layers & particles...', 75);
+    this.layersData = pack.layers || null;
+    this.skinnedData = pack.skinnedMeshes || null;
+    this.skinnedTextures = [];
+    this.particleWorld = null;
+    this.layerTextures = [];
+
+    if (this.layersData) {
+      const particlesDoc = pack.particles || null;
+      const allTexDefs = [
+        ...(this.layersData.textures || []),
+        ...(this.layersData.effectTextures || []),
+        ...(particlesDoc ? particlesDoc.textures || [] : []),
+      ];
+      const texArray = new Array(allTexDefs.length);
+      await Promise.all(
+        allTexDefs.map(async (td, idx) => {
+          const b64 = pack.textures[td.file];
+          if (!b64) return;
+          const img = await decodeWebP(b64);
+          texArray[idx] = createLayerTexture(gl, img, td.wrap || ['repeat', 'repeat']);
+          if (typeof img.close === 'function') img.close();
+        })
+      );
+      this.layerTextures = texArray;
+
+      if (this.skinnedData && this.skinnedData.textures && this.skinnedData.textures.length) {
+        const skinnedTexArray = new Array(this.skinnedData.textures.length);
+        await Promise.all(
+          this.skinnedData.textures.map(async (td, idx) => {
+            const b64 = pack.textures[td.file];
+            if (!b64) return;
+            const img = await decodeWebP(b64);
+            skinnedTexArray[idx] = createLayerTexture(gl, img, td.wrap || ['repeat', 'repeat']);
+            if (typeof img.close === 'function') img.close();
+          })
+        );
+        this.skinnedTextures = skinnedTexArray;
+      }
+
+      if (particlesDoc) {
+        this.particleWorld = new ParticleWorld(particlesDoc, 249);
+      }
+    }
+
+    for (const img of pageBitmaps.values()) {
+      if (typeof img.close === 'function') img.close();
+    }
+
+    const b =
+      (this.layersData && (this.layersData.bounds || this.layersData.effectBounds)) ||
+      model.bounds || { x: -500, y: 0, width: 1000, height: 1400 };
+    this.bounds = b;
+    this.resetCamera();
+    if (pack.camera) {
+      if (pack.camera.x != null) this.camera.x = pack.camera.x;
+      if (pack.camera.y != null) this.camera.y = pack.camera.y;
+      if (pack.camera.baseHeight != null) this.camera.baseHeight = pack.camera.baseHeight;
+      this.camera.zoom = pack.camera.zoom ?? 1.0;
+    }
+
+    this.globalTime = 0;
+    this.animTime = 0;
+    this.setAnimation('Idle', true, true);
+    this.animState.update(0);
+    this.animState.apply(this.skeleton);
+    this.skeleton.updateWorldTransform();
+    if (this.particleWorld) {
+      this.particleWorld.update(0, this._frameCtx(null));
+    }
+
+    onProgress('Ready', 100);
+    return {
+      skinId: model.skinId,
+      dynIllustId: model.dynIllustId,
+      spineVersion: model.spineVersion,
+      animations: Object.entries(model.animations || {}).map(([name, duration]) => ({ name, duration })),
+      layerCount: this.layersData ? (this.layersData.draw || []).length : 0,
+      particleSystemCount: this.particleWorld ? this.particleWorld.systems.length : 0,
+    };
+  }
+
   panByPixels(dx, dy) {
     const visH = this.camera.baseHeight / this.camera.zoom;
     const scale = visH / Math.max(this.canvas.clientHeight, 1);
@@ -5215,7 +5779,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
   this.animState = new spine.AnimationState(stateData);
   this.animState.addListener({
     complete: (entry) => {
-      if (entry.trackIndex === 0 && !entry.loop) {
+      if (entry.trackIndex === 0 && !entry.loop && !this._lipSyncSeq) {
         const finishedName = entry.animation.name;
         this.setAnimation('Idle', true);
         if (this.onAnimComplete) this.onAnimComplete(finishedName);
@@ -5327,13 +5891,27 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
 
   // Entrance and Start run once before ordinary idle playback.
   //   - 'Idle': loops Idle, counts idleElapsed, accepts desktop clicks -> 'Interact'
-  //   - 'Interact' / 'Special': locks out ALL clicks until completion -> returns to 'Idle'
+  //   - 'Interact' / 'Special': locks out ALL clicks until animation AND non-idle voice complete -> returns to 'Idle'
   let ready = false;
   let entrance = null;
   let state = pack.entrance ? 'Entrance' : pack.model.animations.Start ? 'Start' : 'Idle';
   let idleElapsed = 0;
   let nextSpecialDelay = rollSpecialDelay();
   const voiceMgr = pack.voices ? new VoiceManager(pack.voices, { specialDelay: nextSpecialDelay }) : null;
+  if (voiceMgr) {
+    if (pack.lipSync && pack.lipSync.envelopes) {
+      voiceMgr.setLipSyncEnvelopes(pack.lipSync.envelopes, pack.lipSync.envelopeFps || 30);
+    }
+    voiceMgr.onPlaybackStart = (category) => {
+      if (category !== 'entrance' && pack.lipSync && pack.lipSync.blendAnimation && !engine._lipSyncSeq && engine.startStandaloneMouth) {
+        engine.startStandaloneMouth(pack.lipSync.blendAnimation, () => voiceMgr.getAudioLevel(), 'Talk_1');
+      }
+    };
+    voiceMgr.onPlaybackEnd = (category) => {
+      if (category !== 'idle' && engine.endLipSyncVoice) engine.endLipSyncVoice();
+      if (engine.stopStandaloneMouth) engine.stopStandaloneMouth();
+    };
+  }
 
   function rollSpecialDelay() {
     if (!pack.actions.Special.length) return null;
@@ -5486,8 +6064,31 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
 
   // Keep the interaction lock independent of each costume's clip names.
   const actionIndex = { Interact: 0, Special: 0 };
+  const lipSync = pack.lipSync || null;
+  const lipSyncIds = lipSync && lipSync.voiceToActionIds ? Object.values(lipSync.voiceToActionIds) : [];
+  let lipSyncFallbackIdx = 0;
+
+  function triggerLipSyncAction(actionId, kind = 'Interact') {
+    if (!lipSync || !lipSync.actions || !actionId) return false;
+    const seq = lipSync.actions[actionId];
+    if (!seq || !engine.startLipSyncSequence) return false;
+    const started = engine.startLipSyncSequence(actionId, seq, {
+      blendAnimation: lipSync.blendAnimation || null,
+      isVoiceActive: () => Boolean(voiceMgr && voiceMgr.isPlaying && voiceMgr.currentCategory !== 'idle'),
+      getAudioLevel: () => (voiceMgr && voiceMgr.getAudioLevel ? voiceMgr.getAudioLevel() : -1),
+    });
+    if (started) {
+      state = kind;
+      idleElapsed = 0;
+    }
+    return started;
+  }
+
   function triggerAction(kind) {
     if (!ready || settings.paused || state !== 'Idle') return;
+    if (kind === 'Special' && lipSync && lipSync.actions && lipSync.actions.line_sp) {
+      if (triggerLipSyncAction('line_sp', 'Special')) return;
+    }
     const clips = pack.actions[kind];
     if (!clips.length) return;
     const clip = clips[actionIndex[kind]];
@@ -5498,16 +6099,28 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
     engine.setAnimation(clip, false);
   }
 
-  if (pack.actions.Interact.length || voiceMgr) {
+  if (pack.actions.Interact.length || lipSyncIds.length || voiceMgr) {
     window.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !ready || settings.paused) return;
       if (voiceMgr && voiceMgr.unlockBlockedAudio()) return;
       const voiceBusy = Boolean(voiceMgr && voiceMgr.isPlaying && voiceMgr.currentCategory !== 'idle');
-      if (pack.actions.Interact.length) {
+      if (pack.actions.Interact.length || lipSyncIds.length) {
         if (state !== 'Idle' || voiceBusy) return;
         if (settings.clickInteract) {
-          triggerAction('Interact');
-          if (voiceMgr) voiceMgr.onClickInteract();
+          if (lipSync && lipSync.voiceToActionIds) {
+            const line = voiceMgr ? voiceMgr.onClickInteract() : null;
+            const mapped = line && line.id ? lipSync.voiceToActionIds[line.id] : null;
+            if (mapped && triggerLipSyncAction(mapped, 'Interact')) return;
+            if (!line && lipSyncIds.length) {
+              const fallbackId = lipSyncIds[lipSyncFallbackIdx % lipSyncIds.length];
+              lipSyncFallbackIdx = (lipSyncFallbackIdx + 1) % lipSyncIds.length;
+              if (triggerLipSyncAction(fallbackId, 'Interact')) return;
+            }
+            triggerAction('Interact');
+          } else {
+            triggerAction('Interact');
+            if (voiceMgr) voiceMgr.onClickInteract();
+          }
         } else if (voiceMgr) {
           voiceMgr.onClickInteract();
         }

@@ -30,12 +30,60 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+async function scanWallpapers() {
+  const wpDir = path.join(ROOT, 'wallpaper-engine');
+  let entries = [];
+  try {
+    entries = await fs.readdir(wpDir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const items = [];
+  for (const ent of entries) {
+    if (!ent.isDirectory() || ent.name.startsWith('.') || ent.name.startsWith('__')) continue;
+    const slug = ent.name;
+    const projPath = path.join(wpDir, slug, 'project.json');
+    try {
+      const pj = JSON.parse(await fs.readFile(projPath, 'utf8'));
+      const hasPreview = Boolean(pj.preview);
+      items.push({
+        slug,
+        title: pj.title || slug,
+        preview: hasPreview ? `/wallpaper-engine/${slug}/${pj.preview}` : null,
+        url: `/wallpaper-engine/${slug}/index.html`,
+      });
+    } catch {
+      // skip incomplete folders
+    }
+  }
+  items.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
+  return items;
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', `http://${HOST}:${PORT}`);
     let reqPath = decodeURIComponent(url.pathname);
-    if (reqPath === '/' || reqPath === '/web' || reqPath === '/web/') {
+    // Default entry redirects to /wallpapers (unified viewer UI)
+    if (reqPath === '/') {
+      res.writeHead(302, { Location: '/wallpapers' });
+      res.end();
+      return;
+    }
+
+    // Serve the unified Wallpaper Engine viewer UI at /wallpapers
+    if (reqPath === '/wallpapers' || reqPath === '/wallpapers/' || reqPath === '/web' || reqPath === '/web/') {
       reqPath = '/web/index.html';
+    }
+
+    if (reqPath === '/api/wallpapers') {
+      const items = await scanWallpapers();
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-cache',
+      });
+      res.end(JSON.stringify({ wallpapers: items }, null, 2));
+      return;
     }
 
     const fullPath = path.resolve(ROOT, '.' + reqPath);

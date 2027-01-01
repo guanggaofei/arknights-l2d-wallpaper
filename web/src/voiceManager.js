@@ -201,6 +201,14 @@ export class VoiceManager {
     this.currentLine = null;
     this.currentCategory = null;
     this.isPlaying = false;
+    this.onPlaybackStart = null;
+    this.onPlaybackEnd = null;
+    this._envelopes = null;
+    this._envelopeFps = 30;
+    this._audioCtx = null;
+    this._analyser = null;
+    this._analyserBuf = null;
+    this._mediaSource = null;
 
     // Shuffle bag for talk lines (CN_002..CN_009)
     this._talkBag = [];
@@ -419,7 +427,7 @@ export class VoiceManager {
   }
 
   onClickInteract() {
-    if (!this.doc || this.paused || this.settings.lang === 'off') return false;
+    if (!this.doc || this.paused || this.settings.lang === 'off') return null;
 
     // 1. If a special-date greeting or load/resume greeting was deferred by autoplay policy, play it on first click
     if (this._pendingSpecialDate) {
@@ -431,7 +439,7 @@ export class VoiceManager {
         this._specialDateGreeted[`${this._todayKey()}:${cat}`] = true;
         this.playLine(lines[0], cat);
         this.idleElapsed = 0;
-        return true;
+        return lines[0];
       }
     }
     if (this._pendingGreeting) {
@@ -441,7 +449,7 @@ export class VoiceManager {
       if (greetLines.length) {
         this.playLine(greetLines[0], 'greeting');
         this.idleElapsed = 0;
-        return true;
+        return greetLines[0];
       }
     }
 
@@ -455,17 +463,17 @@ export class VoiceManager {
           this._specialDateGreeted[key] = true;
           this.playLine(lines[0], specialCat);
           this.idleElapsed = 0;
-          return true;
+          return lines[0];
         }
       }
     }
 
     // 3. Otherwise play next talk line from shuffle bag
     const line = this._nextTalkLine();
-    if (!line) return false;
+    if (!line) return null;
     this.playLine(line, 'talk');
     this.idleElapsed = 0;
-    return true;
+    return line;
   }
 
   tickEntrance(entranceTime) {
@@ -637,6 +645,73 @@ export class VoiceManager {
     }
   }
 
+  _attachAnalyser(audio) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this._audioCtx) this._audioCtx = new AC();
+      if (this._audioCtx.state === 'suspended') {
+        this._audioCtx.resume().catch(() => {});
+      }
+      if (!this._analyser) {
+        this._analyser = this._audioCtx.createAnalyser();
+        this._analyser.fftSize = 256;
+        this._analyserBuf = new Float32Array(this._analyser.fftSize);
+        this._analyser.connect(this._audioCtx.destination);
+      }
+      const src = this._audioCtx.createMediaElementSource(audio);
+      src.connect(this._analyser);
+      this._mediaSource = src;
+    } catch (_) {
+      this._mediaSource = null;
+    }
+  }
+
+  setLipSyncEnvelopes(envelopes, fps = 30) {
+    if (!envelopes || typeof envelopes !== 'object') {
+      this._envelopes = null;
+      return;
+    }
+    this._envelopeFps = Math.max(1, Number(fps) || 30);
+    const decoded = {};
+    for (const [lang, map] of Object.entries(envelopes)) {
+      decoded[lang] = {};
+      for (const [id, b64] of Object.entries(map || {})) {
+        try {
+          const bin = atob(b64);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          decoded[lang][id] = arr;
+        } catch (_) {}
+      }
+    }
+    this._envelopes = decoded;
+  }
+
+  getAudioLevel() {
+    if (!this.isPlaying || !this.audio) return -1;
+    // 1. Prefer offline precomputed 30Hz RMS envelope (works 100% on file://, Edge & Wallpaper Engine)
+    const env = this._envelopes?.[this.settings.lang]?.[this.currentLine?.id];
+    if (env && env.length) {
+      const idx = Math.floor((this.audio.currentTime || 0) * this._envelopeFps);
+      if (idx >= 0 && idx < env.length) return env[idx] / 255.0;
+      return 0;
+    }
+    // 2. Fallback to live Web Audio analyser
+    if (!this._analyser || !this._analyserBuf || !this._mediaSource) return -1;
+    try {
+      this._analyser.getFloatTimeDomainData(this._analyserBuf);
+      let sum = 0;
+      for (let i = 0; i < this._analyserBuf.length; i++) {
+        const v = this._analyserBuf[i];
+        sum += v * v;
+      }
+      return Math.sqrt(sum / this._analyserBuf.length);
+    } catch (_) {
+      return -1;
+    }
+  }
+
   playLine(line, category, onResult = null) {
     if (!line || !line.file || this.settings.lang === 'off') return;
     this.stop();
@@ -646,21 +721,30 @@ export class VoiceManager {
     const audio = new Audio(src);
     audio.volume = this.settings.volume;
     audio.preload = 'auto';
+    const hasOfflineEnv = Boolean(this._envelopes?.[this.settings.lang]?.[line.id]);
+    if (!hasOfflineEnv && !src.startsWith('file://')) {
+      this._attachAnalyser(audio);
+    }
 
     this.audio = audio;
     this.currentLine = line;
     this.currentCategory = category;
     this.isPlaying = true;
+    if (this.onPlaybackStart) this.onPlaybackStart(category, line);
 
     audio.addEventListener('ended', () => {
       if (this._playToken !== token) return;
       this.isPlaying = false;
+      this._mediaSource = null;
       this._onPlaybackFinished(token);
+      if (this.onPlaybackEnd) this.onPlaybackEnd(category, line);
     });
     audio.addEventListener('error', () => {
       if (this._playToken !== token) return;
       this.isPlaying = false;
+      this._mediaSource = null;
       this._hideSubtitleImmediate();
+      if (this.onPlaybackEnd) this.onPlaybackEnd(category, line);
     });
 
     if (this.settings.showSubtitle && line.text) {

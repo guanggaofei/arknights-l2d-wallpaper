@@ -198,6 +198,7 @@ uniform float u_diss0Amount;
 uniform float u_diss0Border;
 uniform int u_diss0Fract;
 uniform int u_diss0VertexAlpha; // 1 = by: "vertexAlpha"
+uniform float u_diss0Rot;       // optional static UV rotation in radians (0 = no-op)
 
 uniform vec4 u_diss1ST;
 uniform vec2 u_diss1Off;
@@ -309,6 +310,12 @@ void main() {
     vec2 d0uv = baseUV * u_diss0ST.xy + u_diss0ST.zw + u_diss0Off + cDiss;
     if (u_distortSpace == 0 && u_distortCount > 0) {
       d0uv += flow * u_distortDissolve;
+    }
+    if (u_diss0Rot != 0.0) {
+      vec2 dc = d0uv - 0.5;
+      float cs = cos(u_diss0Rot);
+      float sn = sin(u_diss0Rot);
+      d0uv = vec2(dc.x * cs - dc.y * sn, dc.x * sn + dc.y * cs) + 0.5;
     }
     if (u_diss0Fract == 1) {
       d0uv = fract(d0uv);
@@ -459,6 +466,62 @@ export function createLayerTexture(gl, image, wrap = ['repeat', 'repeat']) {
   return tex;
 }
 
+// ---------------------------------------------------------------------------
+// 3b. RGB Split Glitch Shader (Torappu/Particles/RGBsplit: family: 'rgbSplit')
+// ---------------------------------------------------------------------------
+
+const RGB_SPLIT_FS = `
+precision highp float;
+
+uniform sampler2D u_mainTex;
+uniform vec4 u_color;
+uniform float u_time;
+uniform float u_amount;
+uniform float u_splitBase;
+uniform float u_splitFreq;
+uniform float u_splitIntensity;
+uniform float u_splitRandom;
+uniform vec2 u_offsetR;
+uniform vec2 u_offsetG;
+uniform vec2 u_offsetB;
+uniform int u_flipY;
+
+varying vec2 v_uv;
+varying vec4 v_color;
+
+float hash11(float n) {
+  return fract(sin(n * 127.1) * 43758.5453123);
+}
+
+vec4 sampleScreen(vec2 uv) {
+  vec2 s = u_flipY == 1 ? vec2(uv.x, 1.0 - uv.y) : uv;
+  return texture2D(u_mainTex, s);
+}
+
+void main() {
+  vec2 uv = v_uv;
+  float freq = max(u_splitFreq, 0.01);
+  // Periodic horizontal slice jitter matching Torappu RGBsplit feel
+  float tick = floor(u_time * freq * 3.0);
+  float burst = step(1.0 - clamp(u_splitRandom * 0.45, 0.0, 0.9), hash11(tick * 1.37));
+  float band = floor(uv.y * 16.0);
+  float bandRand = hash11(band * 13.7 + tick * 7.13) * 2.0 - 1.0;
+  float slice = burst * bandRand * u_splitIntensity * u_splitBase * 0.08;
+  float ca = u_amount * (0.15 + 0.85 * burst) * 0.25;
+
+  vec2 uvR = clamp(vec2(uv.x + slice + u_offsetR.x * ca, uv.y + u_offsetR.y * ca), 0.0, 1.0);
+  vec2 uvG = clamp(vec2(uv.x + slice + u_offsetG.x * ca, uv.y + u_offsetG.y * ca), 0.0, 1.0);
+  vec2 uvB = clamp(vec2(uv.x + slice + u_offsetB.x * ca, uv.y + u_offsetB.y * ca), 0.0, 1.0);
+
+  vec4 cR = sampleScreen(uvR);
+  vec4 cG = sampleScreen(uvG);
+  vec4 cB = sampleScreen(uvB);
+
+  vec4 col = vec4(cR.r, cG.g, cB.b, max(cG.a, max(cR.a, cB.a)));
+  gl_FragColor = col * u_color * v_color;
+}
+`;
+
 export function createSolidTexture(gl, r, g, b, a) {
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -514,6 +577,34 @@ export class ShaderManager {
     this.skinned3d = this._initSkinned3D();
     this.effect = this._initEffect();
     this.noise = this._initNoise();
+    this.rgbSplit = this._initRGBSplit();
+  }
+
+  _initRGBSplit() {
+    const gl = this.gl;
+    const prog = createProgram(gl, PLAIN_VS, RGB_SPLIT_FS);
+    const u = (name) => gl.getUniformLocation(prog, name);
+    return {
+      prog,
+      a_pos: gl.getAttribLocation(prog, 'a_pos'),
+      a_uv: gl.getAttribLocation(prog, 'a_uv'),
+      a_color: gl.getAttribLocation(prog, 'a_color'),
+      u_mvp: u('u_mvp'),
+      u_uvMap: u('u_uvMap'),
+      u_scroll: u('u_scroll'),
+      u_mainTex: u('u_mainTex'),
+      u_color: u('u_color'),
+      u_time: u('u_time'),
+      u_amount: u('u_amount'),
+      u_splitBase: u('u_splitBase'),
+      u_splitFreq: u('u_splitFreq'),
+      u_splitIntensity: u('u_splitIntensity'),
+      u_splitRandom: u('u_splitRandom'),
+      u_offsetR: u('u_offsetR'),
+      u_offsetG: u('u_offsetG'),
+      u_offsetB: u('u_offsetB'),
+      u_flipY: u('u_flipY'),
+    };
   }
 
   _initSkinned3D() {
@@ -599,6 +690,7 @@ export class ShaderManager {
       u_diss0Border: u('u_diss0Border'),
       u_diss0Fract: u('u_diss0Fract'),
       u_diss0VertexAlpha: u('u_diss0VertexAlpha'),
+      u_diss0Rot: u('u_diss0Rot'),
       u_diss1ST: u('u_diss1ST'),
       u_diss1Off: u('u_diss1Off'),
       u_diss1Amount: u('u_diss1Amount'),
@@ -646,6 +738,33 @@ export class ShaderManager {
     const gl = this.gl;
     const getTex = (idx) => (idx != null && textures[idx] ? textures[idx] : this.whiteTex);
     const ov = overrides || {};
+
+    if (shader.family === 'rgbSplit') {
+      const p = this.rgbSplit;
+      gl.useProgram(p.prog);
+      gl.uniformMatrix4fv(p.u_mvp, false, mvp);
+      if (imgMap) gl.uniform4f(p.u_uvMap, imgMap[0], imgMap[1], imgMap[2], imgMap[3]);
+      else gl.uniform4f(p.u_uvMap, 1, 0, 1, 0);
+      gl.uniform2f(p.u_scroll, 0, 0);
+      gl.uniform4f(p.u_color, color[0], color[1], color[2], color[3]);
+      gl.uniform1f(p.u_time, t);
+      gl.uniform1f(p.u_amount, shader.amount ?? 0.039);
+      gl.uniform1f(p.u_splitBase, shader.splitBase ?? 0.24);
+      gl.uniform1f(p.u_splitFreq, shader.splitFreq ?? 1.0);
+      gl.uniform1f(p.u_splitIntensity, shader.splitIntensity ?? 0.34);
+      gl.uniform1f(p.u_splitRandom, shader.splitRandom ?? 0.64);
+      const oR = shader.offsetR || [1, 0];
+      const oG = shader.offsetG || [0, 0];
+      const oB = shader.offsetB || [-1, 0];
+      gl.uniform2f(p.u_offsetR, oR[0], oR[1]);
+      gl.uniform2f(p.u_offsetG, oG[0], oG[1]);
+      gl.uniform2f(p.u_offsetB, oB[0], oB[1]);
+      gl.uniform1i(p.u_flipY, shader.flipY === false ? 0 : 1);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, getTex(mainTexIndex));
+      gl.uniform1i(p.u_mainTex, 0);
+      return p;
+    }
 
     if (shader.family === 'noise') {
       const p = this.noise;
@@ -799,11 +918,13 @@ export class ShaderManager {
       gl.uniform1f(p.u_diss0Border, ov['dissolve.0.border'] ?? m0.border ?? 0.1);
       gl.uniform1i(p.u_diss0Fract, m0.fract ? 1 : 0);
       gl.uniform1i(p.u_diss0VertexAlpha, m0.by === 'vertexAlpha' ? 1 : 0);
+      gl.uniform1f(p.u_diss0Rot, m0.rot || 0.0);
       gl.activeTexture(gl.TEXTURE4);
       gl.bindTexture(gl.TEXTURE_2D, getTex(m0.texture));
       gl.uniform1i(p.u_dissolveTex0, 4);
     } else {
       gl.uniform1i(p.u_diss0VertexAlpha, 0);
+      gl.uniform1f(p.u_diss0Rot, 0.0);
       gl.activeTexture(gl.TEXTURE4);
       gl.bindTexture(gl.TEXTURE_2D, this.whiteTex);
       gl.uniform1i(p.u_dissolveTex0, 4);

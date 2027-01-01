@@ -162,7 +162,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
   this.animState = new spine.AnimationState(stateData);
   this.animState.addListener({
     complete: (entry) => {
-      if (entry.trackIndex === 0 && !entry.loop) {
+      if (entry.trackIndex === 0 && !entry.loop && !this._lipSyncSeq) {
         const finishedName = entry.animation.name;
         this.setAnimation('Idle', true);
         if (this.onAnimComplete) this.onAnimComplete(finishedName);
@@ -281,6 +281,20 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
   let idleElapsed = 0;
   let nextSpecialDelay = rollSpecialDelay();
   const voiceMgr = pack.voices ? new VoiceManager(pack.voices, { specialDelay: nextSpecialDelay }) : null;
+  if (voiceMgr) {
+    if (pack.lipSync && pack.lipSync.envelopes) {
+      voiceMgr.setLipSyncEnvelopes(pack.lipSync.envelopes, pack.lipSync.envelopeFps || 30);
+    }
+    voiceMgr.onPlaybackStart = (category) => {
+      if (category !== 'entrance' && pack.lipSync && pack.lipSync.blendAnimation && !engine._lipSyncSeq && engine.startStandaloneMouth) {
+        engine.startStandaloneMouth(pack.lipSync.blendAnimation, () => voiceMgr.getAudioLevel(), 'Talk_1');
+      }
+    };
+    voiceMgr.onPlaybackEnd = (category) => {
+      if (category !== 'idle' && engine.endLipSyncVoice) engine.endLipSyncVoice();
+      if (engine.stopStandaloneMouth) engine.stopStandaloneMouth();
+    };
+  }
 
   function rollSpecialDelay() {
     if (!pack.actions.Special.length) return null;
@@ -433,8 +447,31 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
 
   // Keep the interaction lock independent of each costume's clip names.
   const actionIndex = { Interact: 0, Special: 0 };
+  const lipSync = pack.lipSync || null;
+  const lipSyncIds = lipSync && lipSync.voiceToActionIds ? Object.values(lipSync.voiceToActionIds) : [];
+  let lipSyncFallbackIdx = 0;
+
+  function triggerLipSyncAction(actionId, kind = 'Interact') {
+    if (!lipSync || !lipSync.actions || !actionId) return false;
+    const seq = lipSync.actions[actionId];
+    if (!seq || !engine.startLipSyncSequence) return false;
+    const started = engine.startLipSyncSequence(actionId, seq, {
+      blendAnimation: lipSync.blendAnimation || null,
+      isVoiceActive: () => Boolean(voiceMgr && voiceMgr.isPlaying && voiceMgr.currentCategory !== 'idle'),
+      getAudioLevel: () => (voiceMgr && voiceMgr.getAudioLevel ? voiceMgr.getAudioLevel() : -1),
+    });
+    if (started) {
+      state = kind;
+      idleElapsed = 0;
+    }
+    return started;
+  }
+
   function triggerAction(kind) {
     if (!ready || settings.paused || state !== 'Idle') return;
+    if (kind === 'Special' && lipSync && lipSync.actions && lipSync.actions.line_sp) {
+      if (triggerLipSyncAction('line_sp', 'Special')) return;
+    }
     const clips = pack.actions[kind];
     if (!clips.length) return;
     const clip = clips[actionIndex[kind]];
@@ -445,16 +482,28 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
     engine.setAnimation(clip, false);
   }
 
-  if (pack.actions.Interact.length || voiceMgr) {
+  if (pack.actions.Interact.length || lipSyncIds.length || voiceMgr) {
     window.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !ready || settings.paused) return;
       if (voiceMgr && voiceMgr.unlockBlockedAudio()) return;
       const voiceBusy = Boolean(voiceMgr && voiceMgr.isPlaying && voiceMgr.currentCategory !== 'idle');
-      if (pack.actions.Interact.length) {
+      if (pack.actions.Interact.length || lipSyncIds.length) {
         if (state !== 'Idle' || voiceBusy) return;
         if (settings.clickInteract) {
-          triggerAction('Interact');
-          if (voiceMgr) voiceMgr.onClickInteract();
+          if (lipSync && lipSync.voiceToActionIds) {
+            const line = voiceMgr ? voiceMgr.onClickInteract() : null;
+            const mapped = line && line.id ? lipSync.voiceToActionIds[line.id] : null;
+            if (mapped && triggerLipSyncAction(mapped, 'Interact')) return;
+            if (!line && lipSyncIds.length) {
+              const fallbackId = lipSyncIds[lipSyncFallbackIdx % lipSyncIds.length];
+              lipSyncFallbackIdx = (lipSyncFallbackIdx + 1) % lipSyncIds.length;
+              if (triggerLipSyncAction(fallbackId, 'Interact')) return;
+            }
+            triggerAction('Interact');
+          } else {
+            triggerAction('Interact');
+            if (voiceMgr) voiceMgr.onClickInteract();
+          }
         } else if (voiceMgr) {
           voiceMgr.onClickInteract();
         }
@@ -645,6 +694,7 @@ async function buildModelPackJS(slug, srcDir, model, voices = null, preset = {})
     ...await readScene(srcDir, model),
     entrance: model.entrance?.animations?.Start ? await readScene(srcDir, model.entrance) : undefined,
     voices: voices || undefined,
+    lipSync: preset.lipSync || undefined,
     actions: availableActions(model, preset),
     camera: preset.camera || null,
     bg: preset.bg || [0.04, 0.06, 0.10, 1.0],
