@@ -951,6 +951,42 @@ async function resolveSpineRuntime() {
   );
 }
 
+let _skinTableCache = null;
+
+async function loadSkinTable() {
+  if (_skinTableCache) return _skinTableCache;
+  const cachePath = path.join(ASSETS_DIR, '.skin-table-cache.json');
+  try {
+    const raw = await fs.readFile(cachePath, 'utf8');
+    _skinTableCache = JSON.parse(raw).charSkins || {};
+    return _skinTableCache;
+  } catch (err) {
+    if (err.code !== 'ENOENT') return {};
+  }
+  try {
+    const res = await fetch('https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData/master/zh_CN/gamedata/excel/skin_table.json');
+    if (!res.ok) return {};
+    const text = await res.text();
+    const doc = JSON.parse(text);
+    _skinTableCache = doc.charSkins || {};
+    await fs.mkdir(ASSETS_DIR, { recursive: true });
+    await fs.writeFile(cachePath, text).catch(() => {});
+    return _skinTableCache;
+  } catch {
+    return {};
+  }
+}
+
+async function lookupOfficialSkinDescription(skinId) {
+  if (!skinId) return null;
+  const skins = await loadSkinTable();
+  const baseId = String(skinId).split('^')[0];
+  const ds = skins[baseId]?.displaySkin;
+  if (!ds) return null;
+  const clean = (s) => (s ? String(s).replace(/<[^>]+>/g, '').trim() : '');
+  return clean(ds.dialog) || clean(ds.content) || null;
+}
+
 export async function exportWallpaperProject(slug, appJS = null, opts = {}) {
   const srcDir = path.join(ASSETS_DIR, slug);
   const model = JSON.parse(await fs.readFile(path.join(srcDir, 'model.json'), 'utf8'));
@@ -960,6 +996,10 @@ export async function exportWallpaperProject(slug, appJS = null, opts = {}) {
 
   const bundledApp = appJS || (await buildWallpaperAppJS());
   const preset = await loadWallpaperPreset(slug);
+  if (!preset.description) {
+    const officialDesc = await lookupOfficialSkinDescription(model.skinId);
+    if (officialDesc) preset.description = officialDesc;
+  }
   const voices = await readVoices(srcDir);
   const modelPackJS = await buildModelPackJS(slug, srcDir, model, voices, preset);
   const projectJson = buildProjectJson(slug, model, voices, preset);
