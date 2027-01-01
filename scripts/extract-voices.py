@@ -68,6 +68,12 @@ LANG_CONFIG = [
     ("en", "EN", "英语", "voice_en"),
     ("kr", "KR", "韩语", "voice_kr"),
     ("topolect", "CN_TOPOLECT", "中文（方言）", "voice_custom"),
+    ("ita", "ITA", "意大利语", "voice_custom"),
+    ("spa", "SPA", "西班牙语", "voice_custom"),
+    ("ger", "GER", "德语", "voice_custom"),
+    ("fre", "FRE", "法语", "voice_custom"),
+    ("rus", "RUS", "俄语", "voice_custom"),
+    ("linkage", "LINKAGE", "联动语音", "voice_custom"),
 ]
 
 
@@ -275,7 +281,17 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None, force: bool
     lines_out = {}
     written_mp3s: set[Path] = set()
 
-    for lang_code, lang_type, lang_label, cdn_dir in LANG_CONFIG:
+    # Build ordered language plan: known languages first, then any future custom voiceLangType automatically
+    known_types = {lt for _, lt, _, _ in LANG_CONFIG}
+    lang_type_dict = charword.get("voiceLangTypeDict", {})
+    lang_plan = list(LANG_CONFIG)
+    for lang_type in lang_entry:
+        if lang_type not in known_types:
+            meta = lang_type_dict.get(lang_type, {})
+            label = meta.get("name") or lang_type
+            lang_plan.append((lang_type.lower(), lang_type, label, "voice_custom"))
+
+    for lang_code, lang_type, lang_label, cdn_dir in lang_plan:
         if langs_filter and lang_code not in langs_filter:
             continue
         if lang_type not in lang_entry:
@@ -384,7 +400,7 @@ def extract_voices(slug: str, langs_filter: list[str] | None = None, force: bool
 def main():
     parser = argparse.ArgumentParser(description="Extract Arknights operator voices & subtitles")
     parser.add_argument("slug", help="Model slug in assets/, e.g. char_2025_shu_nlc_1")
-    parser.add_argument("--langs", nargs="+", default=None, help="Language codes to extract (default: cn jp en kr topolect)")
+    parser.add_argument("--langs", nargs="+", default=None, help="Language codes to extract (default: auto-detect all available languages)")
     parser.add_argument("--force", action="store_true", help="Re-extract and overwrite existing MP3 files")
     args = parser.parse_args()
     extract_voices(args.slug, args.langs, force=args.force)

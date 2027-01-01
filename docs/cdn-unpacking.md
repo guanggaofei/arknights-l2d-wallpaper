@@ -29,7 +29,7 @@
    - **动态立绘主包**：`arts/dynchars/<skin_bundle>.ab`（对照 `model.json` 的 `source.bundle`，如 `arts/dynchars/char_2025_shu_nlc#1.ab`）。
    - **共享着色器依赖包**：`[uc]shaders.<hash>.ab`（通过 `m_Shader.m_PathID` 反查真实着色器名、渲染队列、`Blend`/`Cull`/`ZWrite`/`ZTest`）。
    - **共享特效贴图/材质包**：`refs/fx/texture/*.ab`、`refs/fx/material.ab`（`CAB-*` 映射表可参考 `arkpedia-l2d-assets/shared-bundles.json`）。
-   - **干员语音包**：`audio/sound_beta_2/voice_cn/<char>.ab`（普通话）、`voice/<char>.ab`（日语）、`voice_en/<char>.ab`（英语）、`voice_kr/<char>.ab`（韩语）、`voice_custom/<char>_cn_topolect.ab`（方言）；节日扩展语音在 `extra_*` 包或 `torappu.prts.wiki`。
+   - **干员语音包**：`audio/sound_beta_2/voice_cn/<char>.ab`（普通话）、`voice/<char>.ab`（日语）、`voice_en/<char>.ab`（英语）、`voice_kr/<char>.ab`（韩语）、`voice_custom/<wordkey>.ab`（方言 / 意大利语 / 西班牙语 / 德语 / 法语 / 俄语 / 联动语音等全部特殊语种）；节日扩展语音在 `extra_*` 包或 `torappu.prts.wiki`。
 3. **`.dat` 命名转换与解压**：
    - 去掉 `.ab` 后缀，将 `/` 替换为 `_`、`#` 替换为 `__`，再追加 `.dat`（例：`arts/dynchars/char_2025_shu_nlc#1.ab` → `arts_dynchars_char_2025_shu_nlc__1.dat`）。
    - 下载地址：`https://ak.hycdn.cn/assetbundle/official/Android/assets/{resVersion}/{dat_name}`。
