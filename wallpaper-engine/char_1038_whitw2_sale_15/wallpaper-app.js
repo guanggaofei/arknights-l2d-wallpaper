@@ -5502,15 +5502,16 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
     window.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !ready || settings.paused) return;
       if (voiceMgr && voiceMgr.unlockBlockedAudio()) return;
+      const voiceBusy = Boolean(voiceMgr && voiceMgr.isPlaying && voiceMgr.currentCategory !== 'idle');
       if (pack.actions.Interact.length) {
-        if (state !== 'Idle') return;
+        if (state !== 'Idle' || voiceBusy) return;
         if (settings.clickInteract) {
           triggerAction('Interact');
           if (voiceMgr) voiceMgr.onClickInteract();
-        } else if (voiceMgr && !voiceMgr.isPlaying) {
+        } else if (voiceMgr) {
           voiceMgr.onClickInteract();
         }
-      } else if (voiceMgr && state !== 'Entrance' && (!voiceMgr.isPlaying || voiceMgr.currentCategory === 'idle')) {
+      } else if (voiceMgr && state !== 'Entrance' && !voiceBusy) {
         voiceMgr.onClickInteract();
       }
     });

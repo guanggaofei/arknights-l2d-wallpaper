@@ -15,7 +15,7 @@
  *   1. Clicking desktop triggers `Interact`
  *   2. Idle loops `Idle`
  *   3. Staying idle for ~60s (randomized ±15s, configurable in Wallpaper Engine) triggers `Special`
- *   4. While `Interact` or `Special` is playing, further clicks are ignored until it completes
+ *   4. While `Interact`, `Special`, or a non-idle voice line is playing, further clicks are ignored until completion
  *
  * Usage:
  *   node scripts/export-wallpaper.mjs char_249_mlyss_2 char_2015_dusk_nian_7 char_2015_dusk_nian_12
@@ -274,7 +274,7 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
 
   // Entrance and Start run once before ordinary idle playback.
   //   - 'Idle': loops Idle, counts idleElapsed, accepts desktop clicks -> 'Interact'
-  //   - 'Interact' / 'Special': locks out ALL clicks until completion -> returns to 'Idle'
+  //   - 'Interact' / 'Special': locks out ALL clicks until animation AND non-idle voice complete -> returns to 'Idle'
   let ready = false;
   let entrance = null;
   let state = pack.entrance ? 'Entrance' : pack.model.animations.Start ? 'Start' : 'Idle';
@@ -449,15 +449,16 @@ L2DEngine.prototype.loadFromPack = async function (pack, opening = false) {
     window.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !ready || settings.paused) return;
       if (voiceMgr && voiceMgr.unlockBlockedAudio()) return;
+      const voiceBusy = Boolean(voiceMgr && voiceMgr.isPlaying && voiceMgr.currentCategory !== 'idle');
       if (pack.actions.Interact.length) {
-        if (state !== 'Idle') return;
+        if (state !== 'Idle' || voiceBusy) return;
         if (settings.clickInteract) {
           triggerAction('Interact');
           if (voiceMgr) voiceMgr.onClickInteract();
-        } else if (voiceMgr && !voiceMgr.isPlaying) {
+        } else if (voiceMgr) {
           voiceMgr.onClickInteract();
         }
-      } else if (voiceMgr && state !== 'Entrance' && (!voiceMgr.isPlaying || voiceMgr.currentCategory === 'idle')) {
+      } else if (voiceMgr && state !== 'Entrance' && !voiceBusy) {
         voiceMgr.onClickInteract();
       }
     });
