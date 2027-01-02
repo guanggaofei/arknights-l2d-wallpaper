@@ -961,6 +961,28 @@ export class ParticleSystemSim {
         return { mode: 2, grad: parseColor(slot.color || [1, 1, 1, 1]) };
       });
     }
+    if (sysDef.trail) {
+      const tr = sysDef.trail;
+      this.trailMod = {
+        mode: tr.mode || 'perParticle',
+        ratio: tr.ratio ?? 1,
+        lifetime: parseCurve(tr.lifetime ?? 1),
+        minVertexDistance: tr.minVertexDistance ?? 0.2,
+        textureMode: tr.textureMode || 'stretch',
+        ribbonCount: Math.max(1, tr.ribbonCount ?? 1),
+        worldSpace: Boolean(tr.worldSpace),
+        dieWithParticles: tr.dieWithParticles ?? true,
+        sizeAffectsWidth: tr.sizeAffectsWidth ?? true,
+        sizeAffectsLifetime: Boolean(tr.sizeAffectsLifetime),
+        inheritParticleColor: tr.inheritParticleColor ?? true,
+        colorOverLifetime: parseColor(tr.colorOverLifetime || [1, 1, 1, 1]),
+        widthOverTrail: parseCurve(tr.widthOverTrail ?? 1),
+        colorOverTrail: parseColor(tr.colorOverTrail || [1, 1, 1, 1]),
+        attachRibbonsToTransform: Boolean(tr.attachRibbonsToTransform),
+        splitSubEmitterRibbons: Boolean(tr.splitSubEmitterRibbons),
+        material: tr.material ?? sysDef.material ?? null,
+      };
+    }
 
     // Runtime state
     this.active = false;
@@ -971,6 +993,9 @@ export class ParticleSystemSim {
     this.emitterVelocity = [0, 0, 0];
     this.materialOverrides = null;
     this.materialTint = null;
+    this.trailColor = null;
+    this._trailColorBlend = null;
+    this._tintBlend = null;
     this.timelineClock = 0;
     this.lastTimelineState = null;
 
@@ -1061,6 +1086,13 @@ export class ParticleSystemSim {
     this.particles = [];
     this.active = false;
     this.wasActive = false;
+    this.draining = false;
+    this.materialOverrides = null;
+    this.materialTint = null;
+    this.trailColor = null;
+    this._trailColorBlend = null;
+    this._tintBlend = null;
+    this.lastTimelineState = null;
     for (const lnk of this.links) lnk.child.clear();
   }
 
@@ -1152,13 +1184,16 @@ export class ParticleSystemSim {
 
     let tlVals = null;
     let isActive = this.def.active ?? true;
-    this.materialOverrides = null;
-    this.materialTint = null;
+    let nextOverrides = null;
+    let nextTint = null;
+    let nextTrailColor = null;
+    let tlStateName = null;
 
     if (this.def.emitter && this.def.emitter.timeline) {
       const tl = this.def.emitter.timeline;
       const hasState = tl.states && tl.states[currentAnim];
       const stateName = hasState ? currentAnim : null;
+      tlStateName = stateName;
       const tTL = hasState ? animTime - delay : clockT;
       if (tTL < 0) {
         if (this.wasActive) this.clear();
@@ -1167,18 +1202,21 @@ export class ParticleSystemSim {
       tlVals = sampleEmitterTimeline(tl, tTL, stateName);
       if (tlVals) {
         isActive = tlVals.active >= 0.5;
-        this._applyTimelineFields(tlVals);
-        if (tlVals.tint) this.materialTint = tlVals.tint;
-        // Collect shader parameter overrides
-        for (const col of tl.columns) {
-          if (
-            col !== 't' && col !== 'matrix' && col !== 'rotation' && col !== 'scale' && col !== 'active' &&
-            col !== 'tint' && col !== 'speed' && !col.startsWith('emission.') && !col.startsWith('main.start') &&
-            col !== 'main.gravity' && col !== 'noise.strength' && col !== 'velocity.speedModifier' &&
-            col !== 'shape.radius' && col !== 'size.multiplier' && col !== 'trail.color'
-          ) {
-            if (!this.materialOverrides) this.materialOverrides = {};
-            this.materialOverrides[col] = tlVals[col];
+        if (isActive) {
+          this._applyTimelineFields(tlVals);
+          if (tlVals.tint) nextTint = tlVals.tint;
+          if (tlVals['trail.color']) nextTrailColor = tlVals['trail.color'];
+          // Collect shader parameter overrides
+          for (const col of tl.columns) {
+            if (
+              col !== 't' && col !== 'matrix' && col !== 'rotation' && col !== 'scale' && col !== 'active' &&
+              col !== 'tint' && col !== 'speed' && !col.startsWith('emission.') && !col.startsWith('main.start') &&
+              col !== 'main.gravity' && col !== 'noise.strength' && col !== 'velocity.speedModifier' &&
+              col !== 'shape.radius' && col !== 'size.multiplier' && col !== 'trail.color'
+            ) {
+              if (!nextOverrides) nextOverrides = {};
+              nextOverrides[col] = tlVals[col];
+            }
           }
         }
       }
@@ -1186,6 +1224,8 @@ export class ParticleSystemSim {
 
     if (!isActive) {
       if (this.wasActive && this.particles.length > 0) {
+        // Preserve the last active materialTint, trailColor, materialOverrides, and speed while draining
+        // so particles that faded out via tint.a=0 / trail.color.a=0 do not flash back to defaults.
         this.emitting = false;
         this.draining = true;
         this._advance(dt * this.speed, dt);
@@ -1200,15 +1240,75 @@ export class ParticleSystemSim {
       return;
     }
 
+    this.materialOverrides = nextOverrides;
+    const stateSwitched = tlStateName !== this.lastTimelineState && this.wasActive && !this.draining;
+    if (stateSwitched && this.materialTint && nextTint) {
+      const maxDiff = Math.max(
+        Math.abs(this.materialTint[0] - nextTint[0]),
+        Math.abs(this.materialTint[1] - nextTint[1]),
+        Math.abs(this.materialTint[2] - nextTint[2]),
+        Math.abs(this.materialTint[3] - nextTint[3])
+      );
+      this._tintBlend = maxDiff > 0.05 ? { from: [...this.materialTint], elapsed: 0, dur: 0.25 } : null;
+    }
+    if (stateSwitched && this.trailColor && nextTrailColor) {
+      const maxDiff = Math.max(
+        Math.abs(this.trailColor[0] - nextTrailColor[0]),
+        Math.abs(this.trailColor[1] - nextTrailColor[1]),
+        Math.abs(this.trailColor[2] - nextTrailColor[2]),
+        Math.abs(this.trailColor[3] - nextTrailColor[3])
+      );
+      this._trailColorBlend = maxDiff > 0.05 ? { from: [...this.trailColor], elapsed: 0, dur: 0.25 } : null;
+    }
+    this.lastTimelineState = tlStateName;
+
+    if (this._tintBlend && nextTint) {
+      this._tintBlend.elapsed += dt;
+      const t = Math.min(1, Math.max(0, this._tintBlend.elapsed / this._tintBlend.dur));
+      const f = this._tintBlend.from;
+      this.materialTint = [
+        f[0] + (nextTint[0] - f[0]) * t,
+        f[1] + (nextTint[1] - f[1]) * t,
+        f[2] + (nextTint[2] - f[2]) * t,
+        f[3] + (nextTint[3] - f[3]) * t,
+      ];
+      if (t >= 1) this._tintBlend = null;
+    } else {
+      this._tintBlend = null;
+      this.materialTint = nextTint;
+    }
+
+    if (this._trailColorBlend && nextTrailColor) {
+      this._trailColorBlend.elapsed += dt;
+      const t = Math.min(1, Math.max(0, this._trailColorBlend.elapsed / this._trailColorBlend.dur));
+      const f = this._trailColorBlend.from;
+      this.trailColor = [
+        f[0] + (nextTrailColor[0] - f[0]) * t,
+        f[1] + (nextTrailColor[1] - f[1]) * t,
+        f[2] + (nextTrailColor[2] - f[2]) * t,
+        f[3] + (nextTrailColor[3] - f[3]) * t,
+      ];
+      if (t >= 1) this._trailColorBlend = null;
+    } else {
+      this._trailColorBlend = null;
+      this.trailColor = nextTrailColor;
+    }
+
     const { pose, scale } = this.computePose(tlVals, skeleton);
     this.emitterScale = scale;
 
-    if (!this.wasActive || this.draining) {
+    if (!this.wasActive) {
       this.draining = false;
       this.active = true;
       this.wasActive = true;
+      this.emitting = true;
       this.play(pose);
       return;
+    }
+    if (this.draining) {
+      // Resume emitting seamlessly without clearing/re-prewarming already-alive particles
+      this.draining = false;
+      this.emitting = true;
     }
 
     this.prevPose = this.pose;
@@ -1280,6 +1380,7 @@ export class ParticleSystemSim {
       const p = this.particles[i];
       p.prevPos = [p.pos[0], p.pos[1], p.pos[2]];
       this._integrate(p, dt);
+      if (p.trailPoints) this._updateParticleTrail(p, dt);
     }
 
     // 3. Emit
@@ -1598,6 +1699,18 @@ export class ParticleSystemSim {
       });
     }
 
+    let trailPoints = null;
+    let trailLife = 0;
+    let trailRand = 0;
+    if (this.trailMod && this.trailMod.mode === 'perParticle') {
+      trailRand = draw('trail');
+      if (this.trailMod.ratio >= 1 || trailRand < this.trailMod.ratio) {
+        trailLife = Math.max(0.01, evalCurve(this.trailMod.lifetime, s01, trailRand));
+        if (this.trailMod.sizeAffectsLifetime) trailLife *= Math.max(0.05, size[0]);
+        trailPoints = [{ pos: this._trailPointPos(pos), age: 0 }];
+      }
+    }
+
     return {
       pos,
       prevPos: pos,
@@ -1615,6 +1728,9 @@ export class ParticleSystemSim {
       serial: 0,
       subs,
       emitterVel: emVelIn || this.emitterVelocity,
+      trailPoints,
+      trailLife,
+      trailRand,
     };
   }
 
@@ -1832,6 +1948,144 @@ export class ParticleSystemSim {
     }
 
     return { pos, vel, size: [sx, sy, sz], rot: p.rot, color: col, uv, c1, c2, meshChoice: p.meshChoice };
+  }
+
+  _trailWorldPos(simPos) {
+    if (this.space === 'world') return [simPos[0], simPos[1], simPos[2]];
+    return this.pose.point(simPos);
+  }
+
+  _trailPointPos(simPos) {
+    if (this.trailMod && this.trailMod.worldSpace) {
+      return this._trailWorldPos(simPos);
+    }
+    return [simPos[0], simPos[1], simPos[2]];
+  }
+
+  _updateParticleTrail(p, dt) {
+    const pts = p.trailPoints;
+    if (!pts || !this.trailMod) return;
+    for (let i = 0; i < pts.length; i++) pts[i].age += dt;
+    const life = p.trailLife || 1;
+    // Drop oldest points beyond lifetime (keep at least 1 anchor if still alive)
+    while (pts.length > 1 && pts[0].age > life) pts.shift();
+    const cur = this._trailPointPos(p.pos);
+    const minDist = Math.max(1e-4, this.trailMod.minVertexDistance || 0.2);
+    const last = pts[pts.length - 1];
+    const dist = Math.hypot(cur[0] - last.pos[0], cur[1] - last.pos[1], cur[2] - last.pos[2]);
+    if (dist >= minDist) {
+      pts.push({ pos: cur, age: 0 });
+    }
+  }
+
+  evalTrails() {
+    const tm = this.trailMod;
+    if (!tm || this.particles.length === 0) return [];
+    const ribbons = [];
+
+    const mulColor = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2], a[3] * b[3]];
+    const getParticleBaseColor = (p) => {
+      const a01 = p.startLifetime > 0 ? Math.min(Math.max(p.age / p.startLifetime, 0), 1) : 1;
+      let c = p.startColor;
+      if (this.colorMod) {
+        c = mulColor(c, evalColor(this.colorMod, a01, particleRandom(p.seed, RANDOM_KEY.color)));
+      }
+      return c;
+    };
+    const getParticleWidth = (p) => {
+      const a01 = p.startLifetime > 0 ? Math.min(Math.max(p.age / p.startLifetime, 0), 1) : 1;
+      let sx = p.startSize[0];
+      if (this.sizeMod) {
+        sx *= evalCurve(this.sizeMod.curves[0], a01, particleRandom(p.seed, RANDOM_KEY.size));
+      }
+      return sx * this.emitterScale[0];
+    };
+
+    if (tm.mode === 'ribbon') {
+      const groups = new Map();
+      for (let i = 0; i < this.particles.length; i++) {
+        const p = this.particles[i];
+        const gKey = tm.ribbonCount > 1 ? p.serial % tm.ribbonCount : 0;
+        let arr = groups.get(gKey);
+        if (!arr) { arr = []; groups.set(gKey, arr); }
+        arr.push(p);
+      }
+      for (const arr of groups.values()) {
+        if (arr.length === 0) continue;
+        arr.sort((a, b) => a.serial - b.serial);
+        const raw = [];
+        for (let i = 0; i < arr.length; i++) {
+          const p = arr[i];
+          const a01 = p.startLifetime > 0 ? Math.min(Math.max(p.age / p.startLifetime, 0), 1) : 1;
+          const pos = this._trailWorldPos(p.pos);
+          raw.push({
+            pos,
+            age01: a01,
+            pColor: tm.inheritParticleColor ? getParticleBaseColor(p) : [1, 1, 1, 1],
+            pWidth: tm.sizeAffectsWidth ? getParticleWidth(p) : this.emitterScale[0],
+            rand: particleRandom(p.seed, RANDOM_KEY.trail),
+          });
+        }
+        if (tm.attachRibbonsToTransform && raw.length > 0) {
+          const last = raw[raw.length - 1];
+          raw.push({
+            pos: [this.pose.position[0], this.pose.position[1], this.pose.position[2]],
+            age01: 0,
+            pColor: last.pColor,
+            pWidth: last.pWidth,
+            rand: last.rand,
+          });
+        }
+        if (raw.length < 2) continue;
+        const pts = [];
+        const denom = raw.length - 1;
+        for (let i = 0; i < raw.length; i++) {
+          const r = raw[i];
+          const u = denom > 0 ? i / denom : 1; // 0 = tail (oldest), 1 = head (newest)
+          const cLife = evalColor(tm.colorOverLifetime, r.age01, r.rand);
+          const cTrail = evalColor(tm.colorOverTrail, u, r.rand);
+          const col = mulColor(mulColor(r.pColor, cLife), cTrail);
+          const w = evalCurve(tm.widthOverTrail, u, r.rand) * r.pWidth;
+          pts.push({ pos: r.pos, width: Math.max(0, w), color: col, u });
+        }
+        ribbons.push(pts);
+      }
+    } else {
+      // perParticle mode
+      for (let i = 0; i < this.particles.length; i++) {
+        const p = this.particles[i];
+        const tp = p.trailPoints;
+        if (!tp || tp.length === 0) continue;
+        const curWorld = this._trailWorldPos(p.pos);
+        const raw = [];
+        for (let j = 0; j < tp.length; j++) {
+          const wp = tm.worldSpace ? tp[j].pos : this._trailWorldPos(tp[j].pos);
+          raw.push({ pos: wp, age: tp[j].age });
+        }
+        const lastRaw = raw[raw.length - 1];
+        if (Math.hypot(curWorld[0] - lastRaw.pos[0], curWorld[1] - lastRaw.pos[1], curWorld[2] - lastRaw.pos[2]) > 1e-4) {
+          raw.push({ pos: curWorld, age: 0 });
+        }
+        if (raw.length < 2) continue;
+        const a01 = p.startLifetime > 0 ? Math.min(Math.max(p.age / p.startLifetime, 0), 1) : 1;
+        const pColor = tm.inheritParticleColor ? getParticleBaseColor(p) : [1, 1, 1, 1];
+        const pWidth = tm.sizeAffectsWidth ? getParticleWidth(p) : this.emitterScale[0];
+        const cLife = evalColor(tm.colorOverLifetime, a01, p.trailRand);
+        const baseCol = mulColor(pColor, cLife);
+        const life = Math.max(0.01, p.trailLife || 1);
+        const pts = [];
+        for (let j = 0; j < raw.length; j++) {
+          const u = Math.min(1, Math.max(0, 1 - raw[j].age / life)); // 0 = tail, 1 = head
+          const cTrail = evalColor(tm.colorOverTrail, u, p.trailRand);
+          const col = mulColor(baseCol, cTrail);
+          const w = evalCurve(tm.widthOverTrail, u, p.trailRand) * pWidth;
+          pts.push({ pos: raw[j].pos, width: Math.max(0, w), color: col, u });
+        }
+        ribbons.push(pts);
+      }
+    }
+
+    return ribbons;
   }
 }
 

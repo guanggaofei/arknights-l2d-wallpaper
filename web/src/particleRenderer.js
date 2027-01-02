@@ -61,9 +61,176 @@ export class ParticleRenderer {
     for (let i = 0; i < systemIndices.length; i++) {
       const sys = world.systems[systemIndices[i]];
       if (!sys || !sys.active || sys.particles.length === 0) continue;
-      if (!sys.def.render || sys.def.material == null) continue;
-      this._drawSystem(sys, world, ctx);
+      if (sys.def.render && sys.def.material != null) {
+        this._drawSystem(sys, world, ctx);
+      }
+      if (sys.trailMod && sys.trailMod.material != null) {
+        this._drawTrails(sys, world, ctx);
+      }
     }
+  }
+
+  _drawTrails(sys, world, ctx) {
+    const { textures, mvp, globalTime } = ctx;
+    const tm = sys.trailMod;
+    const mat = world.doc.materials[tm.material];
+    if (!mat) return;
+
+    const ribbons = sys.evalTrails();
+    if (!ribbons || ribbons.length === 0) return;
+
+    const blend = mat.blend || 'alpha';
+    const invUnit = world.invUnit;
+    const texMode = tm.textureMode || 'stretch';
+
+    let totalVerts = 0;
+    let totalIdx = 0;
+    for (let r = 0; r < ribbons.length; r++) {
+      const n = ribbons[r].length;
+      if (n < 2) continue;
+      totalVerts += n * 2;
+      totalIdx += (n - 1) * 6;
+    }
+    if (totalIdx === 0) return;
+
+    this._ensureScratch(totalVerts * 16, totalIdx);
+    const vData = this.vScratch;
+    const iData = this.iScratch;
+    let vCursor = 0;
+    let iCursor = 0;
+    let vBase = 0;
+
+    const pushVertex = (x, y, u, v, col) => {
+      vData[vCursor++] = x;
+      vData[vCursor++] = y;
+      vData[vCursor++] = u;
+      vData[vCursor++] = v;
+      vData[vCursor++] = col[0];
+      vData[vCursor++] = col[1];
+      vData[vCursor++] = col[2];
+      vData[vCursor++] = col[3];
+      vData[vCursor++] = 0;
+      vData[vCursor++] = 0;
+      vData[vCursor++] = 0;
+      vData[vCursor++] = 0;
+      vData[vCursor++] = 0;
+      vData[vCursor++] = 0;
+      vData[vCursor++] = 0;
+      vData[vCursor++] = 0;
+    };
+
+    for (let r = 0; r < ribbons.length; r++) {
+      const pts = ribbons[r];
+      const n = pts.length;
+      if (n < 2 || vBase + n * 2 > 65530) continue;
+
+      let cumLen = 0;
+      let lastNx = 0;
+      let lastNy = 1;
+      for (let i = 0; i < n; i++) {
+        const p = pts[i];
+        const prev = i > 0 ? pts[i - 1] : p;
+        const next = i < n - 1 ? pts[i + 1] : p;
+        const tx = next.pos[0] - prev.pos[0];
+        const ty = next.pos[1] - prev.pos[1];
+        const tLen = Math.hypot(tx, ty);
+        let nx = lastNx;
+        let ny = lastNy;
+        if (tLen > 1e-6) {
+          nx = -ty / tLen;
+          ny = tx / tLen;
+          lastNx = nx;
+          lastNy = ny;
+        }
+        if (i > 0) {
+          cumLen += Math.hypot(p.pos[0] - prev.pos[0], p.pos[1] - prev.pos[1]);
+        }
+        const u = texMode === 'tile'
+          ? cumLen
+          : texMode === 'repeatPerSegment'
+            ? i
+            : texMode === 'distributePerSegment'
+              ? i / (n - 1)
+              : p.u;
+        const hw = p.width * 0.5;
+        const x0 = (p.pos[0] + nx * hw) * invUnit;
+        const y0 = (p.pos[1] + ny * hw) * invUnit;
+        const x1 = (p.pos[0] - nx * hw) * invUnit;
+        const y1 = (p.pos[1] - ny * hw) * invUnit;
+        pushVertex(x0, y0, u, 1, p.color);
+        pushVertex(x1, y1, u, 0, p.color);
+      }
+      for (let i = 0; i < n - 1; i++) {
+        const a = vBase + i * 2;
+        const b = a + 1;
+        const c = a + 2;
+        const d = a + 3;
+        iData[iCursor++] = a;
+        iData[iCursor++] = b;
+        iData[iCursor++] = c;
+        iData[iCursor++] = c;
+        iData[iCursor++] = b;
+        iData[iCursor++] = d;
+      }
+      vBase += n * 2;
+    }
+
+    if (iCursor === 0) return;
+
+    const gl = this.gl;
+    applyBlendMode(gl, blend);
+    applyCullMode(gl, mat.cull || 0, false);
+
+    const color = sys.trailColor || mat.color || [1, 1, 1, 1];
+    const prog = this.shaders.bindEffectShader(
+      mat.shader,
+      mat.texture,
+      color,
+      textures,
+      mvp,
+      globalTime,
+      sys.materialOverrides,
+      null,
+      blend,
+      0
+    );
+
+    const strideBytes = 16 * 4;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, this.vScratch.subarray(0, vCursor), gl.DYNAMIC_DRAW);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.iScratch.subarray(0, iCursor), gl.DYNAMIC_DRAW);
+
+    if (prog.a_pos >= 0) {
+      gl.enableVertexAttribArray(prog.a_pos);
+      gl.vertexAttribPointer(prog.a_pos, 2, gl.FLOAT, false, strideBytes, 0);
+    }
+    if (prog.a_uv >= 0) {
+      gl.enableVertexAttribArray(prog.a_uv);
+      gl.vertexAttribPointer(prog.a_uv, 2, gl.FLOAT, false, strideBytes, 2 * 4);
+    }
+    if (prog.a_color >= 0) {
+      gl.enableVertexAttribArray(prog.a_color);
+      gl.vertexAttribPointer(prog.a_color, 4, gl.FLOAT, false, strideBytes, 4 * 4);
+    }
+    if (prog.a_c0 != null && prog.a_c0 >= 0) {
+      gl.enableVertexAttribArray(prog.a_c0);
+      gl.vertexAttribPointer(prog.a_c0, 4, gl.FLOAT, false, strideBytes, 8 * 4);
+    }
+    if (prog.a_c1 != null && prog.a_c1 >= 0) {
+      gl.enableVertexAttribArray(prog.a_c1);
+      gl.vertexAttribPointer(prog.a_c1, 4, gl.FLOAT, false, strideBytes, 12 * 4);
+    }
+
+    gl.drawElements(gl.TRIANGLES, iCursor, gl.UNSIGNED_SHORT, 0);
+
+    if (prog.a_pos >= 0) gl.disableVertexAttribArray(prog.a_pos);
+    if (prog.a_uv >= 0) gl.disableVertexAttribArray(prog.a_uv);
+    if (prog.a_color >= 0) gl.disableVertexAttribArray(prog.a_color);
+    if (prog.a_c0 != null && prog.a_c0 >= 0) gl.disableVertexAttribArray(prog.a_c0);
+    if (prog.a_c1 != null && prog.a_c1 >= 0) gl.disableVertexAttribArray(prog.a_c1);
+    gl.disable(gl.CULL_FACE);
   }
 
   _drawSystem(sys, world, ctx) {
