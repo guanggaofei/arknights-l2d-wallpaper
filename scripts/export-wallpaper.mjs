@@ -825,6 +825,23 @@ function buildProjectJson(slug, model, voices = null, preset = {}) {
     version: 1,
   };
   const properties = project.general.properties;
+  properties.info_repo = {
+    order: -3,
+    text: 'https://github.com/guanggaofei/arknights-l2d-wallpaper',
+    type: 'text',
+  };
+  properties.info_usage = {
+    order: -2,
+    text: '可调整尺寸与位置，可点击互动，可切换语言',
+    type: 'text',
+  };
+  if (project.description) {
+    properties.info_desc = {
+      order: -1,
+      text: project.description.replace(/\r?\n/g, '<br>'),
+      type: 'text',
+    };
+  }
   if (!actions.Interact.length) delete properties.clickinteract;
   if (!actions.Special.length) {
     delete properties.specialenabled;

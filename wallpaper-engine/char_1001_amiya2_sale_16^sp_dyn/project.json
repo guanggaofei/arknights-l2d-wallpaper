@@ -4,6 +4,21 @@
   "file": "index.html",
   "general": {
     "properties": {
+      "info_repo": {
+        "order": -3,
+        "text": "https://github.com/guanggaofei/arknights-l2d-wallpaper",
+        "type": "text"
+      },
+      "info_usage": {
+        "order": -2,
+        "text": "可调整尺寸与位置，可点击互动，可切换语言",
+        "type": "text"
+      },
+      "info_desc": {
+        "order": -1,
+        "text": "忒斯特收藏系列/于万千宇宙之中。阿米娅踏上的一段追寻之路。或许有失控的源石将整个世界毁灭，但于千千万万个宇宙之中，她终会找到你，找到希望。",
+        "type": "text"
+      },
       "antialias": {
         "order": 12,
         "text": "抗锯齿（切换后返回待机） / MSAA",

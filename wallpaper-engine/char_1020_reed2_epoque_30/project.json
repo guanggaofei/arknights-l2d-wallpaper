@@ -4,6 +4,21 @@
   "file": "index.html",
   "general": {
     "properties": {
+      "info_repo": {
+        "order": -3,
+        "text": "https://github.com/guanggaofei/arknights-l2d-wallpaper",
+        "type": "text"
+      },
+      "info_usage": {
+        "order": -2,
+        "text": "可调整尺寸与位置，可点击互动，可切换语言",
+        "type": "text"
+      },
+      "info_desc": {
+        "order": -1,
+        "text": "EPOQUE系列新款/博物。极具童话感的学者服饰，把魔力、知识和好奇心，都塞进风衣口袋和兜帽里。苇草流连在博物馆，记录每一件藏品的故事。",
+        "type": "text"
+      },
       "antialias": {
         "order": 12,
         "text": "抗锯齿（切换后返回待机） / MSAA",

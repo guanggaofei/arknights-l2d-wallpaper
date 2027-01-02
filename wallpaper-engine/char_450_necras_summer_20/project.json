@@ -4,6 +4,21 @@
   "file": "index.html",
   "general": {
     "properties": {
+      "info_repo": {
+        "order": -3,
+        "text": "https://github.com/guanggaofei/arknights-l2d-wallpaper",
+        "type": "text"
+      },
+      "info_usage": {
+        "order": -2,
+        "text": "可调整尺寸与位置，可点击互动，可切换语言",
+        "type": "text"
+      },
+      "info_desc": {
+        "order": -1,
+        "text": "MARTHE [珊瑚海岸/CoralCoast]夏卉系列泳衣161款。参考少女的身材和体质，采用天然材质制成。追求今夏最领先的设计潮流。",
+        "type": "text"
+      },
       "antialias": {
         "order": 12,
         "text": "抗锯齿（切换后返回待机） / MSAA",

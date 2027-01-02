@@ -4,6 +4,21 @@
   "file": "index.html",
   "general": {
     "properties": {
+      "info_repo": {
+        "order": -3,
+        "text": "https://github.com/guanggaofei/arknights-l2d-wallpaper",
+        "type": "text"
+      },
+      "info_usage": {
+        "order": -2,
+        "text": "可调整尺寸与位置，可点击互动，可切换语言",
+        "type": "text"
+      },
+      "info_desc": {
+        "order": -1,
+        "text": "CFA合作服装/霹雳导演。优秀青年导演年在导戏时的穿着。年拉片了无数经典电影，准备把吸取到的灵感用到她的大片《无极玄战·巨怪末日围攻》里去。",
+        "type": "text"
+      },
       "antialias": {
         "order": 12,
         "text": "抗锯齿（切换后返回待机） / MSAA",
